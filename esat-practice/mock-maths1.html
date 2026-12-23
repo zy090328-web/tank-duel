@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESAT Maths 1 模考</title>
-<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: two papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese. Also has an untimed practice mode. Blue computer-based-test layout.">
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: three papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese. Also has an untimed practice mode. Blue computer-based-test layout.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -57,7 +57,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 <main id="start">
   <div class="band blue"><div class="in">
     <h1>ESAT Maths 1 模考</h1>
-    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button></div>
+    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button><button role="radio" data-p="2">第 3 套</button></div>
     <div class="facts"><span><b>27</b>道单选题</span><span><b>40</b>分钟</span><span><b>0</b>倒扣分</span></div>
     <div class="row"><button class="go" id="resume" hidden>继续上次</button><button class="go" id="timed">开始模考</button><button class="alt" id="free">练习模式</button></div>
   </div></div>
@@ -70,7 +70,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
       <li>模考模式:交卷后看答案。练习模式:不计时,每题可以点 Explain Answer。</li>
       <li>作答会存在这台设备上,中途关掉可以接着做。模考的计时不会暂停。</li>
     </ul>
-    <p class="dim">题目全部原创,按 UAT-UK 公布的 ESAT Mathematics 1 考纲(M1–M7)编写,不是官方试题。</p>
+    <p class="dim">题目全部原创,按 UAT-UK 公布的 ESAT Mathematics 1 考纲编写,不是官方试题。</p>
   </div></div>
 </main>
 
@@ -281,7 +281,101 @@ QS.push(
  o:['£40','£72','£90','£108','£120','£144'],a:2,
  e:R`<p>$1.6\times0.75=1.2$,利润是进价的 20%。$18\div0.2=90$。</p><p>陷阱:£108 是售价,£144 是标价;$60-25=35\%$ 是错的。</p>`},
 );
-const PAPERS = [0, 1].map(p => QS.map((q, i) => i).slice(p * 27, p * 27 + 27));
+Object.assign(F, {
+ hex: svg(220, 220, `<path fill-rule="evenodd" fill="currentColor" fill-opacity=".2" d="M200 110A90 90 0 1 1 20 110A90 90 0 1 1 200 110ZM200 110L155 187.9H65L20 110L65 32.1H155Z"/>${tx(110,52,'4 cm')}`),
+ sq: svg(320, 205, `<g transform="translate(14)"><path d="M40 60V180H280Z"/><path d="M40 100H120V180H40Z" fill="currentColor" fill-opacity=".16"/>${tx(18,125,'6 cm')}${tx(160,200,'12 cm')}</g>`),
+ cube: svg(260, 225, `<path d="M40 70H170V200H40ZM40 70L95 30H225L170 70M225 30V160L170 200"/><path d="M95 30V160M95 160H225M95 160L40 200" stroke-dasharray="4 4" stroke-width="1"/><path d="M105 70L225 160" stroke-width="2.4"/>${tx(28,72,'A')}${tx(162,88,'B')}${tx(238,30,'C')}${tx(88,22,'D')}${tx(28,210,'E')}${tx(176,217,'F')}${tx(238,166,'G')}${tx(106,156,'H')}${tx(105,62,'M')}`),
+ cyc: svg(240, 220, `<circle cx="120" cy="110" r="85"/><path d="M105.2 26.3L36.3 124.8L90.9 189.9L203.7 124.8ZM36.3 124.8L120 110L203.7 124.8"/>${tx(102,18,'A')}${tx(22,132,'B')}${tx(84,208,'C')}${tx(219,132,'D')}${tx(120,102,'O')}${tx(114,82,'2<tspan font-style="italic">x</tspan> + 10°')}${tx(100,166,'3<tspan font-style="italic">x</tspan> − 5°')}`),
+ tower: svg(310, 205, `<path d="M30 170H270V31.4L30 170M190 170L270 31.4"/><path d="M258 170v-12h12" stroke-width="1"/><path d="M66 170a36 36 0 0 0-4.8-18M212 170a22 22 0 0 0-11-19"/>${tx(22,188,'A')}${tx(190,188,'B')}${tx(276,188,'F')}${tx(280,30,'T')}${tx(84,163,'30°')}${tx(230,160,'60°')}${tx(110,190,'20 m')}`),
+ sector: svg(220, 215, `<path d="M110 110L190.8 83.7A85 85 0 1 1 29.2 83.7Z"/><path d="M129 103.8A20 20 0 1 1 91 103.8"/>${tx(110,150,'216°')}${tx(154,82,'10 cm')}`),
+ stages: (() => { const T = (x, y, s, n) => n ? T(x, y, s / 2, n - 1) + T(x + s / 2, y, s / 2, n - 1) + T(x + s / 4, y - s * .433, s / 2, n - 1) : `<path d="M${x} ${y}h${s}l${-s / 2} ${-s * .866}Z" fill="currentColor" fill-opacity=".3" stroke-width="1"/>`;
+   return svg(330, 170, T(15, 135, 130, 1) + T(185, 135, 130, 2) + tx(80, 160, 'stage 1') + tx(250, 160, 'stage 2')); })(),
+ cone: svg(220, 205, `<ellipse cx="110" cy="40" rx="75" ry="14"/><path d="M35 40L110 190L185 40"/><path d="M72.5 115A37.5 7 0 0 0 147.5 115L110 190Z" fill="currentColor" fill-opacity=".2"/><ellipse cx="110" cy="115" rx="37.5" ry="7"/>`),
+});
+QS.push(
+{t:'M4.2',g:'代数',n:'统一底数',q:R`<p>Which one of the following is equivalent to</p><div class="eq">$\dfrac{8^{\,n+1}\times4^{\,1-2n}}{2^{\,3-n}}\;$?</div>`,
+ o:[R`$2^{-2n}$`,R`$4$`,R`$2^{2-2n}$`,R`$2^{2n+2}$`,R`$2^{8-2n}$`,R`$32$`],a:1,
+ e:R`<p>全部化成底数 2,指数是 $3(n+1)+2(1-2n)-(3-n)=3n+3+2-4n-3+n=2$,所以等于 $2^2=4$。</p><p>陷阱:减 $(3-n)$ 时 $n$ 要变成加号,漏掉会得到 $2^{2-2n}$。答案里没有 $n$ 也正常,代 $n=0$ 检验:$8\times4\div8=4$。</p>`},
+{t:'M3.5',g:'比与比例',n:'百分比与连比',q:R`<p>$p$ is 40% of $q$.</p><p>The ratio $q:r$ is 3 : 4</p><p>What is the ratio $p:r$ in its simplest form?</p>`,
+ o:['3 : 10','10 : 3','8 : 15','15 : 8','3 : 8','2 : 5'],a:0,
+ e:R`<p>$\dfrac pr=\dfrac pq\times\dfrac qr=\dfrac25\times\dfrac34=\dfrac3{10}$。或者设 $q=15$,则 $p=6$,$r=20$。</p><p>陷阱:8 : 15 是用 $\frac25\div\frac34$ 得到的;10 : 3 写反了。</p>`},
+{t:'M5.17',g:'几何',n:'三角形内接正方形',q:R`<p>A square is drawn inside a right-angled triangle so that one corner is at the right angle and the opposite corner lies on the hypotenuse.</p><div class="fig">${F.sq}<span class="dim">[diagram not to scale]</span></div><p>The two shorter sides of the triangle are 6 cm and 12 cm.</p><p>What is the length of a side of the square, in cm?</p>`,
+ o:['3','4',R`$3\sqrt2$`,'4.5','5'],a:1,
+ e:R`<p>设边长 $s$。上方小三角形和大三角形相似:$\dfrac{6-s}{s}=\dfrac{6}{12}$,$12-2s=s$,$s=4$。</p><p>更快用面积:两个小三角形加正方形,$\frac12\times6s+\frac12\times12s=36$,$9s=36$。</p><p>陷阱:正方形的角不在斜边中点,所以不是 3。</p>`},
+{t:'M4.4',g:'代数',n:'平方与倒数',q:R`<p>Given that</p><div class="eq">$x-\dfrac1x=3$</div><p>what is the value of $x^2+\dfrac1{x^2}\;$?</p>`,
+ o:['5','7','8','9','10','11'],a:5,
+ e:R`<p>两边平方:$x^2-2+\dfrac1{x^2}=9$,所以 $x^2+\dfrac1{x^2}=11$。</p><p>陷阱:中间项 $-2\cdot x\cdot\frac1x=-2$ 不能漏(会得到 9),移项要变成加(否则得到 7)。不需要解出 $x$。</p>`},
+{t:'M3.9',g:'比与比例',n:'公式中的百分比变化',q:R`<p>The quantities $E$, $m$ and $v$ are positive and are related by the formula $E=\frac12mv^2$.</p><p>$m$ is decreased by 36% and $E$ stays the same.</p><p>What is the percentage increase in $v$?</p>`,
+ o:['18%','20%','25%','36%','56.25%'],a:2,
+ e:R`<p>$m$ 变成 0.64 倍,$v^2$ 就要变成 $\dfrac1{0.64}$ 倍,$v$ 变成 $\dfrac1{0.8}=1.25$ 倍,增加 25%。</p><p>陷阱:20% 是 $1-0.8$;56.25% 是 $v^2$ 的增幅,忘了开方。</p>`},
+{t:'M5.14',g:'几何',n:'圆与正六边形',q:R`<p>A regular hexagon has sides of length 4 cm.</p><p>All of its vertices lie on a circle, as shown.</p><div class="fig">${F.hex}</div><p>What is the total shaded area, in cm²?</p>`,
+ o:[R`$16\pi-48\sqrt3$`,R`$16\pi-24$`,R`$16\pi-24\sqrt3$`,R`$16\pi-12\sqrt3$`,R`$8\pi-4\sqrt3$`,R`$12\pi-24\sqrt3$`],a:2,
+ e:R`<p>正六边形由 6 个边长 4 的等边三角形组成,所以圆半径也是 4。每个三角形面积 $\frac12\times4\times2\sqrt3=4\sqrt3$,共 $24\sqrt3$。阴影 $16\pi-24\sqrt3$。</p><p>陷阱:忘了三角形面积的 $\frac12$ 会得到 $48\sqrt3$,阴影就成了负数。</p>`},
+{t:'M6.3',g:'统计',n:'平均数、中位数、众数',q:R`<p>Five positive integers have a mean of 7 and a median of 6.</p><p>They have exactly one mode, which is 4.</p><p>What is the largest possible value of the greatest of the five integers?</p>`,
+ o:['11','13','14','15','17','21'],a:2,
+ e:R`<p>总和 35。中位数 6,众数 4,所以前三个是 4, 4, 6。剩下两个和为 21。要让最大的尽量大,第四个就要尽量小:不能是 6(否则 6 也是众数),最小是 7,最大的是 14。</p><p>陷阱:第四个取 6 会得到 15。</p>`},
+{t:'M4.7',g:'代数',n:'含倒数的公式变形',q:R`<p>Given that</p><div class="eq">$\dfrac1a-\dfrac2b=\dfrac1c$</div><p>what is $b$ expressed in terms of $a$ and $c$?</p>`,
+ o:[R`$\dfrac{2ac}{a-c}$`,R`$\dfrac{2ac}{a+c}$`,R`$\dfrac{ac}{2(c-a)}$`,R`$\dfrac{c-a}{2ac}$`,R`$2(a-c)$`,R`$\dfrac{2ac}{c-a}$`],a:5,
+ e:R`<p>$\dfrac2b=\dfrac1a-\dfrac1c=\dfrac{c-a}{ac}$,所以 $b=\dfrac{2ac}{c-a}$。</p><p>陷阱:不能逐项取倒数(会得到 $2(a-c)$)。先合并成一个分式,再整体取倒数。</p>`},
+{t:'M7.6',g:'概率',n:'两个不同的数',q:R`<p>Two different numbers are chosen at random from the list</p><div class="eq">$1,\;2,\;3,\;4,\;5,\;6,\;7$</div><p>What is the probability that the sum of the two numbers is even?</p>`,
+ o:[R`$\dfrac17$`,R`$\dfrac27$`,R`$\dfrac37$`,R`$\dfrac12$`,R`$\dfrac{25}{49}$`,R`$\dfrac47$`],a:2,
+ e:R`<p>和是偶数:两奇或两偶。奇数 4 个,偶数 3 个:$\dfrac{4\times3+3\times2}{7\times6}=\dfrac{18}{42}=\dfrac37$。</p><p>陷阱:$\frac{25}{49}$ 允许了两次抽到同一个数;$\frac27$ 漏了两偶。</p>`},
+{t:'M5.10',g:'几何',n:'平行四边形的对角线',q:R`<p>$ABCD$ is a parallelogram.</p><p>$A$ is the point $(1,\,2)$, $B$ is the point $(7,\,4)$ and $C$ is the point $(5,\,-2)$.</p><p>What is the length of the diagonal $BD$?</p>`,
+ o:[R`$4\sqrt2$`,R`$2\sqrt{10}$`,R`$8$`,R`$4\sqrt5$`,R`$8\sqrt2$`,R`$16$`],a:4,
+ e:R`<p>对角线互相平分。$AC$ 中点 $(3,0)$,$B$ 到中点的距离 $\sqrt{4^2+4^2}=4\sqrt2$,$BD$ 是它的两倍 $8\sqrt2$。</p><p>陷阱:$4\sqrt2$ 只是半条,也等于 $AC$ 的长。顶点按 $A,B,C,D$ 顺序,$D=(-1,-4)$。</p>`},
+{t:'MM1.5',g:'代数',n:'二次不等式',q:R`<p>Find the complete set of values of $x$ that satisfy the inequality</p><div class="eq">$x(x-3)\le10$</div>`,
+ o:[R`$-2\le x\le5$`,R`$-5\le x\le2$`,R`$x\le-2$ or $x\ge5$`,R`$x\le-5$ or $x\ge2$`,R`$x\le5$`,R`$x\le10$`],a:0,
+ e:R`<p>$x^2-3x-10\le0$,$(x-5)(x+2)\le0$。抛物线开口向上,小于等于 0 的部分在两根之间:$-2\le x\le5$。</p><p>陷阱:右边不是 0 时不能直接拆成两个因式。</p><p>考纲把二次不等式列在 Maths 2,但你截图的官方 Maths 1 样题考了,所以放一题。</p>`},
+{t:'M3.9',g:'比与比例',n:'机器与时间',q:R`<p>Six identical machines working together can complete a job in 10 hours.</p><p>All six machines start the job together. After 4 hours, two of the machines break down and are not repaired.</p><p>The other machines continue at the same rate until the job is complete.</p><p>How many hours does the job take in total?</p>`,
+ o:['9','13','14','15','16'],a:1,
+ e:R`<p>总量 $6\times10=60$ 台时。前 4 小时完成 24,剩 36,由 4 台做要 9 小时。总共 $4+9=13$。</p><p>陷阱:9 只是后半段;15 是从一开始就只有 4 台。</p>`},
+{t:'M5.9',g:'几何',n:'圆内接四边形',q:R`<p>$A$, $B$, $C$ and $D$ are points on a circle with centre $O$.</p><div class="fig">${F.cyc}<span class="dim">[diagram not to scale]</span></div><p>Angle $BAD=2x+10°$ and angle $BCD=3x-5°$</p><p>What is the size of the obtuse angle $BOD$?</p>`,
+ o:['80°','100°','120°','150°','160°','170°'],a:4,
+ e:R`<p>对角互补:$5x+5=180$,$x=35$。$\angle BAD=80°$。圆心角是同弧圆周角的两倍:$\angle BOD=160°$。</p><p>陷阱:80° 和 100° 是圆周角;用 100° 乘 2 得到的 200° 是优角。</p>`},
+{t:'M4.11',g:'代数',n:'配方与恒等式',q:R`<p>For all values of $x$</p><div class="eq">$2x^2-12x+c=a(x-p)^2+5$</div><p>where $a$, $c$ and $p$ are constants.</p><p>What is the value of $a+c+p$?</p>`,
+ o:[R`$-8$`,R`$19$`,R`$22$`,R`$23$`,R`$28$`,R`$33$`],a:4,
+ e:R`<p>$a=2$。$-2ap=-12$,$p=3$。$c=ap^2+5=18+5=23$。和 $2+23+3=28$。</p><p>陷阱:$c$ 用 $9+5$ 会得到 19,忘了平方项前的系数 2;23 只是 $c$。</p>`},
+{t:'M3.8',g:'比与比例',n:'稀释',q:R`<p>A bottle contains 250 ml of a drink that is 12% fruit juice and the rest water.</p><p>50 ml of the drink is poured away.</p><p>Water is then added so that the drink in the bottle is 8% fruit juice.</p><p>How much water is added, in ml?</p>`,
+ o:['50','75','100','125','150','300'],a:2,
+ e:R`<p>倒掉后剩 200 ml,浓度不变,果汁 $200\times12\%=24$ ml。加水后总量 $24\div8\%=300$ ml,所以加了 100 ml。</p><p>陷阱:125 忘了倒掉的 50 ml(用 30 ml 果汁算);300 是最后的总量。</p>`},
+{t:'M5.7',g:'几何',n:'立方体中的距离',q:R`<p>$ABCDEFGH$ is a cube with a volume of 64 cm³.</p><div class="fig">${F.cube}</div><p>$M$ is the midpoint of $AB$.</p><p>What is the length of $MG$, in cm?</p>`,
+ o:[R`$4$`,R`$2\sqrt5$`,R`$2\sqrt6$`,R`$4\sqrt2$`,R`$6$`,R`$4\sqrt3$`],a:4,
+ e:R`<p>边长 4。从 $M$ 到 $G$:沿 $AB$ 走 2,沿 $BC$ 走 4,向下走 4。$\sqrt{2^2+4^2+4^2}=\sqrt{36}=6$。</p><p>陷阱:$2\sqrt5$ 只用了两个方向;$4\sqrt3$ 是整个立方体的体对角线。</p>`},
+{t:'M4.18',g:'代数',n:'两个数列的公共项',q:R`<p>The $n$th term of sequence $S$ is $3n+2$</p><p>The $n$th term of sequence $T$ is $5n-1$</p><p>How many numbers less than 100 are in both sequences?</p>`,
+ o:['5','6','7','13','19','32'],a:1,
+ e:R`<p>$S$:5, 8, 11, 14, … $T$:4, 9, 14, … 第一个公共项 14,之后每隔 $\text{LCM}(3,5)=15$ 出现一次:14, 29, 44, 59, 74, 89,共 6 个。</p><p>陷阱:两个数列用的 $n$ 不必相同,不能令 $3n+2=5n-1$。</p>`},
+{t:'M7.7',g:'概率',n:'反向条件概率',q:R`<p>A factory has two machines, $X$ and $Y$.</p><p>Machine $X$ makes 60% of the items and machine $Y$ makes the rest.</p><p>2% of the items made by $X$ are faulty.</p><p>5% of the items made by $Y$ are faulty.</p><p>An item is chosen at random and is found to be faulty.</p><p>What is the probability that it was made by machine $X$?</p>`,
+ o:[R`$\dfrac3{250}$`,R`$\dfrac4{125}$`,R`$\dfrac27$`,R`$\dfrac38$`,R`$\dfrac35$`,R`$\dfrac58$`],a:3,
+ e:R`<p>设 1000 件:$X$ 做 600 件,坏 12 件;$Y$ 做 400 件,坏 20 件。坏的共 32 件,$\dfrac{12}{32}=\dfrac38$。</p><p>陷阱:分母只算坏的。$\frac27$ 忽略了两台机器产量不同;$\frac58$ 是来自 $Y$ 的概率。</p>`},
+{t:'M5.18',g:'几何',n:'两个仰角',q:R`<p>$A$, $B$ and $F$ lie on a straight line on horizontal ground. $FT$ is a vertical tower.</p><div class="fig">${F.tower}<span class="dim">[diagram not to scale]</span></div><p>$AB=20$ m. Angle $TAF=30°$ and angle $TBF=60°$.</p><p>What is the height of the tower, in metres?</p>`,
+ o:[R`$\dfrac{20\sqrt3}{3}$`,R`$15$`,R`$10\sqrt3$`,R`$20$`,R`$20\sqrt3$`],a:2,
+ e:R`<p>$\angle ATB=60°-30°=30°$,所以三角形 $ABT$ 是等腰,$BT=AB=20$。高 $=20\sin60°=10\sqrt3$。</p><p>也可以设 $BF=d$:$h=\sqrt3d=\dfrac{20+d}{\sqrt3}$,$d=10$。</p><p>陷阱:$\frac{20\sqrt3}{3}$ 把 20 当成了 $AF$。</p>`},
+{t:'M4.6',g:'代数',n:'分式方程',q:R`<p>What is the positive solution of the equation</p><div class="eq">$\dfrac4{x-1}-\dfrac3{x+2}=1\;$?</div>`,
+ o:[R`$\sqrt7$`,R`$3$`,R`$\sqrt{11}$`,R`$\sqrt{13}$`,R`$4$`,R`$13$`],a:3,
+ e:R`<p>去分母:$4(x+2)-3(x-1)=(x-1)(x+2)$,$x+11=x^2+x-2$,$x^2=13$,正根 $\sqrt{13}$。</p><p>陷阱:$-3\times(-1)=+3$,写成 $-3$ 会得到 $\sqrt7$。</p>`},
+{t:'M5.17',g:'几何',n:'圆锥容器',q:R`<p>A glass is in the shape of a cone with its vertex at the bottom.</p><p>The glass contains water to exactly half of its depth.</p><div class="fig">${F.cone}<span class="dim">[diagram not to scale]</span></div><p>140 cm³ more water is needed to fill the glass completely.</p><p>What is the capacity of the glass, in cm³?</p>`,
+ o:['160','175','180','280','420','1120'],a:0,
+ e:R`<p>水的部分和整个圆锥相似,长度比 $1:2$,体积比 $1:8$。还差 $\dfrac78$,所以 $\dfrac78V=140$,$V=160$。</p><p>陷阱:一半深度不是一半体积(会得到 280)。</p>`},
+{t:'M3.9',g:'比与比例',n:'迟到与早到',q:R`<p>Mina walks from home to school along the same route every day and always leaves at the same time.</p><p>If she walks at 4 km h⁻¹ she arrives 15 minutes late.</p><p>If she walks at 6 km h⁻¹ she arrives 10 minutes early.</p><p>What is the distance from her home to school, in km?</p>`,
+ o:['1','2.5','3','4','5','6','10'],a:4,
+ e:R`<p>两次用时差 $15+10=25$ 分钟:$\dfrac d4-\dfrac d6=\dfrac{25}{60}$,$\dfrac d{12}=\dfrac5{12}$,$d=5$。</p><p>陷阱:一次迟到一次早到,差要相加。用 $15-10=5$ 分钟会得到 1。</p>`},
+{t:'M5.13',g:'几何',n:'等腰三角形与方位角',q:R`<p>Two ships, $B$ and $C$, are the same distance from a lighthouse $A$.</p><p>The bearing of $B$ from $A$ is 070°.</p><p>The bearing of $C$ from $A$ is 170°.</p><p>What is the bearing of $C$ from $B$?</p>`,
+ o:['030°','110°','170°','210°','250°','290°'],a:3,
+ e:R`<p>$\angle BAC=100°$,等腰,所以 $\angle ABC=40°$。从 $B$ 看 $A$ 的方位角 $70°+180°=250°$。$C$ 在 $BA$ 的南侧,所以 $250°-40°=210°$。</p><p>陷阱:290° 加错了方向;030° 是从 $C$ 看 $B$。一定要画图。</p>`},
+{t:'M4.15',g:'代数',n:'直线与圆',q:R`<p>The line $y=x+1$ meets the circle $x^2+y^2=25$ at the points $P$ and $Q$.</p><p>What is the length of $PQ$?</p>`,
+ o:[R`$\sqrt2$`,R`$5\sqrt2$`,R`$7$`,R`$7\sqrt2$`,R`$10$`,R`$14$`],a:3,
+ e:R`<p>$x^2+(x+1)^2=25$,$x^2+x-12=0$,$x=3$ 或 $-4$。交点 $(3,4)$、$(-4,-3)$,$PQ=\sqrt{7^2+7^2}=7\sqrt2$。</p><p>陷阱:7 只是 $x$ 的差;10 是直径,但这条直线不过圆心。</p>`},
+{t:'M7.4',g:'概率',n:'概率和为 1',q:R`<p>A spinner can land on red, blue or green only.</p><p>It is twice as likely to land on red as on blue.</p><p>The probability that it lands on green is 0.2 more than the probability that it lands on blue.</p><p>The spinner is spun twice.</p><p>What is the probability that it lands on two <b>different</b> colours?</p>`,
+ o:[R`$\dfrac8{25}$`,R`$\dfrac9{25}$`,R`$\dfrac25$`,R`$\dfrac{12}{25}$`,R`$\dfrac{16}{25}$`,R`$\dfrac{17}{25}$`],a:4,
+ e:R`<p>设蓝 $b$:$2b+b+(b+0.2)=1$,$b=0.2$。红 0.4,蓝 0.2,绿 0.4。同色 $0.16+0.04+0.16=0.36$,不同色 $0.64=\dfrac{16}{25}$。</p><p>陷阱:$\frac9{25}$ 是同色;$\frac8{25}$ 忘了两种顺序。</p>`},
+{t:'M5.16',g:'几何',n:'扇形卷成圆锥',q:R`<p>A sector of a circle has radius 10 cm and angle 216°.</p><div class="fig">${F.sector}<span class="dim">[diagram not to scale]</span></div><p>The two straight edges are joined together, without overlapping, to make the curved surface of a cone.</p><p>What is the volume of the cone, in cm³?</p><p>(The volume of a cone is $\frac13\pi r^2h$.)</p>`,
+ o:[R`$60\pi$`,R`$96\pi$`,R`$120\pi$`,R`$128\pi$`,R`$288\pi$`,R`$360\pi$`],a:1,
+ e:R`<p>弧长 $=\dfrac{216}{360}\times20\pi=12\pi$,等于底面周长,所以底面半径 6。斜高 10,高 $\sqrt{100-36}=8$。体积 $\frac13\pi\times36\times8=96\pi$。</p><p>陷阱:120π 把斜高 10 当成高;288π 忘了 $\frac13$;60π 是侧面积。</p>`},
+{t:'M5.17',g:'几何',n:'重复缩放',q:R`<p>A shaded equilateral triangle is divided into four equal triangles and the middle one is removed. This is stage 1.</p><p>At each new stage, the same process is applied to every shaded triangle that remains.</p><div class="fig">${F.stages}</div><p>What fraction of the area of the original triangle has been <b>removed</b> after stage 3?</p>`,
+ o:[R`$\dfrac1{64}$`,R`$\dfrac{27}{64}$`,R`$\dfrac7{16}$`,R`$\dfrac{37}{64}$`,R`$\dfrac34$`,R`$\dfrac{175}{256}$`],a:3,
+ e:R`<p>每一步剩下 $\dfrac34$,三步后剩 $\left(\dfrac34\right)^3=\dfrac{27}{64}$,被移走 $\dfrac{37}{64}$。</p><p>陷阱:$\frac{27}{64}$ 是剩下的;$\frac7{16}$ 只做了两步,$\frac{175}{256}$ 多做了一步。</p>`},
+);
+const PAPERS = [0, 1, 2].map(p => QS.map((q, i) => i).slice(p * 27, p * 27 + 27));
 </script>
 <script>
 {
@@ -290,7 +384,7 @@ const math = s => s.split(/(\$[^$]+\$)/).map(p => p[0] !== '$' || p.length < 3 ?
 // S: mode timed/free, ids asked, picks by question, flags, times
 // P: chosen paper; each paper keeps its own saved attempt
 let S = null, tick = 0, P = 0;
-const key = () => P ? KEY + '-p2' : KEY;
+const key = () => P ? KEY + '-p' + (P + 1) : KEY;
 const load = () => { S = null; try { S = JSON.parse(localStorage.getItem(key())); } catch (e) {} if (!S?.ids?.every(i => PAPERS[P].includes(i))) S = null; };
 const save = () => { try { S ? localStorage.setItem(key(), JSON.stringify(S)) : localStorage.removeItem(key()); } catch (e) {} };
 const show = id => { for (const s of ['start', 'exam', 'result']) $(s).hidden = s !== id; scrollTo(0, 0); };
@@ -373,7 +467,7 @@ function home() { for (const b of $('papers').children) b.setAttribute('aria-che
 addEventListener('keydown', e => { if ($('exam').hidden || $('dlg').open) return; if (e.key === 'ArrowRight' && S.at < S.ids.length - 1) go(S.at + 1); if (e.key === 'ArrowLeft' && S.at) go(S.at - 1); });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({S, P, on: !$('exam').hidden || !$('result').hidden}));
-const boot = d => { try { P = d?.P ?? (d?.S ? 0 : +localStorage.getItem(KEY + '-last') ? 1 : 0); } catch (e) {} load(); if (d?.S) S = d.S; d?.on && S ? run() : home(); };
+const boot = d => { try { P = d?.P ?? (d?.S ? 0 : +localStorage.getItem(KEY + '-last')); } catch (e) {} if (!PAPERS[P]) P = 0; load(); if (d?.S) S = d.S; d?.on && S ? run() : home(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 }
 </script>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESAT Maths 1 模考</title>
-<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: three papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese, and a copyable text export of every question with the answers given. Also has an untimed practice mode. Blue computer-based-test layout.">
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: four papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese, and a copyable text export of every question with the answers given. Also has an untimed practice mode. Blue computer-based-test layout.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -58,7 +58,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 <main id="start">
   <div class="band blue"><div class="in">
     <h1>ESAT Maths 1 模考</h1>
-    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button><button role="radio" data-p="2">第 3 套</button></div>
+    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button><button role="radio" data-p="2">第 3 套</button><button role="radio" data-p="3">第 4 套</button></div>
     <div class="facts"><span><b>27</b>道单选题</span><span><b>40</b>分钟</span><span><b>0</b>倒扣分</span></div>
     <div class="row"><button class="go" id="resume" hidden>继续上次</button><button class="go" id="timed">开始模考</button><button class="alt" id="free">练习模式</button></div>
   </div></div>
@@ -379,6 +379,98 @@ QS.push(
  o:[R`$\dfrac1{64}$`,R`$\dfrac{27}{64}$`,R`$\dfrac7{16}$`,R`$\dfrac{37}{64}$`,R`$\dfrac34$`,R`$\dfrac{175}{256}$`],a:3,
  e:R`<p>每一步剩下 $\dfrac34$,三步后剩 $\left(\dfrac34\right)^3=\dfrac{27}{64}$,被移走 $\dfrac{37}{64}$。</p><p>陷阱:$\frac{27}{64}$ 是剩下的;$\frac7{16}$ 只做了两步,$\frac{175}{256}$ 多做了一步。</p>`},
 );
+Object.assign(F, {
+ bow: svg(300, 215, `<path d="M95 50H245L265 180H40ZM95 50L265 180M245 50L40 180"/>${tx(86,46,'A')}${tx(254,46,'B')}${tx(276,192,'C')}${tx(28,192,'D')}${tx(163,92,'X')}${tx(170,38,'6 cm')}${tx(152,202,'9 cm')}`),
+ tan: svg(320, 210, `<circle cx="110" cy="110" r="75"/><path d="M281 110H35L142.9 42.6L281 110"/><circle cx="110" cy="110" r="2.5" fill="currentColor"/>${tx(22,115,'A')}${tx(195,127,'B')}${tx(148,32,'C')}${tx(110,130,'O')}${tx(292,115,'T')}${tx(232,105,'26°')}`),
+ pent: svg(220, 215, `<path d="M60 183.8H160L190.8 88.7L110 30L29.2 88.7ZM60 183.8L110 97.3L160 183.8M29.2 88.7L110 97.3"/>${tx(50,200,'A')}${tx(170,200,'B')}${tx(203,90,'C')}${tx(110,22,'D')}${tx(16,90,'E')}${tx(122,95,'X')}`),
+ sine: svg(310, 185, `<path d="M45 170V14M45 135H290"/><path d="M45 30H99M45 150H207M261 131V139" stroke-width="1" stroke-dasharray="4 4"/><path d="M${Array.from({length: 73}, (_, i) => (45 + i * 3) + ' ' + (90 - 60 * Math.sin(i * Math.PI / 36)).toFixed(1)).join('L')}" stroke-width="2"/>${tx(34,35,'7')}${tx(31,155,'−1')}${tx(33,130,'0')}${tx(261,155,'360')}${tx(298,140,'x')}${tx(45,10,'y')}`),
+ lens: svg(260, 200, `<path d="M130 48.04A60 60 0 0 1 130 151.96A60 60 0 0 1 130 48.04Z" fill="currentColor" fill-opacity=".2"/><circle cx="100" cy="100" r="60"/><circle cx="160" cy="100" r="60"/><circle cx="100" cy="100" r="2.5" fill="currentColor"/><circle cx="160" cy="100" r="2.5" fill="currentColor"/>${tx(88,105,'P')}${tx(173,105,'Q')}`),
+ fold: svg(300, 225, `<path d="M40 195L115 95H240Z" fill="currentColor" fill-opacity=".2"/><path d="M40 195V95H240L160 35L40 195L240 95"/><path d="M40 195H240V95" stroke-dasharray="5 4"/>${tx(28,205,'A')}${tx(252,205,'B')}${tx(252,95,'C')}${tx(28,95,'D')}${tx(140,215,'8 cm')}${tx(262,150,'4 cm')}`),
+ kite: svg(260, 215, `<path d="M40 110L132.5 62.4A55 55 0 0 0 132.5 157.6Z" fill="currentColor" fill-opacity=".2"/><circle cx="160" cy="110" r="55"/><path d="M160 110L132.5 62.4L40 110L132.5 157.6"/><circle cx="160" cy="110" r="2.5" fill="currentColor"/>${tx(28,115,'P')}${tx(126,52,'A')}${tx(126,176,'B')}${tx(172,116,'O')}${tx(170,86,'6 cm')}${tx(72,115,'60°')}`),
+});
+QS.push(
+{t:'M4.12',g:'代数',n:'指数函数图像',q:R`<p>The curve $y=ka^x$, where $k$ and $a$ are positive constants, passes through the points $(1,\,6)$ and $(3,\,54)$.</p><p>What is the value of $y$ when $x=-2\;$?</p>`,
+ o:[R`$\dfrac29$`,R`$\dfrac13$`,R`$\dfrac23$`,R`$\dfrac92$`,R`$18$`],a:0,
+ e:R`<p>两式相除:$a^2=\dfrac{54}{6}=9$,$a=3$($a$ 为正),$k=2$。$y=2\times3^{-2}=\dfrac29$。</p><p>陷阱:$x$ 从 1 到 3 是乘两次 $a$,所以 $a^2=9$,不是 $a=9$。18 是把负指数当成了正指数。</p>`},
+{t:'M3.7',g:'比与比例',n:'人数相等的分数',q:R`<p>A club has adult members and child members.</p><p>$\dfrac25$ of the adults and $\dfrac13$ of the children went on a trip.</p><p>The number of adults who went on the trip was equal to the number of children who went on the trip.</p><p>What fraction of all the members of the club went on the trip?</p>`,
+ o:[R`$\dfrac2{11}$`,R`$\dfrac13$`,R`$\dfrac{11}{30}$`,R`$\dfrac4{11}$`,R`$\dfrac25$`,R`$\dfrac{11}{15}$`],a:3,
+ e:R`<p>设各有 2 人去:成人 5 人,儿童 6 人。去了 $2+2=4$ 人,总共 11 人,$\dfrac4{11}$。</p><p>陷阱:$\frac{11}{30}$ 是两个分数的简单平均,但两组人数不同;$\frac2{11}$ 只算了一组。</p>`},
+{t:'M5.17',g:'几何',n:'梯形的对角线',q:R`<p>$ABCD$ is a trapezium with $AB$ parallel to $DC$.</p><p>The diagonals meet at $X$.</p><div class="fig">${F.bow}<span class="dim">[diagram not to scale]</span></div><p>$AB=6$ cm and $DC=9$ cm.</p><p>The area of triangle $AXB$ is 8 cm².</p><p>What is the area of the trapezium, in cm²?</p>`,
+ o:['20','26','32','38','50'],a:4,
+ e:R`<p>三角形 $AXB$ 和 $CXD$ 相似,边长比 $2:3$,面积比 $4:9$,所以 $CXD=18$。</p><p>$AX:XC=2:3$,三角形 $AXB$ 和 $BXC$ 等高,所以 $BXC=8\times\frac32=12$,同理 $AXD=12$。总和 $8+18+12+12=50$。</p><p>陷阱:26 漏了左右两个三角形,38 只算了其中一个。</p>`},
+{t:'M4.5',g:'代数',n:'平方差的应用',q:R`<p>Given that</p><div class="eq">$x^2-y^2=45\quad$ and $\quad x-y=5$</div><p>what is the value of $xy\;$?</p>`,
+ o:['9','14','18','20','36'],a:1,
+ e:R`<p>$(x-y)(x+y)=45$,所以 $x+y=9$。和 $x-y=5$ 联立:$x=7$,$y=2$,$xy=14$。</p><p>陷阱:9 是 $x+y$,题目多问了一步。</p>`},
+{t:'M7.7',g:'概率',n:'树状图倒推',q:R`<p>The probability that it rains on any day is 0.3</p><p>When it does not rain, the probability that a bus is late is 0.1</p><p>The probability that the bus is late on a day chosen at random is 0.19</p><p>What is the probability that the bus is late when it rains?</p>`,
+ o:['0.12','0.28','0.4','0.63','0.9'],a:2,
+ e:R`<p>设所求为 $p$:$0.3p+0.7\times0.1=0.19$,$0.3p=0.12$,$p=0.4$。</p><p>陷阱:0.12 是“下雨并且迟到”,还要除以下雨的概率 0.3;0.28 把 0.19 当成了两个概率的简单平均。</p>`},
+{t:'M5.18',g:'几何',n:'滑动的梯子',q:R`<p>A ladder of length 6 m rests against a vertical wall. The foot of the ladder is on horizontal ground.</p><p>The ladder makes an angle of 60° with the ground.</p><p>The foot of the ladder slides away from the wall until the ladder makes an angle of 45° with the ground.</p><p>What distance does the top of the ladder move down the wall, in metres?</p>`,
+ o:[R`$3\sqrt2-3$`,R`$3\sqrt3-3\sqrt2$`,R`$3\sqrt3-3$`,R`$3$`,R`$6\sqrt3-6$`,R`$6\sqrt3-6\sqrt2$`],a:1,
+ e:R`<p>梯子是斜边,长度不变。顶端高度从 $6\sin60°=3\sqrt3$ 变成 $6\sin45°=3\sqrt2$,下降 $3\sqrt3-3\sqrt2$。</p><p>陷阱:$3\sqrt2-3$ 用了 $\cos$,那是底端移动的距离;$6\sqrt3-6$ 用了 $\tan$。</p>`},
+{t:'MM1.5',g:'代数',n:'二次不等式的整数解',q:R`<p>How many integers $x$ satisfy the inequality</p><div class="eq">$2x^2-7x-15<0\;$?</div>`,
+ o:['4','5','6','7','8'],a:2,
+ e:R`<p>$(2x+3)(x-5)<0$,所以 $-\dfrac32<x<5$。整数有 $-1,0,1,2,3,4$,共 6 个。</p><p>陷阱:5 不能取(严格小于);别漏掉 0。</p><p>二次不等式在考纲里列在 Maths 2,但官方 Maths 1 样题考了。</p>`},
+{t:'M3.1',g:'比与比例',n:'地图上的面积',q:R`<p>Map $P$ has a scale of 1 : 50 000</p><p>Map $Q$ has a scale of 1 : 20 000</p><p>A lake has an area of 12 cm² on map $P$.</p><p>What is the area of the lake on map $Q$, in cm²?</p>`,
+ o:['1.92','4.8','30','75','187.5'],a:3,
+ e:R`<p>地图 $Q$ 上的长度是 $P$ 的 $\dfrac{50\,000}{20\,000}=2.5$ 倍,面积是 $2.5^2=6.25$ 倍。$12\times6.25=75$。</p><p>陷阱:30 只乘了一次 2.5;1.92 把比例弄反了。比例尺分母越小,图上画得越大。</p>`},
+{t:'M5.9',g:'几何',n:'切线与直径',q:R`<p>$AB$ is a diameter of a circle with centre $O$. $C$ is a point on the circle.</p><p>The tangent to the circle at $C$ meets the line $AB$ extended at $T$.</p><div class="fig">${F.tan}<span class="dim">[diagram not to scale]</span></div><p>Angle $ATC=26°$</p><p>What is the size of angle $CAB$?</p>`,
+ o:['26°','32°','38°','52°','58°','64°'],a:1,
+ e:R`<p>连 $OC$。半径垂直切线,$\angle OCT=90°$,所以 $\angle COT=64°$。圆心角是圆周角的两倍:$\angle CAB=32°$。</p><p>陷阱:64° 是圆心角;58° 是 $\angle ABC$。图上没画 $OC$,要自己连。</p>`},
+{t:'M4.7',g:'代数',n:'根号内的公式变形',q:R`<p>The variables $x$ and $y$ are related by the equation</p><div class="eq">$x=\sqrt{\dfrac{y-b}{y+a}}$</div><p>where $a$ and $b$ are positive constants.</p><p>Which of the following is a rearrangement to make $y$ the subject?</p>`,
+ o:[R`$y=\dfrac{ax+b}{1-x}$`,R`$y=\dfrac{ax^2-b}{1-x^2}$`,R`$y=\dfrac{ax^2+b}{1+x^2}$`,R`$y=\dfrac{ax^2+b}{x^2-1}$`,R`$y=\dfrac{b-ax^2}{1-x^2}$`,R`$y=\dfrac{ax^2+b}{1-x^2}$`],a:5,
+ e:R`<p>平方去分母:$x^2(y+a)=y-b$。含 $y$ 的放一边:$ax^2+b=y-x^2y=y(1-x^2)$,所以 $y=\dfrac{ax^2+b}{1-x^2}$。</p><p>陷阱:分母写成 $x^2-1$ 时,分子也要跟着变号。</p>`},
+{t:'M6.3',g:'统计',n:'频数表中的未知数',q:R`<p>The table shows the numbers of goals scored by a team in its matches.</p><table><tr><th>goals</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>number of matches</th><td>4</td><td>$n$</td><td>6</td><td>5</td></tr></table><p>The mean number of goals per match is 1.5</p><p>What is the median number of goals per match?</p>`,
+ o:['0','0.5','1','1.5','2','3'],a:2,
+ e:R`<p>总进球 $n+12+15=n+27$,总场数 $n+15$。$n+27=1.5(n+15)$,$0.5n=4.5$,$n=9$。</p><p>共 24 场,中位数是第 12 和第 13 个的平均。0 球占前 4 个,1 球占第 5 到第 13 个,所以中位数是 1。</p><p>陷阱:1.5 是把四种进球数取了中间,忘了看频数。</p>`},
+{t:'M5.14',g:'几何',n:'长方体的面与棱',q:R`<p>Three of the faces of a cuboid have areas 12 cm², 15 cm² and 20 cm².</p><p>These three faces meet at one vertex.</p><p>What is the total length of all the edges of the cuboid, in cm?</p>`,
+ o:['12','24','47','48','60','94'],a:3,
+ e:R`<p>设棱长 $a,b,c$:$ab=12$,$ac=15$,$bc=20$。三式相乘 $(abc)^2=3600$,$abc=60$,所以棱长 3, 4, 5。每种各 4 条:$4\times12=48$。</p><p>陷阱:12 是三条棱的和;60 是体积;94 是表面积。</p>`},
+{t:'M3.9',g:'比与比例',n:'倒推平均速度',q:R`<p>A car travels from $A$ to $B$.</p><p>Its average speed for the first half of the distance is 40 km h⁻¹.</p><p>Its average speed for the whole journey is 48 km h⁻¹.</p><p>What is its average speed for the second half of the distance, in km h⁻¹?</p>`,
+ o:['52','54','56','58','60','64'],a:4,
+ e:R`<p>设全程 240 km。全程用时 $240\div48=5$ h,前半 $120\div40=3$ h,后半用 2 h,速度 $120\div2=60$。</p><p>陷阱:56 是把 48 当成两个速度的简单平均。一半是路程,不是时间。</p>`},
+{t:'M4.16',g:'代数',n:'勾股定理与二次方程',q:R`<p>The lengths of the sides of a right-angled triangle are $x$ cm, $(x+7)$ cm and $(x+8)$ cm.</p><p>What is the area of the triangle, in cm²?</p>`,
+ o:['30','32.5','60','65','78'],a:0,
+ e:R`<p>最长边是斜边:$x^2+(x+7)^2=(x+8)^2$,化简 $x^2-2x-15=0$,$(x-5)(x+3)=0$,$x=5$。三边 5, 12, 13,面积 $\frac12\times5\times12=30$。</p><p>陷阱:60 忘了 $\frac12$;32.5 把斜边当成了高。</p>`},
+{t:'M5.2',g:'几何',n:'正五边形与等边三角形',q:R`<p>$ABCDE$ is a regular pentagon.</p><p>$X$ is the point inside the pentagon such that triangle $ABX$ is equilateral.</p><div class="fig">${F.pent}<span class="dim">[diagram not to scale]</span></div><p>What is the size of angle $XED$?</p>`,
+ o:['36°','42°','48°','54°','66°'],a:1,
+ e:R`<p>正五边形内角 108°。$\angle EAX=108°-60°=48°$。$AE=AB=AX$,所以三角形 $AEX$ 等腰,$\angle AEX=\dfrac{180°-48°}{2}=66°$。$\angle XED=108°-66°=42°$。</p><p>陷阱:48° 和 66° 都是中间量。</p>`},
+{t:'M7.7',g:'概率',n:'轮流掷骰子',q:R`<p>Ana and Ben take turns to roll a fair six-sided die. Ana goes first.</p><p>The first person to roll a 5 or a 6 wins, and the game then stops.</p><p>What is the probability that Ben wins on his second turn?</p>`,
+ o:[R`$\dfrac2{81}$`,R`$\dfrac4{81}$`,R`$\dfrac8{81}$`,R`$\dfrac4{27}$`,R`$\dfrac29$`,R`$\dfrac8{27}$`],a:2,
+ e:R`<p>Ben 的第二次是全场第 4 次掷。前三次都没中,第四次中:$\left(\dfrac23\right)^3\times\dfrac13=\dfrac8{81}$。</p><p>陷阱:$\frac4{27}$ 是第 3 次掷(Ana 的第二次)获胜;$\frac8{27}$ 漏了最后中的那次。</p>`},
+{t:'M4.12',g:'代数',n:'正弦图像的变换',q:R`<p>The diagram shows the graph of $y=a\sin x+b$ for $0°\le x\le360°$, where $a$ and $b$ are positive constants.</p><div class="fig">${F.sine}<span class="dim">[diagram not to scale]</span></div><p>The greatest value of $y$ is 7 and the least value of $y$ is $-1$.</p><p>What is the value of $y$ when $x=210°\;$?</p>`,
+ o:[R`$3-2\sqrt3$`,R`$-1$`,R`$0$`,R`$1$`,R`$3$`,R`$5$`],a:3,
+ e:R`<p>$a+b=7$,$-a+b=-1$,所以 $b=3$,$a=4$。$\sin210°=-\sin30°=-\dfrac12$,$y=4\times\left(-\dfrac12\right)+3=1$。</p><p>陷阱:5 忘了 $\sin210°$ 是负的;$3-2\sqrt3$ 把 $\sin30°$ 记成了 $\frac{\sqrt3}2$。</p>`},
+{t:'M5.6',g:'几何',n:'倒推变换',q:R`<p>A point $P$ is rotated 90° anticlockwise about the origin.</p><p>The image is then translated by the vector $\begin{pmatrix}2\\-5\end{pmatrix}$ to the point $(6,\,-2)$.</p><p>What are the coordinates of $P$?</p>`,
+ o:[R`$(-7,\,-8)$`,R`$(-3,\,4)$`,R`$(4,\,3)$`,R`$(4,\,1)$`,R`$(3,\,-4)$`,R`$(4,\,-3)$`],a:4,
+ e:R`<p>倒着做。先撤销平移:$(6-2,\,-2+5)=(4,\,3)$。再顺时针转 90°:$(x,y)\to(y,-x)$,得到 $(3,\,-4)$。</p><p>检验:$(3,-4)$ 逆时针转 90° 是 $(4,3)$,对。</p><p>陷阱:$(-3,4)$ 又往逆时针转了;$(4,1)$ 是把题目正着做了一遍。</p>`},
+{t:'M3.11',g:'比与比例',n:'每年同比例贬值',q:R`<p>The value of a car decreases by the same percentage each year.</p><p>The car was worth £8000 when it was new.</p><p>It was worth £5120 after 2 years.</p><p>What was it worth after 3 years?</p>`,
+ o:['£3276.80','£3680','£4096','£4198.40','£4608'],a:2,
+ e:R`<p>两年乘了 $\dfrac{5120}{8000}=0.64=0.8^2$,每年乘 0.8。第三年 $5120\times0.8=4096$。</p><p>陷阱:3680 是每年减同样的钱(1440);4198.40 是把 36% 平分成每年 18%。</p>`},
+{t:'M4.11',g:'代数',n:'抛物线的对称轴',q:R`<p>The curve $y=x^2+px+q$, where $p$ and $q$ are constants, crosses the $x$-axis at two points that are 6 units apart.</p><p>The line of symmetry of the curve is $x=1$.</p><p>At which value of $y$ does the curve cross the $y$-axis?</p>`,
+ o:['−9','−8','−5','5','8'],a:1,
+ e:R`<p>两根关于 $x=1$ 对称,相距 6,所以是 $1-3=-2$ 和 $1+3=4$。$y=(x+2)(x-4)$,$x=0$ 时 $y=-8$。</p><p>陷阱:$-9$ 是顶点的 $y$ 坐标;8 是符号错。</p>`},
+{t:'M5.16',g:'几何',n:'两圆重叠部分的周长',q:R`<p>Two circles each have radius 6 cm. Their centres are $P$ and $Q$.</p><p>Each circle passes through the centre of the other circle.</p><div class="fig">${F.lens}</div><p>What is the perimeter of the shaded region, in cm?</p>`,
+ o:[R`$4\pi$`,R`$8\pi$`,R`$12\pi$`,R`$16\pi$`,R`$24\pi$`],a:1,
+ e:R`<p>设交点为 $A$、$B$。$PQ=PA=QA=6$,三角形 $PAQ$ 等边,所以 $\angle APB=120°$。每条弧是圆周的 $\dfrac13$:$\dfrac13\times12\pi=4\pi$。两条弧共 $8\pi$。</p><p>陷阱:$4\pi$ 只算了一条弧;$16\pi$ 是整个图形的外周长。</p>`},
+{t:'M3.5',g:'比与比例',n:'混合与单价',q:R`<p>Coffee $A$ costs £6 per kg and coffee $B$ costs £9 per kg.</p><p>They are mixed to make 24 kg of a blend that costs £7.25 per kg.</p><p>What mass of coffee $B$ is used, in kg?</p>`,
+ o:['4','6','8','9','10','14'],a:4,
+ e:R`<p>如果全是 $A$,每公斤 £6。混合后每公斤多 £1.25,24 kg 共多 £30。每公斤 $B$ 多 £3,所以 $B$ 有 10 kg。</p><p>陷阱:14 是 $A$ 的质量。检验:$14\times6+10\times9=174=24\times7.25$。</p>`},
+{t:'M4.18',g:'代数',n:'前两项相加的数列',q:R`<p>In a sequence, each term after the second is the sum of the previous two terms.</p><p>The 4th term is 9 and the 6th term is 23.</p><p>What is the 7th term?</p>`,
+ o:['27','32','35','37','60'],a:3,
+ e:R`<p>第 6 项等于第 4 项加第 5 项,所以第 5 项是 $23-9=14$。第 7 项 $14+23=37$。</p><p>不需要求出第 1、2 项。陷阱:32 是 $9+23$,跳过了第 5 项;60 是第 8 项。</p>`},
+{t:'M5.7',g:'几何',n:'折叠的矩形',q:R`<p>$ABCD$ is a rectangular sheet of paper with $AB=8$ cm and $BC=4$ cm.</p><p>The sheet is folded along the diagonal $AC$.</p><div class="fig">${F.fold}<span class="dim">[diagram not to scale]</span></div><p>The shaded region shows where the paper is two layers thick.</p><p>What is the area of the shaded region, in cm²?</p>`,
+ o:['6','8','10','12','16'],a:2,
+ e:R`<p>设折过去的边交 $DC$ 于 $E$。折叠后 $\angle EAC=\angle CAB=\angle ECA$,所以 $EA=EC=x$,$DE=8-x$。</p><p>在三角形 $ADE$ 中:$x^2=(8-x)^2+4^2$,$16x=80$,$x=5$。阴影以 $EC$ 为底、高 4:$\frac12\times5\times4=10$。</p><p>陷阱:6 是没有重叠的三角形 $ADE$;8 是把 $E$ 当成了 $DC$ 的中点。</p>`},
+{t:'M2.5',g:'概率',n:'排列数字',q:R`<p>The five digits 1, 2, 3, 4 and 5 are arranged in a random order to make a five-digit number. Each digit is used once.</p><p>What is the probability that the number is even <b>and</b> greater than 40 000?</p>`,
+ o:[R`$\dfrac1{10}$`,R`$\dfrac3{20}$`,R`$\dfrac4{25}$`,R`$\dfrac15$`,R`$\dfrac14$`,R`$\dfrac25$`],a:1,
+ e:R`<p>只看首位和末位,有 $5\times4=20$ 种。首位 4:末位只能是 2,1 种。首位 5:末位 2 或 4,2 种。$\dfrac3{20}$。</p><p>陷阱:$\frac4{25}$ 是 $\frac25\times\frac25$,但 4 用在首位就不能再做末位,两件事不独立。</p>`},
+{t:'M5.16',g:'几何',n:'两条切线与弧',q:R`<p>$PA$ and $PB$ are tangents to a circle with centre $O$ and radius 6 cm.</p><p>$A$ and $B$ are points on the circle, and angle $APB=60°$.</p><div class="fig">${F.kite}<span class="dim">[diagram not to scale]</span></div><p>What is the area of the shaded region, in cm²?</p>`,
+ o:[R`$36\sqrt3-12\pi$`,R`$36\sqrt3-6\pi$`,R`$72\sqrt3-12\pi$`,R`$36-6\pi$`,R`$18\sqrt3-6\pi$`],a:0,
+ e:R`<p>$\angle OAP=90°$,$\angle APO=30°$,所以 $PA=6\sqrt3$。四边形 $PAOB$ 面积 $2\times\frac12\times6\times6\sqrt3=36\sqrt3$。</p><p>$\angle AOB=120°$,扇形 $\dfrac13\times36\pi=12\pi$。阴影 $36\sqrt3-12\pi$。</p><p>陷阱:扇形角是 120° 不是 60°(会得到 $6\pi$);四边形由两个三角形组成。</p>`},
+{t:'M5.7',g:'几何',n:'正方体的外接球',q:R`<p>A cube has edges of length 4 cm.</p><p>All eight vertices of the cube lie on the surface of a sphere.</p><p>What is the surface area of the sphere, in cm²?</p><p>(A sphere of radius $r$ has surface area $4\pi r^2$.)</p>`,
+ o:[R`$12\pi$`,R`$16\pi$`,R`$32\pi$`,R`$48\pi$`,R`$192\pi$`],a:3,
+ e:R`<p>球的直径是正方体的体对角线:$\sqrt{4^2+4^2+4^2}=4\sqrt3$,半径 $2\sqrt3$。表面积 $4\pi\times12=48\pi$。</p><p>陷阱:$16\pi$ 是正方体内部最大的球;$32\pi$ 用了面对角线;$192\pi$ 把直径当成半径。</p>`},
+);
 // What each diagram shows, in words, for the text export (keys are QS indexes)
 const FIG = {
  8: 'Sector OAB with centre O and angle AOB = 60°. The chord AB is drawn; the segment between the chord AB and the arc AB is shaded.',
@@ -399,8 +491,15 @@ const FIG = {
  74: 'A cone with its vertex at the bottom, filled with water to half its depth.',
  79: 'A sector with radius 10 cm and angle 216°.',
  80: 'Stage 1: a triangle split into 4 equal triangles with the middle one removed. Stage 2: the same done to each of the 3 shaded triangles, leaving 9 shaded.',
+ 83: 'Trapezium ABCD with AB = 6 cm on top, DC = 9 cm below and parallel to it. The diagonals AC and BD cross at X.',
+ 89: 'Circle with centre O and diameter AB. AB is extended beyond B to T. TC touches the circle at C, and AC is drawn. Angle ATC is marked 26°.',
+ 95: 'Regular pentagon ABCDE with X inside it. AX, BX and EX are drawn; triangle ABX is equilateral.',
+ 97: 'One full sine wave from x = 0 to x = 360, starting above the x-axis, with maximum 7 and minimum −1.',
+ 101: 'Two circles of equal size, centres P and Q, each passing through the centre of the other. The region inside both circles is shaded.',
+ 104: 'Rectangle ABCD folded along AC so that triangle ABC lies over triangle ACD. The folded edge from A crosses DC at a point E, and triangle AEC is shaded. The original position of AB and BC is dashed.',
+ 106: 'Tangents PA and PB from P to a circle with centre O; OA is drawn. The region bounded by PA, PB and the minor arc AB is shaded. Angle APB is marked 60°.',
 };
-const PAPERS = [0, 1, 2].map(p => QS.map((q, i) => i).slice(p * 27, p * 27 + 27));
+const PAPERS = [0, 1, 2, 3].map(p => QS.map((q, i) => i).slice(p * 27, p * 27 + 27));
 </script>
 <script>
 {

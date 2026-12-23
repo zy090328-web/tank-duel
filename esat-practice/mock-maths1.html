@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESAT Maths 1 模考</title>
-<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese. Also has an untimed practice mode. Blue computer-based-test layout.">
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: two papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese. Also has an untimed practice mode. Blue computer-based-test layout.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -22,6 +22,8 @@ h2{font-size:24px;line-height:1.2;margin:0 0 14px}
 .facts{display:flex;flex-wrap:wrap;gap:8px 40px;margin:28px 0}.facts b{display:block;font-size:clamp(40px,9vw,72px);line-height:1;font-weight:800}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 .go{background:var(--flag);color:#111;font-weight:600;padding:12px 24px}
+.pick{gap:0;margin-top:24px}.pick button{border:2px solid #fff;padding:8px 22px}.pick button+button{border-left:0}.pick [aria-checked=true]{background:#fff;color:#1d5c9c;font-weight:600}
+table{border-collapse:collapse}th,td{border:1px solid currentColor;padding:4px 20px;text-align:center}th{font-weight:400;font-style:italic}
 .alt{border:2px solid currentColor;padding:10px 22px}
 ul{padding-left:1.2em;margin:0}li{margin:6px 0}
 #exam{height:100%;display:flex;flex-direction:column}
@@ -55,6 +57,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 <main id="start">
   <div class="band blue"><div class="in">
     <h1>ESAT Maths 1 模考</h1>
+    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button></div>
     <div class="facts"><span><b>27</b>道单选题</span><span><b>40</b>分钟</span><span><b>0</b>倒扣分</span></div>
     <div class="row"><button class="go" id="resume" hidden>继续上次</button><button class="go" id="timed">开始模考</button><button class="alt" id="free">练习模式</button></div>
   </div></div>
@@ -189,14 +192,107 @@ const QS = [
  o:[R`$\dfrac{2}{15}$`,R`$\dfrac{4}{15}$`,R`$\dfrac{12}{25}$`,R`$\dfrac{8}{15}$`,R`$\dfrac{2}{3}$`],a:3,
  e:R`<p>$\dfrac{6\times5}{n(n-1)}=\dfrac13$,$n(n-1)=90$,$n=10$,绿色 4 个。恰好一红:$2\times\dfrac{6}{10}\times\dfrac{4}{9}=\dfrac{8}{15}$。</p><p>陷阱:$\dfrac{4}{15}$ 忘了两种顺序;$\dfrac23$ 还包含两个都是绿的情况。</p>`},
 ];
+Object.assign(F, {
+ tri: svg(330, 170, `<path d="M40 130L112 58L237 130Z"/><path d="M112 58V130" stroke-dasharray="4 4" stroke-width="1"/><path d="M112 120h10v10" stroke-width="1"/><path d="M62 130a22 22 0 0 0-6.4-15.6M205 130a32 32 0 0 1 4.3-16"/>${tx(112,48,'A')}${tx(26,136,'B')}${tx(250,136,'C')}${tx(112,150,'D')}${tx(79,125,'45°')}${tx(188,126,'30°')}${tx(196,84,'12 cm')}`),
+ path: svg(330, 220, `<path d="M40 20H280V200H40Z" fill="currentColor" fill-opacity=".14"/><path d="M80 60H240V160H80Z" style="fill:var(--bg)"/><path d="M160 20V60M155 20h10M155 60h10M40 110H80M40 105v10M80 105v10" stroke-width="1"/>${tx(172,45,'<tspan font-style="italic">x</tspan> m','start')}${tx(60,100,'<tspan font-style="italic">x</tspan> m')}${tx(160,150,'10 m')}${tx(212,115,'6 m')}`),
+ sim: svg(280, 210, `<path d="M120 30L40 180H250Z"/><path d="M66.7 130H206.7"/>${tx(120,20,'A')}${tx(52,132,'D')}${tx(222,132,'E')}${tx(26,190,'B')}${tx(264,190,'C')}`),
+ pyr: svg(290, 210, `<path d="M40 180H190L250 130L145 25Z"/><path d="M190 180L145 25"/><path d="M40 180L100 130H250M100 130L145 25" stroke-dasharray="5 4" stroke-width="1.2"/>${tx(115,201,'6 cm')}${tx(236,166,'6 cm','start')}`),
+});
+QS.push(
+{t:'M4.2',g:'代数',n:'分数指数与负指数',q:R`<p>Which one of the following is a simplification of</p><div class="eq">$\left(\dfrac{16x^8}{81y^4}\right)^{-\frac34}$</div><p>where $x$ and $y$ are positive?</p>`,
+ o:[R`$\dfrac{8x^6}{27y^3}$`,R`$-\dfrac{8x^6}{27y^3}$`,R`$\dfrac{27y^3}{8x^6}$`,R`$\dfrac{27y}{8x^2}$`,R`$\dfrac{27y^3}{8x^5}$`,R`$\dfrac{243y^3}{48x^6}$`],a:2,
+ e:R`<p>负号先翻转:$\left(\dfrac{81y^4}{16x^8}\right)^{\frac34}$。开四次方得 $\dfrac{3y}{2x^2}$,再立方得 $\dfrac{27y^3}{8x^6}$。</p><p>陷阱:负指数是取倒数,不是变成负数。</p>`},
+{t:'M1.2',g:'单位',n:'密度与单位换算',q:R`<p>An alloy is made from equal <b>masses</b> of two metals.</p><p>The densities of the metals are 6 g cm⁻³ and 12 g cm⁻³.</p><p>The volume of the alloy is equal to the total volume of the two metals used.</p><p>What is the density of the alloy, in kg m⁻³?</p>`,
+ o:['8','9','800','900','8000','9000'],a:4,
+ e:R`<p>各取 12 g:体积为 $2$ 和 $1$ cm³,密度 $=\dfrac{24}{3}=8$ g cm⁻³ $=8000$ kg m⁻³。</p><p>陷阱:直接平均得 9,只有体积相等时才成立。1 g cm⁻³ = 1000 kg m⁻³。</p>`},
+{t:'M4.6',g:'代数',n:'分式相减',q:R`<p>Which one of the following is a simplification of</p><div class="eq">$\dfrac{3}{x-2}-\dfrac{x+10}{x^2-4}$</div>`,
+ o:[R`$\dfrac{2}{x-2}$`,R`$\dfrac{2x+16}{x^2-4}$`,R`$\dfrac{-x-7}{x^2-4}$`,R`$\dfrac{2x-8}{x^2-4}$`,R`$\dfrac{4}{x+2}$`,R`$\dfrac{2}{x+2}$`],a:5,
+ e:R`<p>通分:$\dfrac{3(x+2)-(x+10)}{(x-2)(x+2)}=\dfrac{2x-4}{(x-2)(x+2)}=\dfrac{2}{x+2}$。</p><p>陷阱:减号要作用到整个 $(x+10)$,漏掉会得到 $2x+16$。检验 $x=0$:$-\frac32+\frac{10}{4}=1$。</p>`},
+{t:'M4.17',g:'代数',n:'双边不等式',q:R`<p>How many integers $x$ satisfy the inequality</p><div class="eq">$-3<\dfrac{5-2x}{3}\le4\;$?</div>`,
+ o:['7','8','9','10','11','12'],a:3,
+ e:R`<p>乘 3:$-9<5-2x\le12$,即 $-14<-2x\le7$。除以 $-2$ 变号:$-3.5\le x<7$。整数是 $-3$ 到 $6$,共 10 个。</p><p>陷阱:数个数时别漏掉 0;$x=7$ 不能取。</p>`},
+{t:'M5.7',g:'几何',n:'圆中的平行弦',q:R`<p>Two parallel chords of a circle have lengths 12 cm and 16 cm.</p><p>The radius of the circle is 10 cm, and the centre of the circle lies between the two chords.</p><p>The four ends of the chords are joined to form a trapezium.</p><p>What is the area of the trapezium, in cm²?</p>`,
+ o:['28','98','168','196','224','392'],a:3,
+ e:R`<p>圆心到两弦的距离:$\sqrt{10^2-6^2}=8$ 和 $\sqrt{10^2-8^2}=6$。圆心在两弦之间,所以高是 $8+6=14$。面积 $\frac12(12+16)\times14=196$。</p><p>陷阱:用 $8-6=2$ 得 28,那是圆心不在两弦之间的情况。</p>`},
+{t:'M4.18',g:'代数',n:'递推数列',q:R`<p>The first term of a sequence is 2.</p><p>Each term after the first is found by multiplying the previous term by $p$ and then subtracting 3, where $p$ is a positive constant.</p><p>The third term of the sequence is 6.</p><p>What is the fourth term?</p>`,
+ o:['−12','9','12','15','18','21'],a:3,
+ e:R`<p>第二项 $2p-3$,第三项 $p(2p-3)-3=6$,即 $2p^2-3p-9=0$,$(2p+3)(p-3)=0$,$p=3$。第四项 $3\times6-3=15$。</p><p>陷阱:$-12$ 用了负根 $p=-\frac32$;18 忘了减 3。</p>`},
+{t:'M5.15',g:'几何',n:'浸没与体积',q:R`<p>A cylinder with internal radius $R$ stands upright and is partly filled with water.</p><p>A solid sphere of radius $r$ is placed in the cylinder and is completely covered by the water. No water spills out.</p><p>The water level rises by a height $h$.</p><p>Which one of the following is a correct expression for $r$?</p><p>(A sphere of radius $r$ has volume $\frac43\pi r^3$.)</p>`,
+ o:[R`$\sqrt[3]{\dfrac{3R^2h}{4}}$`,R`$\sqrt[3]{\dfrac{4R^2h}{3}}$`,R`$\sqrt[3]{\dfrac{3\pi R^2h}{4}}$`,R`$\sqrt[3]{\dfrac{3Rh}{2}}$`,R`$\sqrt{\dfrac{3R^2h}{4}}$`,R`$\dfrac{3R^2h}{4}$`],a:0,
+ e:R`<p>上升的水柱体积 = 球体积:$\pi R^2h=\frac43\pi r^3$,所以 $r^3=\dfrac{3R^2h}{4}$。</p><p>陷阱:两边的 $\pi$ 会约掉。</p>`},
+{t:'M3.4',g:'比与比例',n:'比的变化',q:R`<p>Priya and Tom share some money in the ratio 5 : 3</p><p>Priya then gives £6 to Tom.</p><p>The ratio of Priya's money to Tom's money is now 7 : 5</p><p>How much money did Tom have before Priya gave him £6?</p>`,
+ o:['£18','£48','£54','£60','£84','£90','£144'],a:2,
+ e:R`<p>设 $5k$ 和 $3k$:$\dfrac{5k-6}{3k+6}=\dfrac75$,$25k-30=21k+42$,$k=18$。Tom 原有 $3k=54$。</p><p>更快:总数不变,Tom 的份额从 $\frac38$ 变成 $\frac5{12}$,差 $\frac1{24}$ 对应 £6,总数 £144。</p><p>陷阱:£60 是 Tom 之后的钱。</p>`},
+{t:'M4.10',g:'代数',n:'垂线与三角形面积',q:R`<p>The line $x+2y=6$ crosses the $x$-axis at $A$ and the $y$-axis at $B$.</p><p>The line through $A$ that is perpendicular to $AB$ crosses the $y$-axis at $C$.</p><p>What is the area of triangle $ABC$?</p>`,
+ o:['9','18','27','36','45','90'],a:4,
+ e:R`<p>$A(6,0)$,$B(0,3)$。$AB$ 斜率 $-\frac12$,垂线斜率 2:$y=2(x-6)$,$C(0,-12)$。以 $BC=15$ 为底,高 6,面积 $\frac12\times15\times6=45$。</p><p>陷阱:$BC$ 是 $3+12$,不是 $12-3$(会得到 27)。</p>`},
+{t:'M7.6',g:'概率',n:'可能性空间',q:R`<p>A fair spinner has four equal sections numbered 1, 2, 3 and 4.</p><p>A second fair spinner has four equal sections numbered 2, 3, 5 and 6.</p><p>Both spinners are spun and the two numbers are multiplied together.</p><p>What is the probability that the result is a multiple of 6?</p>`,
+ o:[R`$\dfrac14$`,R`$\dfrac5{16}$`,R`$\dfrac38$`,R`$\dfrac7{16}$`,R`$\dfrac12$`,R`$\dfrac9{16}$`],a:3,
+ e:R`<p>按第一个转盘数:1 配 6;2 配 3、6;3 配 2、6;4 配 3、6。共 $1+2+2+2=7$ 种,概率 $\dfrac7{16}$。</p>`},
+{t:'M4.15',g:'代数',n:'倒数方程组',q:R`<p>Given that</p><div class="eq">$\dfrac2x+\dfrac3y=2$</div><div class="eq">$\dfrac4x-\dfrac3y=1$</div><p>what is the value of $x+y$?</p>`,
+ o:[R`$-1$`,R`$\dfrac56$`,R`$1$`,R`$\dfrac65$`,R`$5$`,R`$6$`],a:4,
+ e:R`<p>相加:$\dfrac6x=3$,$x=2$。代回 $1+\dfrac3y=2$,$y=3$。$x+y=5$。</p><p>陷阱:$\dfrac56$ 是 $\dfrac1x+\dfrac1y$,忘了取倒数;6 是 $xy$。</p>`},
+{t:'M4.7',g:'代数',n:'变换公式主项',q:R`<p>The variables $T$ and $L$ are related by the equation</p><div class="eq">$T=2\pi\sqrt{\dfrac{L+a}{g}}$</div><p>where $a$ and $g$ are positive constants.</p><p>Which of the following is a rearrangement to make $L$ the subject?</p>`,
+ o:[R`$L=\dfrac{gT^2}{4\pi^2}+a$`,R`$L=\dfrac{gT^2-a}{4\pi^2}$`,R`$L=\dfrac{gT^2}{2\pi}-a$`,R`$L=\dfrac{gT^2}{4\pi^2}-a$`,R`$L=\dfrac{g^2T^2}{4\pi^2}-a$`,R`$L=\dfrac{T^2}{4\pi^2g}-a$`],a:3,
+ e:R`<p>$\dfrac{T}{2\pi}=\sqrt{\dfrac{L+a}{g}}$,平方得 $\dfrac{T^2}{4\pi^2}=\dfrac{L+a}{g}$,所以 $L=\dfrac{gT^2}{4\pi^2}-a$。</p><p>陷阱:平方时 $2\pi$ 也要平方。</p>`},
+{t:'M5.3',g:'几何',n:'正多边形的角',q:R`<p>Each interior angle of a regular polygon with $2n$ sides is 10° greater than each interior angle of a regular polygon with $n$ sides.</p><p>What is the value of $n$?</p>`,
+ o:['9','12','18','24','27','36'],a:2,
+ e:R`<p>内角大 10°,外角就小 10°:$\dfrac{360}{n}-\dfrac{360}{2n}=10$,$\dfrac{180}{n}=10$,$n=18$。</p><p>陷阱:36 是 $2n$。用外角比用内角公式快得多。</p>`},
+{t:'M6.3',g:'统计',n:'合并平均数',q:R`<p>The mean mark of a group of 15 students is 64.</p><p>The mean mark of the boys in the group is 60 and the mean mark of the girls is 70.</p><p>One girl, whose mark is 50, leaves the group.</p><p>What is the mean mark of the remaining girls?</p>`,
+ o:['65','70','72','74','75','84'],a:3,
+ e:R`<p>设女生 $g$ 人:$70g+60(15-g)=960$,$g=6$。女生总分 $420$,去掉 50 剩 $370$,$\dfrac{370}{5}=74$。</p><p>陷阱:84 是 $\frac{420}{5}$,忘了减去 50。</p>`},
+{t:'M1.1',g:'单位',n:'火车过隧道',q:R`<p>A train is 150 m long and travels at a constant speed of 90 km h⁻¹.</p><p>The time from when the front of the train enters a tunnel to when the back of the train leaves the tunnel is 24 seconds.</p><p>What is the length of the tunnel, in metres?</p>`,
+ o:['300','450','525','600','750','2010'],a:1,
+ e:R`<p>$90$ km h⁻¹ $=25$ m s⁻¹。24 秒走 $25\times24=600$ m,这等于隧道长加车长,所以隧道长 $600-150=450$ m。</p><p>陷阱:600 忘了减车长,750 加反了。</p>`},
+{t:'M5.18',g:'几何',n:'特殊角的精确值',q:R`<p>Given that</p><div class="eq">$y=\dfrac{\sin60^\circ+\cos60^\circ}{\sin60^\circ-\cos60^\circ}$</div><p>what is the value of $y^2$?</p>`,
+ o:[R`$1$`,R`$7$`,R`$2+\sqrt3$`,R`$4+2\sqrt3$`,R`$7-4\sqrt3$`,R`$7+2\sqrt3$`,R`$7+4\sqrt3$`],a:6,
+ e:R`<p>上下乘 2:$y=\dfrac{\sqrt3+1}{\sqrt3-1}=\dfrac{(\sqrt3+1)^2}{2}=2+\sqrt3$。$y^2=4+4\sqrt3+3=7+4\sqrt3$。</p><p>陷阱:$2+\sqrt3$ 是 $y$;展开平方时中间项是 $4\sqrt3$。</p>`},
+{t:'M3.9',g:'比与比例',n:'反比例与百分比',q:R`<p>$F$ is inversely proportional to the square of $d$, where $F$ and $d$ are positive.</p><p>$d$ is increased by 25%.</p><p>What is the percentage decrease in $F$?</p>`,
+ o:['20%','25%','36%','43.75%','50%','56.25%','64%'],a:2,
+ e:R`<p>$d$ 变成 $\frac54$ 倍,$F$ 变成 $\left(\frac45\right)^2=\frac{16}{25}=64\%$,减少 36%。</p><p>陷阱:64% 是剩下的部分;56.25% 是 $1.25^2-1$。</p>`},
+{t:'M5.18',g:'几何',n:'两个直角三角形',q:R`<p>$ABC$ is a triangle. $D$ is the point on $BC$ such that $AD$ is perpendicular to $BC$.</p><div class="fig">${F.tri}<span class="dim">[diagram not to scale]</span></div><p>Angle $ABC$ is 45°, angle $ACB$ is 30° and $AC=12$ cm.</p><p>What is the area of triangle $ABC$, in cm²?</p>`,
+ o:[R`$18\sqrt3$`,R`$36$`,R`$18+6\sqrt3$`,R`$18+18\sqrt3$`,R`$36+36\sqrt3$`,R`$54+18\sqrt3$`],a:3,
+ e:R`<p>$AD=12\sin30°=6$,$DC=12\cos30°=6\sqrt3$,$BD=AD=6$。面积 $\frac12\times6\times(6+6\sqrt3)=18+18\sqrt3$。</p><p>陷阱:$36+36\sqrt3$ 忘了乘 $\frac12$;$18\sqrt3$ 只算了右边的三角形。</p>`},
+{t:'M4.16',g:'代数',n:'二次方程的根',q:R`<p>Consider the equation $x^2+kx+12=0$, where $k$ is a positive constant.</p><p>One root of the equation is three times the other root.</p><p>What is the value of $k$?</p>`,
+ o:['4','7','8','12','13','16'],a:2,
+ e:R`<p>设根为 $r$ 和 $3r$:积 $3r^2=12$,$r=\pm2$。和 $4r=-k$,$k>0$ 所以 $r=-2$,$k=8$。</p><p>陷阱:7 和 13 来自 $3\times4$、$1\times12$,它们的根不是 3 倍关系。</p>`},
+{t:'M5.14',g:'几何',n:'边框面积',q:R`<p>A rectangular lawn measures 10 m by 6 m.</p><p>It is surrounded by a path of constant width $x$ m, shown shaded.</p><div class="fig">${F.path}<span class="dim">[diagram not to scale]</span></div><p>The area of the path is 80 m².</p><p>What is the perimeter of the outer edge of the path, in metres?</p>`,
+ o:['32','40','44','48','56','64'],a:3,
+ e:R`<p>外矩形面积 $60+80=140$:$(10+2x)(6+2x)=140$,$x^2+8x-20=0$,$x=2$。外边 14 和 10,周长 48。</p><p>陷阱:每个方向要加 $2x$,只加一个 $x$ 会得到 40;忘了加上草坪面积也会算错。</p>`},
+{t:'M5.17',g:'几何',n:'相似三角形面积',q:R`<p>$D$ and $E$ are points on the sides $AB$ and $AC$ of triangle $ABC$. $DE$ is parallel to $BC$.</p><div class="fig">${F.sim}<span class="dim">[diagram not to scale]</span></div><p>The area of triangle $ADE$ is 16 cm². The area of trapezium $DBCE$ is 20 cm².</p><p>$AD=6$ cm.</p><p>What is the length of $DB$, in cm?</p>`,
+ o:['2','3','4','4.5','7.5','9'],a:1,
+ e:R`<p>两个相似三角形是 $ADE$ 和 $ABC$,面积比 $16:36$,长度比 $2:3$。$AB=9$,$DB=3$。</p><p>陷阱:9 是 $AB$;7.5 直接用了 $\frac{20}{16}\times6$,梯形和三角形不相似。</p>`},
+{t:'M7.7',g:'概率',n:'独立事件',q:R`<p>A biased coin is thrown twice.</p><p>The probability of getting at least one head is $\dfrac{16}{25}$</p><p>What is the probability of getting exactly one head?</p>`,
+ o:[R`$\dfrac4{25}$`,R`$\dfrac6{25}$`,R`$\dfrac8{25}$`,R`$\dfrac25$`,R`$\dfrac{12}{25}$`,R`$\dfrac35$`],a:4,
+ e:R`<p>两次都是反面的概率 $1-\frac{16}{25}=\frac9{25}$,所以反面 $\frac35$,正面 $\frac25$。恰好一次:$2\times\frac25\times\frac35=\frac{12}{25}$。</p><p>陷阱:$\frac6{25}$ 只算了一种顺序。</p>`},
+{t:'M5.6',g:'几何',n:'组合变换',q:R`<p>The point $(4,\,-1)$ is enlarged by scale factor $-2$ with centre $(1,\,2)$.</p><p>The image is then reflected in the line $y=x$.</p><p>What are the coordinates of the final point?</p>`,
+ o:[R`$(-5,\,8)$`,R`$(-4,\,7)$`,R`$(2,\,-8)$`,R`$(8,\,-5)$`,R`$(-8,\,5)$`,R`$(7,\,-4)$`],a:3,
+ e:R`<p>中心到点的向量 $(3,-3)$,乘 $-2$ 得 $(-6,6)$,像在 $(1-6,\,2+6)=(-5,8)$。关于 $y=x$ 反射,交换坐标:$(8,-5)$。</p><p>陷阱:$(2,-8)$ 把原点当成了中心;$(-4,7)$ 用了 $+2$。</p>`},
+{t:'M4.15',g:'代数',n:'直线与抛物线不相交',q:R`<p>What is the complete range of values of $k$ for which the line $y=2x+k$ does <b>not</b> meet the curve $y=x^2+4x-1$?</p>`,
+ o:['There are no values of $k$',R`$k<-2$`,R`$k>-2$`,R`$k<-1$`,R`$k<2$`,R`$k>2$`,'$k$ can take any value'],a:1,
+ e:R`<p>联立:$x^2+2x-1-k=0$,配方 $(x+1)^2=k+2$。无解需要 $k+2<0$,即 $k<-2$。</p><p>陷阱:$k>-2$ 是有两个交点的情况。画图想:直线往下移才会离开开口向上的抛物线。</p>`},
+{t:'M7.7',g:'概率',n:'两次抽到同类',q:R`<p>A box contains the following pens:</p><div class="fig"><table><tr><th>colour of pen</th><th>number in box</th></tr><tr><td>black</td><td>4</td></tr><tr><td>blue</td><td>3</td></tr><tr><td>red</td><td>2</td></tr><tr><td>green</td><td>1</td></tr></table></div><p>Two pens are taken from the box at random.</p><p>What is the probability that the two pens are the same colour?</p>`,
+ o:[R`$\dfrac19$`,R`$\dfrac15$`,R`$\dfrac29$`,R`$\dfrac4{15}$`,R`$\dfrac3{10}$`,R`$\dfrac79$`],a:2,
+ e:R`<p>不放回:$\dfrac{4\times3+3\times2+2\times1}{10\times9}=\dfrac{20}{90}=\dfrac29$。</p><p>陷阱:$\frac3{10}$ 是放回的情况;$\frac79$ 是颜色不同。</p>`},
+{t:'M5.7',g:'几何',n:'三维勾股',q:R`<p>A pyramid has a square base of side 6 cm.</p><p>Each of the four sloping edges has length $3\sqrt6$ cm.</p><div class="fig">${F.pyr}<span class="dim">[diagram not to scale]</span></div><p>What is the volume of the pyramid, in cm³?</p><p>(The volume of a pyramid is $\frac13\times$ base area $\times$ perpendicular height.)</p>`,
+ o:[R`$36$`,R`$36\sqrt5$`,R`$36\sqrt6$`,R`$72$`,R`$108$`,R`$216$`],a:3,
+ e:R`<p>底面对角线 $6\sqrt2$,一半是 $3\sqrt2$。高 $=\sqrt{54-18}=6$。体积 $\frac13\times36\times6=72$。</p><p>陷阱:$36\sqrt5$ 用了半边长 3 而不是半对角线;$36\sqrt6$ 把斜棱当成高。</p>`},
+{t:'M3.8',g:'比与比例',n:'加价与折扣',q:R`<p>A shop sets the price of a jacket at 60% more than the amount the shop paid for it.</p><p>In a sale, the price is reduced by 25%.</p><p>The shop sells the jacket at the sale price and makes a profit of £18.</p><p>How much did the shop pay for the jacket?</p>`,
+ o:['£40','£72','£90','£108','£120','£144'],a:2,
+ e:R`<p>$1.6\times0.75=1.2$,利润是进价的 20%。$18\div0.2=90$。</p><p>陷阱:£108 是售价,£144 是标价;$60-25=35\%$ 是错的。</p>`},
+);
+const PAPERS = [0, 1].map(p => QS.map((q, i) => i).slice(p * 27, p * 27 + 27));
 </script>
 <script>
 {
 const $ = id => document.getElementById(id), KEY = 'esat-m1-mock-1', MIN = 40;
 const math = s => s.split(/(\$[^$]+\$)/).map(p => p[0] !== '$' || p.length < 3 ? p : window.katex ? katex.renderToString(p.slice(1, -1), {throwOnError: false}) : p.slice(1, -1)).join('');
 // S: mode timed/free, ids asked, picks by question, flags, times
-let S = null, tick = 0;
-const save = () => { try { S ? localStorage.setItem(KEY, JSON.stringify(S)) : localStorage.removeItem(KEY); } catch (e) {} };
+// P: chosen paper; each paper keeps its own saved attempt
+let S = null, tick = 0, P = 0;
+const key = () => P ? KEY + '-p2' : KEY;
+const load = () => { S = null; try { S = JSON.parse(localStorage.getItem(key())); } catch (e) {} if (!S?.ids?.every(i => PAPERS[P].includes(i))) S = null; };
+const save = () => { try { S ? localStorage.setItem(key(), JSON.stringify(S)) : localStorage.removeItem(key()); } catch (e) {} };
 const show = id => { for (const s of ['start', 'exam', 'result']) $(s).hidden = s !== id; scrollTo(0, 0); };
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const cur = () => S.ids[S.at], left = () => S.ids.filter(i => S.pick[i] == null).length;
@@ -259,7 +355,7 @@ function finish() {
 function result() {
   show('result');
   const right = i => S.pick[i] === QS[i].a, n = S.ids.filter(right).length, by = {};
-  $('score').textContent = `答对 ${n} / ${S.ids.length}`;
+  $('score').textContent = `第 ${P + 1} 套:答对 ${n} / ${S.ids.length}`;
   $('line').textContent = (S.end ? `用时 ${mmss(S.done - S.t0)}。` : '') + (left() ? `${left()} 题未答。` : '全部作答。');
   $('again').hidden = n === S.ids.length;
   for (const i of S.ids) { const g = by[QS[i].g] ||= [0, 0]; g[1]++; if (right(i)) g[0]++; }
@@ -267,17 +363,17 @@ function result() {
   $('list').innerHTML = S.ids.map((i, k) => { const q = QS[i], r = right(i), w = S.pick[i] == null ? '未答' : r ? '正确' : '错误';
     return `<details><summary><b>${k + 1}</b><span>${q.n}</span><span class="dim">${q.t}</span><span class="${r ? 'good' : 'bad'}">${w}</span></summary>${math(q.q)}${options(i, true, false)}<div class="why">${math(q.e)}</div><br></details>`; }).join('');
 }
-const all = QS.map((q, i) => i);
-$('timed').onclick = () => begin('timed', all);
-$('free').onclick = () => begin('free', all);
+$('timed').onclick = () => begin('timed', PAPERS[P]);
+$('free').onclick = () => begin('free', PAPERS[P]);
 $('resume').onclick = run;
 $('again').onclick = () => begin('free', S.ids.filter(i => S.pick[i] !== QS[i].a));
 $('home').onclick = home;
-function home() { $('resume').hidden = !S; if (S) $('resume').textContent = S.done ? '看上次成绩' : '继续上次'; $('timed').className = $('resume').hidden ? 'go' : 'alt'; show('start'); }
+$('papers').onclick = e => { const b = e.target.closest('button'); if (b) { P = +b.dataset.p; try { localStorage.setItem(KEY + '-last', P); } catch (e) {} load(); home(); } };
+function home() { for (const b of $('papers').children) b.setAttribute('aria-checked', +b.dataset.p === P); $('resume').hidden = !S; if (S) $('resume').textContent = S.done ? '看上次成绩' : '继续上次'; $('timed').className = $('resume').hidden ? 'go' : 'alt'; show('start'); }
 addEventListener('keydown', e => { if ($('exam').hidden || $('dlg').open) return; if (e.key === 'ArrowRight' && S.at < S.ids.length - 1) go(S.at + 1); if (e.key === 'ArrowLeft' && S.at) go(S.at - 1); });
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({S, on: !$('exam').hidden || !$('result').hidden}));
-const boot = d => { try { S = d?.S || JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (S && !S.ids?.every(i => QS[i])) S = null; d?.on && S ? run() : home(); };
+hot?.snapshot?.(() => ({S, P, on: !$('exam').hidden || !$('result').hidden}));
+const boot = d => { try { P = d?.P ?? (d?.S ? 0 : +localStorage.getItem(KEY + '-last') ? 1 : 0); } catch (e) {} load(); if (d?.S) S = d.S; d?.on && S ? run() : home(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 }
 </script>

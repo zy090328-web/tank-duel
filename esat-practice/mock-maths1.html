@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESAT Maths 1 模考</title>
-<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: three papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese. Also has an untimed practice mode. Blue computer-based-test layout.">
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: three papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese, and a copyable text export of every question with the answers given. Also has an untimed practice mode. Blue computer-based-test layout.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -40,6 +40,7 @@ ul{padding-left:1.2em;margin:0}li{margin:6px 0}
 .opt.y{color:var(--ok);font-weight:600}.opt.n{color:var(--no)}.opt>span:last-child{margin-left:auto;font-size:14px}
 #why,.why{border-top:2px solid var(--line);margin-top:20px;padding-top:16px;max-width:720px;overflow-x:auto;overflow-y:hidden}
 #flag[aria-pressed=true]{background:var(--flag);color:#111}
+#out{display:block;width:100%;height:320px;margin:12px 0;padding:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-family:inherit;font-size:16px;line-height:1.5}#copied{align-self:center}
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:22px;width:min(560px,92vw)}dialog::backdrop{background:#000a}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:14px 0}
 .grid button{border:1px solid var(--line);padding:4px;position:relative}.grid .done{background:var(--sel)}.grid .now{outline:3px solid var(--acc);outline-offset:-3px}
@@ -84,6 +85,9 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 <section id="result" hidden>
   <div class="band blue"><div class="in"><h1 id="score"></h1><p id="line"></p>
     <div class="row"><button class="go" id="again">重做错题</button><button class="alt" id="home">回到首页</button></div></div></div>
+  <div class="band" style="padding-bottom:0"><div class="in"><h2>导出作答记录</h2><p>包含整套题目、全部选项、你的选择和正确答案。复制后直接粘贴到 chat 里。</p>
+    <div class="row"><button class="key" id="copy">复制全部</button><span id="copied" role="status"></span></div>
+    <details><summary>查看导出内容</summary><textarea id="out" readonly aria-label="导出内容"></textarea></details></div></div>
   <div class="band"><div class="in"><h2>各考点得分</h2><div id="topics"></div>
     <p class="dim">官方没有公布原始分换算 1.0–9.0 分的表,所以这里只给答对题数。</p></div></div>
   <div class="band" style="padding-top:0"><div class="in"><h2>逐题解析</h2><div id="list"></div></div></div>
@@ -375,6 +379,27 @@ QS.push(
  o:[R`$\dfrac1{64}$`,R`$\dfrac{27}{64}$`,R`$\dfrac7{16}$`,R`$\dfrac{37}{64}$`,R`$\dfrac34$`,R`$\dfrac{175}{256}$`],a:3,
  e:R`<p>每一步剩下 $\dfrac34$,三步后剩 $\left(\dfrac34\right)^3=\dfrac{27}{64}$,被移走 $\dfrac{37}{64}$。</p><p>陷阱:$\frac{27}{64}$ 是剩下的;$\frac7{16}$ 只做了两步,$\frac{175}{256}$ 多做了一步。</p>`},
 );
+// What each diagram shows, in words, for the text export (keys are QS indexes)
+const FIG = {
+ 8: 'Sector OAB with centre O and angle AOB = 60°. The chord AB is drawn; the segment between the chord AB and the arc AB is shaded.',
+ 12: 'A cylinder of radius r and height 2r with a hemisphere of radius r on one end.',
+ 14: 'Speed–time graph: a straight line from (0, 0) to (10, V), horizontal at speed V from t = 10 to t = 40, then a straight line down to (60, 0).',
+ 16: 'Circle with centre O through A, B and C. PA is the tangent at A. Triangle ABC is drawn, with OB; angle PAB is marked 58°.',
+ 18: 'Histogram, frequency density against time in minutes: 0–10 has density 1, 10–15 has density 4, 15–25 has density 3, 25–45 has density 1.',
+ 24: 'Triangle OAB with M on OA, P on AB, and the line MP drawn.',
+ 44: 'Triangle ABC with D on BC and AD perpendicular to BC. Angle B = 45°, angle C = 30°, AC = 12 cm.',
+ 46: 'A 10 m by 6 m rectangle inside a larger rectangle. The path between them is shaded and is x m wide on every side.',
+ 47: 'Triangle ABC with D on AB, E on AC and DE parallel to BC.',
+ 52: 'A square-based pyramid with base edges marked 6 cm.',
+ 56: 'Right-angled triangle, vertical side 6 cm and horizontal side 12 cm, with a shaded square in the right-angled corner whose opposite corner touches the hypotenuse.',
+ 59: 'Regular hexagon with side 4 cm inside a circle through its vertices. The region between the circle and the hexagon is shaded.',
+ 66: 'Cyclic quadrilateral ABCD with centre O inside it; OB and OD are drawn. Angle BAD is marked 2x + 10° and angle BCD is marked 3x − 5°.',
+ 69: 'Cube with top face ABCD and bottom face EFGH, where E, F, G, H are directly below A, B, C, D. M is on AB and the line MG is drawn.',
+ 72: 'A, B, F in order on a horizontal line, with FT vertical at F. AB = 20 m, angle TAF = 30°, angle TBF = 60°, right angle at F.',
+ 74: 'A cone with its vertex at the bottom, filled with water to half its depth.',
+ 79: 'A sector with radius 10 cm and angle 216°.',
+ 80: 'Stage 1: a triangle split into 4 equal triangles with the middle one removed. Stage 2: the same done to each of the 3 shaded triangles, leaving 9 shaded.',
+};
 const PAPERS = [0, 1, 2].map(p => QS.map((q, i) => i).slice(p * 27, p * 27 + 27));
 </script>
 <script>
@@ -391,8 +416,8 @@ const show = id => { for (const s of ['start', 'exam', 'result']) $(s).hidden = 
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const cur = () => S.ids[S.at], left = () => S.ids.filter(i => S.pick[i] == null).length;
 
-function begin(mode, ids) {
-  S = {mode, ids, at: 0, pick: {}, flag: {}, open: {}, t0: Date.now(), end: mode === 'timed' ? Date.now() + MIN * 6e4 : 0, done: 0};
+function begin(mode, ids, base) {
+  S = {base, mode, ids, at: 0, pick: {}, flag: {}, open: {}, t0: Date.now(), end: mode === 'timed' ? Date.now() + MIN * 6e4 : 0, done: 0};
   save(); run();
 }
 function run() {
@@ -446,11 +471,27 @@ function finish() {
   clearInterval(tick); if ($('dlg').open) $('dlg').close();
   S.done = S.end ? Math.min(Date.now(), S.end) : Date.now(); save(); result();
 }
+// question HTML to plain text; maths stays as $LaTeX$
+const plain = (h, i) => h.replace(/<svg[\s\S]*?<\/svg>/g, `[Diagram: ${FIG[i]}]\n`).replace(/<\/t[hd]>\s*(?=<t[hd])/g, ' | ')
+  .replace(/<\/(p|div|tr)>/g, '\n').replace(/<\/?(p|div|b|span|table|tbody|tr|th|td)\b[^>]*>/g, '')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[ \t]*\n\s*/g, '\n').trim();
+function report() {
+  const A = S.base || S, L = k => String.fromCharCode(65 + k), right = i => A.pick[i] === QS[i].a, no = f => A.ids.map((i, k) => f(i) ? k + 1 : 0).filter(Boolean).join(', ') || '无';
+  return [`# ESAT Maths 1 模考 第 ${P + 1} 套:我的作答`,
+    `请根据下面的记录分析我每道错题可能的错因、薄弱考点,并给出复习建议。题目是原创练习题,不是官方真题。数学式用 LaTeX 书写。`,
+    [`- 模式:${A.end ? `计时模考,限时 40 分钟,用时 ${mmss(A.done - A.t0)}` : '练习模式,不计时'}`, `- 得分:${A.ids.filter(right).length} / ${A.ids.length}`,
+      `- 答错:${no(i => A.pick[i] != null && !right(i))}`, `- 未答:${no(i => A.pick[i] == null)}`, `- 标记过:${no(i => A.flag[i])}`].join('\n'),
+    ...A.ids.map((i, k) => { const q = QS[i], p = A.pick[i];
+      return [`## 第 ${k + 1} 题 [${q.g}:${q.n},考纲 ${q.t}]`, plain(q.q, i), q.o.map((o, j) => `${L(j)}. ${plain(o, i)}`).join('\n'),
+        `我的选择:${p == null ? '未答' : L(p)}\n正确答案:${L(q.a)}\n结果:${p == null ? '未答' : right(i) ? '正确' : '错误'}`
+        + (S.base && S.ids.includes(i) && S.pick[i] != null ? `\n之后重做选了:${L(S.pick[i])}(${S.pick[i] === q.a ? '正确' : '错误'})` : '')].join('\n\n'); })].join('\n\n');
+}
 function result() {
   show('result');
   const right = i => S.pick[i] === QS[i].a, n = S.ids.filter(right).length, by = {};
   $('score').textContent = `第 ${P + 1} 套:答对 ${n} / ${S.ids.length}`;
   $('line').textContent = (S.end ? `用时 ${mmss(S.done - S.t0)}。` : '') + (left() ? `${left()} 题未答。` : '全部作答。');
+  $('out').value = report(); $('copied').textContent = '';
   $('again').hidden = n === S.ids.length;
   for (const i of S.ids) { const g = by[QS[i].g] ||= [0, 0]; g[1]++; if (right(i)) g[0]++; }
   $('topics').innerHTML = Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([g, [a, b]]) => `<div class="topic"><span>${g}</span><div class="track"><div style="width:${a / b * 100}%"></div></div><span>${a}/${b}</span></div>`).join('');
@@ -460,7 +501,17 @@ function result() {
 $('timed').onclick = () => begin('timed', PAPERS[P]);
 $('free').onclick = () => begin('free', PAPERS[P]);
 $('resume').onclick = run;
-$('again').onclick = () => begin('free', S.ids.filter(i => S.pick[i] !== QS[i].a));
+// a redo keeps the full attempt in base, so the export still covers the whole paper
+$('again').onclick = () => { const {base, ...me} = S; begin('free', S.ids.filter(i => S.pick[i] !== QS[i].a), base || me); };
+$('copy').onclick = async () => {
+  const o = $('out');
+  try { await navigator.clipboard.writeText(o.value); $('copied').textContent = '已复制,去 chat 里粘贴。'; }
+  catch (e) {
+    o.closest('details').open = true; o.focus(); o.select(); o.setSelectionRange(0, o.value.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    $('copied').textContent = ok ? '已复制,去 chat 里粘贴。' : '浏览器不让自动复制。下面的文字已选中,请手动点「拷贝」。';
+  }
+};
 $('home').onclick = home;
 $('papers').onclick = e => { const b = e.target.closest('button'); if (b) { P = +b.dataset.p; try { localStorage.setItem(KEY + '-last', P); } catch (e) {} load(); home(); } };
 function home() { for (const b of $('papers').children) b.setAttribute('aria-checked', +b.dataset.p === P); $('resume').hidden = !S; if (S) $('resume').textContent = S.done ? '看上次成绩' : '继续上次'; $('timed').className = $('resume').hidden ? 'go' : 'alt'; show('start'); }

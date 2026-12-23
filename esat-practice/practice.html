@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESAT practice</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f4;--card:#fff;--ink:#1c2422;--dim:#5d6966;--line:#d5dbd8;--acc:#0b6b5b;--ok:#1b7a3d;--no:#b3362b}
+@media(prefers-color-scheme:dark){:root{--bg:#141918;--card:#1d2423;--ink:#e8edeb;--dim:#9aa7a3;--line:#35403d;--acc:#5cc9b3;--ok:#6cd08d;--no:#f0897e}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:20px 16px 48px}
+h1{font-size:1.4rem;margin:0 0 4px}.dim{color:var(--dim);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:.88rem;color:var(--dim)}
+label.check{display:flex;align-items:center;gap:8px;min-height:44px}
+select,input[type=number],button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px}
+input[type=number]{width:100px}button{cursor:pointer}
+button.main{border-color:var(--acc);color:var(--acc);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#clock{font-variant-numeric:tabular-nums;font-weight:600}
+#text{white-space:pre-wrap;margin:14px 0}
+#choices{display:grid;gap:8px;margin:14px 0}
+#choices.letters{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+#choices button{text-align:left}#choices.letters button{text-align:center}
+#choices .sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#choices .right{border-color:var(--ok);color:var(--ok)}#choices .wrong{border-color:var(--no);color:var(--no)}
+a{color:var(--acc)}iframe{width:100%;height:65vh;border:1px solid var(--line);border-radius:8px;margin-top:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+</style>
+<main>
+<h1>ESAT practice</h1>
+<div class="dim" id="summary"></div>
+
+<section class="card" id="setup">
+  <div class="row">
+    <label>Subject<select id="fSubject"></select></label>
+    <label>Year<select id="fYear"></select></label>
+    <label>Exam<select id="fExam"></select></label>
+    <label>Source<select id="fClass"></select></label>
+    <label>Questions<input id="count" type="number" min="1" value="27"></label>
+    <label>Minutes (0 = untimed)<input id="mins" type="number" min="0" value="40"></label>
+  </div>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="wrongOnly">Only questions I got wrong</label>
+    <label class="check"><input type="checkbox" id="specOnly" checked>Leave out questions marked as not in the ESAT</label>
+    <label class="check"><input type="checkbox" id="shuffle">Random order</label>
+    <label class="check"><input type="checkbox" id="instant" checked>Show the answer after each question</label>
+  </div>
+  <p id="avail"></p>
+  <div class="row"><button class="main" id="start">Start</button><button id="reset">Clear my record</button></div>
+</section>
+
+<section class="card" id="quiz" hidden>
+  <div class="top"><strong id="pos"></strong><span id="clock"></span></div>
+  <div class="dim" id="meta"></div>
+  <div id="text"></div>
+  <div id="source"></div>
+  <iframe id="pdf" title="Question paper" hidden></iframe>
+  <div id="choices"></div>
+  <div id="feedback" aria-live="polite"></div>
+  <div class="row"><button id="prev">Previous</button><button class="main" id="next">Next</button><button id="finish">Finish</button></div>
+</section>
+
+<section class="card" id="result" hidden>
+  <h1 id="score"></h1><p class="dim" id="time"></p>
+  <div class="scroll"><table><thead><tr><th>Question</th><th>Yours</th><th>Answer</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p><button class="main" id="again">New practice</button></p>
+</section>
+</main>
+<script src="questions.js"></script>
+<!-- Written by index_papers.py when the papers have been downloaded; absent otherwise. -->
+<script src="pdfs/available.js" onerror="void 0"></script>
+<script>
+const Q = window.QUESTIONS || [], $ = id => document.getElementById(id), KEY = 'esat-practice-wrong', PDFS = new Set(window.LOCAL_PDFS || []);
+const CLASS = {official_past_paper:'Official past paper', candidate_recall:'Candidate recall', third_party_original:'Third-party original'};
+let wrong = new Set();
+try { wrong = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...wrong])); } catch (e) {} };
+let set = [], at = 0, picked = {}, begun = 0, ends = 0, tick = 0, instant = true;
+
+const filters = {fSubject:'subject', fYear:'year', fExam:'exam', fClass:'classification'};
+for (const [id, field] of Object.entries(filters)) {
+  $(id).add(new Option('All', ''));
+  [...new Set(Q.map(q => q[field]))].filter(v => v != null).sort().forEach(v => $(id).add(new Option(CLASS[v] || v, v)));
+  $(id).onchange = refresh;
+}
+$('wrongOnly').onchange = $('specOnly').onchange = refresh;
+function pool() {
+  return Q.filter(q => q.correct_answer && (!$('wrongOnly').checked || wrong.has(q.id)) && (!$('specOnly').checked || !q.outside_esat_spec) &&
+    Object.entries(filters).every(([id, f]) => !$(id).value || String(q[f]) === $(id).value));
+}
+function refresh() {
+  const n = pool().length;
+  $('summary').textContent = `${Q.length} questions loaded, ${wrong.size} marked wrong`;
+  $('avail').textContent = Q.length ? `${n} questions match` : 'No questions loaded yet. Add them to questions.json and run build.py.';
+  $('start').disabled = !n;
+}
+const show = id => ['setup', 'quiz', 'result'].forEach(s => $(s).hidden = s !== id);
+const name = q => `${q.exam} ${q.year ?? ''} ${q.section || ''} Q${q.question_number}`.replace(/\s+/g, ' ');
+
+$('start').onclick = () => {
+  const p = pool();
+  if ($('shuffle').checked) for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  // Some questions appear in both exams: ask each only once.
+  const used = new Set(), once = p.filter(q => !q.same_as.some(id => used.has(id)) && used.add(q.id));
+  set = once.slice(0, Math.max(1, +$('count').value || 1));
+  at = 0; picked = {}; instant = $('instant').checked; begun = Date.now();
+  const m = Math.max(0, +$('mins').value || 0);
+  ends = m ? begun + m * 60000 : 0;
+  clearInterval(tick); tick = setInterval(clock, 500); clock();
+  show('quiz'); draw();
+};
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function clock() {
+  if (ends && Date.now() >= ends) return finish();
+  $('clock').textContent = ends ? `${mmss(ends - Date.now())} left` : mmss(Date.now() - begun);
+}
+function link(url, text) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text; return a; }
+function draw() {
+  const q = set[at], mine = picked[q.id], open = instant && mine, page = q.source_page ? '#page=' + q.source_page : '';
+  $('pos').textContent = `${at + 1} of ${set.length}`;
+  $('meta').textContent = `${name(q)} · ${q.subject} · ${CLASS[q.classification]}${q.outside_esat_spec ? ' · Not in the ESAT specification' : ''}`;
+  $('text').textContent = q.question_text || 'The wording is not copied here. Read the question in the original paper, then pick your answer.';
+  $('source').replaceChildren(link(q.source_url + page, q.source_page ? `Open the paper at page ${q.source_page}` : 'Open the source'));
+  const file = q.source_url.split('/').pop(), src = PDFS.has(file) ? 'pdfs/' + file + page : '';
+  $('pdf').hidden = !src;
+  if (src && $('pdf').getAttribute('src') !== src) {
+    // A new frame, since changing only #page does not move every PDF viewer.
+    const f = $('pdf').cloneNode(); f.hidden = false; f.src = src; $('pdf').replaceWith(f);
+  }
+  const bare = q.choices.every(c => !c.text);
+  $('choices').className = bare ? 'letters' : '';
+  $('choices').replaceChildren(...q.choices.map(c => {
+    const b = document.createElement('button');
+    b.textContent = c.text ? `${c.label}.  ${c.text}` : c.label;
+    b.setAttribute('aria-pressed', mine === c.label);
+    if (mine === c.label) b.classList.add('sel');
+    if (open) { b.disabled = true; if (c.label === q.correct_answer) b.classList.add('right'); else if (c.label === mine) b.classList.add('wrong'); }
+    b.onclick = () => { picked[q.id] = c.label; if (instant) mark(q); draw(); };
+    return b;
+  }));
+  $('feedback').replaceChildren();
+  if (open) {
+    const p = document.createElement('p');
+    p.textContent = (mine === q.correct_answer ? 'Correct. ' : `Wrong: the answer is ${q.correct_answer}. `) +
+      (q.explanation || 'The source gives no explanation for this question.') + ' ';
+    if (q.answer_source_url) p.append(link(q.answer_source_url, 'Answer source'));
+    $('feedback').append(p);
+  }
+  $('prev').disabled = !at; $('next').disabled = at === set.length - 1;
+}
+function mark(q) { if (picked[q.id] === q.correct_answer) wrong.delete(q.id); else wrong.add(q.id); save(); }
+$('prev').onclick = () => { at--; draw(); };
+$('next').onclick = () => { at++; draw(); };
+$('finish').onclick = finish;
+function finish() {
+  clearInterval(tick);
+  // Skipped questions are left out of the record: they were not answered wrongly.
+  set.filter(q => picked[q.id]).forEach(mark);
+  const right = set.filter(q => picked[q.id] === q.correct_answer).length;
+  $('score').textContent = `${right} of ${set.length} correct`;
+  $('time').textContent = `Time used: ${mmss((ends ? Math.min(Date.now(), ends) : Date.now()) - begun)}. Unanswered: ${set.filter(q => !picked[q.id]).length}.`;
+  $('rows').replaceChildren(...set.map(q => {
+    const tr = document.createElement('tr'), mine = picked[q.id];
+    [name(q), mine || '–', q.correct_answer, !mine ? 'Skipped' : mine === q.correct_answer ? 'Correct' : 'Wrong'].forEach(t => tr.insertCell().textContent = t);
+    if (q.explanation) { const d = document.createElement('div'); d.className = 'dim'; d.textContent = q.explanation; tr.cells[0].append(d); }
+    return tr;
+  }));
+  refresh(); show('result');
+}
+$('again').onclick = () => { refresh(); show('setup'); };
+$('reset').onclick = () => { if (confirm('Clear the list of questions you got wrong?')) { wrong.clear(); save(); refresh(); } };
+refresh();
+</script>
+</html>

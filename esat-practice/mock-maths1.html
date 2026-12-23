@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESAT Maths 1 模考</title>
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese. Also has an untimed practice mode. Blue computer-based-test layout.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1722);--ink:light-dark(#111820,#e9eef5);--dim:light-dark(#55606e,#a3b0c0);--line:light-dark(#c9d2dd,#34445a);--bar:light-dark(#1d5c9c,#174a80);--bar2:light-dark(#3f73b8,#22588f);--sel:light-dark(#e3eefb,#1b3553);--acc:light-dark(#1d5c9c,#8ec1f5);--flag:#ffd23f;--ok:light-dark(#14713a,#74d79a);--no:light-dark(#b3261e,#ff9a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,"PingFang SC","Noto Sans SC",Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;background:none;padding:8px 14px}
+:focus-visible{outline:3px solid var(--flag);outline-offset:-3px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.08;margin:0;font-weight:800}
+h2{font-size:24px;line-height:1.2;margin:0 0 14px}
+.band{padding:clamp(24px,5vw,56px) max(5vw,16px)}.blue{background:var(--bar);color:#fff}
+.in{max-width:920px;margin:auto}
+.facts{display:flex;flex-wrap:wrap;gap:8px 40px;margin:28px 0}.facts b{display:block;font-size:clamp(40px,9vw,72px);line-height:1;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.go{background:var(--flag);color:#111;font-weight:600;padding:12px 24px}
+.alt{border:2px solid currentColor;padding:10px 22px}
+ul{padding-left:1.2em;margin:0}li{margin:6px 0}
+#exam{height:100%;display:flex;flex-direction:column}
+.bar{background:var(--bar);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;flex:none}
+.bar.sub{background:var(--bar2);padding:0 4px}.bar.foot{padding:0}
+.bar b{font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.35}
+.low{color:var(--flag);font-weight:600}
+#paper{flex:1;overflow:auto;padding:22px max(16px,2vw) 40px}
+#paper p{margin:0 0 16px;max-width:70ch}.fig{margin:4px 0 18px}.fig svg{max-width:100%;height:auto;display:block}
+.eq{margin:4px 0 20px;padding-left:clamp(0px,6vw,90px);overflow-x:auto;overflow-y:hidden;padding-block:4px;font-size:1.1em}
+.opt{display:flex;align-items:center;gap:14px;width:100%;max-width:640px;text-align:left;padding:10px 12px;margin:4px 0;min-height:52px}
+.opt i{flex:none;width:22px;height:22px;border:2px solid var(--dim);border-radius:50%}
+.opt[aria-checked=true]{background:var(--sel)}.opt[aria-checked=true] i{border:7px solid var(--acc)}
+.opt.y{color:var(--ok);font-weight:600}.opt.n{color:var(--no)}.opt>span:last-child{margin-left:auto;font-size:14px}
+#why,.why{border-top:2px solid var(--line);margin-top:20px;padding-top:16px;max-width:720px;overflow-x:auto;overflow-y:hidden}
+#flag[aria-pressed=true]{background:var(--flag);color:#111}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:22px;width:min(560px,92vw)}dialog::backdrop{background:#000a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:14px 0}
+.grid button{border:1px solid var(--line);padding:4px;position:relative}.grid .done{background:var(--sel)}.grid .now{outline:3px solid var(--acc);outline-offset:-3px}
+.grid .fl::after{content:"";position:absolute;right:0;top:0;border:8px solid;border-color:var(--flag) var(--flag) transparent transparent}
+.key{background:var(--bar);color:#fff}
+.topic{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:12px;align-items:center;margin:10px 0}
+.track{height:18px;background:var(--sel)}.track div{height:100%;background:var(--acc)}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;display:flex;flex-wrap:wrap;gap:4px 14px}summary b{width:3em}
+.good{color:var(--ok)}.bad{color:var(--no)}
+.dim{color:var(--dim);font-size:15px}.blue .dim{color:#d9e7f7}
+@media(max-width:560px){.t{font-size:15px}.foot button{padding:8px 9px;font-size:15px}}
+</style>
+</head>
+<body>
+<main id="start">
+  <div class="band blue"><div class="in">
+    <h1>ESAT Maths 1 模考</h1>
+    <div class="facts"><span><b>27</b>道单选题</span><span><b>40</b>分钟</span><span><b>0</b>倒扣分</span></div>
+    <div class="row"><button class="go" id="resume" hidden>继续上次</button><button class="go" id="timed">开始模考</button><button class="alt" id="free">练习模式</button></div>
+  </div></div>
+  <div class="band"><div class="in">
+    <h2>开始之前</h2>
+    <ul>
+      <li>准备好草稿纸和笔。不能用计算器,也没有公式表。</li>
+      <li>平均每题不到 1 分 30 秒。卡住就点 Flag for Review,先往下做。</li>
+      <li>答错不扣分,所以每题都要选一个。</li>
+      <li>模考模式:交卷后看答案。练习模式:不计时,每题可以点 Explain Answer。</li>
+      <li>作答会存在这台设备上,中途关掉可以接着做。模考的计时不会暂停。</li>
+    </ul>
+    <p class="dim">题目全部原创,按 UAT-UK 公布的 ESAT Mathematics 1 考纲(M1–M7)编写,不是官方试题。</p>
+  </div></div>
+</main>
+
+<section id="exam" hidden>
+  <div class="bar"><b class="t">Mathematics 1 practice test</b><div class="num"><div id="clock"></div><div id="pos"></div></div></div>
+  <div class="bar sub"><button id="explain">Explain Answer</button><span></span><button id="flag" aria-pressed="false">Flag for Review</button></div>
+  <div id="paper" tabindex="-1"></div>
+  <div class="bar foot"><button id="end">End Exam</button><div><button id="prev">Previous</button><button id="nav">Navigator</button><button id="next">Next</button></div></div>
+</section>
+
+<section id="result" hidden>
+  <div class="band blue"><div class="in"><h1 id="score"></h1><p id="line"></p>
+    <div class="row"><button class="go" id="again">重做错题</button><button class="alt" id="home">回到首页</button></div></div></div>
+  <div class="band"><div class="in"><h2>各考点得分</h2><div id="topics"></div>
+    <p class="dim">官方没有公布原始分换算 1.0–9.0 分的表,所以这里只给答对题数。</p></div></div>
+  <div class="band" style="padding-top:0"><div class="in"><h2>逐题解析</h2><div id="list"></div></div></div>
+</section>
+
+<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div class="grid" id="dg"></div><div class="row"><button class="key" id="dy">Submit</button><button class="alt" id="dn">Close</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script id="bank">
+const R = String.raw;
+const svg = (w, h, s) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke="currentColor" stroke-width="1.8" font-family="Arial" font-size="16">${s}</svg>`;
+const tx = (x, y, s, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" fill="currentColor" stroke="none">${s}</text>`;
+const F = {
+ seg: svg(230, 200, `<path d="M40 48.8A140 140 0 0 1 180 48.8Z" fill="currentColor" fill-opacity=".22"/><path d="M40 48.8L110 170L180 48.8"/><path d="M101 154a18 18 0 0 1 18 0"/>${tx(110,190,'O')}${tx(26,48,'A')}${tx(194,48,'B')}${tx(110,143,'60°')}`),
+ dome: svg(240, 230, `<path d="M60 100A60 60 0 0 1 180 100V200A60 14 0 0 1 60 200Z"/><path d="M60 100A60 14 0 0 0 180 100"/><path d="M60 100A60 14 0 0 1 180 100M60 200A60 14 0 0 1 180 200" stroke-dasharray="4 4" stroke-width="1"/><path d="M200 100V200M195 100h10M195 200h10" stroke-width="1"/><path d="M120 100H180" stroke-dasharray="4 4" stroke-width="1"/>${tx(150,95,'<tspan font-style="italic">r</tspan>')}${tx(210,156,'2<tspan font-style="italic">r</tspan>','start')}`),
+ circ: svg(290, 225, `<circle cx="140" cy="120" r="85"/><path d="M20 35H262"/><path d="M140 35L63.6 157.3H216.4Z"/><path d="M140 120L63.6 157.3"/><circle cx="140" cy="120" r="2.5" fill="currentColor"/><path d="M114 35A26 26 0 0 0 126.2 57"/>${tx(140,25,'A')}${tx(20,26,'P')}${tx(48,172,'B')}${tx(232,172,'C')}${tx(150,116,'O','start')}${tx(68,54,'58°')}`),
+ vt: svg(400, 230, `<path d="M60 15V185H385" /><path d="M60 185L110 60H260L360 185"/><path d="M60 60H110M110 60V185M260 60V185" stroke-dasharray="4 4" stroke-width="1"/>${tx(48,66,'<tspan font-style="italic">V</tspan>')}${tx(50,203,'0')}${tx(110,205,'10')}${tx(260,205,'40')}${tx(360,205,'60')}${tx(68,22,'speed / m s⁻¹','start')}${tx(330,226,'time / s')}`),
+ hist: (() => { const X = v => 60 + v * 7, Y = v => 200 - v * 40; let s = '';
+   for (let i = 0; i <= 4; i++) s += `<path d="M60 ${Y(i)}H375" stroke-width=".6" stroke-opacity=".5"/>` + tx(48, Y(i) + 5, i);
+   for (const [a, b, h] of [[0,10,1],[10,15,4],[15,25,3],[25,45,1]]) s += `<rect x="${X(a)}" y="${Y(h)}" width="${X(b)-X(a)}" height="${h*40}" fill="currentColor" fill-opacity=".14"/>`;
+   for (const v of [0,10,15,25,45]) s += tx(X(v), 220, v);
+   return svg(400, 250, s + `<path d="M60 20V200H380"/>` + tx(64, 16, 'frequency density', 'start') + tx(215, 244, 'time / minutes')); })(),
+ vec: svg(300, 210, `<path d="M40 180L110 30L270 180Z"/><path d="M75 105L216.7 130"/>${tx(26,192,'O')}${tx(110,22,'A')}${tx(284,192,'B')}${tx(60,104,'M')}${tx(228,126,'P')}`),
+};
+// t: syllabus reference and topic, q: HTML with $TeX$, o: options, a: index of the answer
+const QS = [
+{t:'M4.2',g:'代数',n:'指数律',q:R`<p>Simplify fully</p><div class="eq">$(2a^3b^{-1})^{-2}\times 12a^4b\div 3a^{-1}b^2$</div><p>where $a$ and $b$ are positive, and the division is by the whole of $3a^{-1}b^2$.</p>`,
+ o:[R`$\dfrac{b}{a^3}$`,R`$\dfrac{b}{a}$`,R`$ab$`,R`$\dfrac{16b}{a}$`,R`$\dfrac{16b}{a^3}$`,R`$\dfrac{b^5}{a^3}$`],a:1,
+ e:R`<p>先处理负指数:$(2a^3b^{-1})^{-2}=\dfrac{1}{4}a^{-6}b^{2}$。乘 $12a^4b$ 得 $3a^{-2}b^3$,再除以 $3a^{-1}b^2$ 得 $a^{-1}b=\dfrac{b}{a}$。</p><p>陷阱:把 $2^{-2}$ 当成 $4$ 会多出 16 倍;除以 $a^{-1}$ 时指数是 $-2-(-1)=-1$,不是 $-3$。</p>`},
+{t:'M3.8',g:'比与比例',n:'连续百分比变化',q:R`<p>The price of a coat is increased by 25%.</p><p>The new price is then reduced by $x$%.</p><p>The final price is 10% higher than the original price.</p><p>What is the value of $x$?</p>`,
+ o:['8','10','12','13.5','15'],a:2,
+ e:R`<p>$1.25\times k=1.10$,所以 $k=\dfrac{110}{125}=0.88$,即降低 12%。</p><p>陷阱:直接 $25-10=15$。第二次的百分比是以涨价后的价格为基数。</p>`},
+{t:'M4.6',g:'代数',n:'分式化简',q:R`<p>Which one of the following is a simplification of</p><div class="eq">$\dfrac{6x^2-x-2}{9x^2-4}\div\dfrac{2x^2+5x+2}{x^2-4}$</div>`,
+ o:[R`$\dfrac{x+2}{3x+2}$`,R`$\dfrac{x+2}{3x-2}$`,R`$\dfrac{x-2}{3x-2}$`,R`$\dfrac{2x+1}{3x+2}$`,R`$\dfrac{x-2}{3x+2}$`,R`$\dfrac{(2x+1)^2}{(3x+2)(x-2)}$`],a:4,
+ e:R`<p>全部因式分解:$\dfrac{(3x-2)(2x+1)}{(3x-2)(3x+2)}\times\dfrac{(x-2)(x+2)}{(2x+1)(x+2)}=\dfrac{x-2}{3x+2}$。</p><p>陷阱:忘记把第二个分式倒过来,会得到最后一个选项。考场上可代入 $x=0$ 检验:原式 $=\frac12\div(-\frac12)=-1$。</p>`},
+{t:'M4.17',g:'代数',n:'一次不等式',q:R`<p>Find the complete set of values of $x$ that satisfy the inequality</p><div class="eq">$\dfrac{2}{3}(5-x)-\dfrac{1}{2}(x-3)\le\dfrac{5}{2}$</div>`,
+ o:[R`$x\le-\dfrac{4}{7}$`,R`$x\ge-\dfrac{4}{7}$`,R`$x\le 2$`,R`$x\ge 2$`,R`$x\le\dfrac{24}{7}$`,R`$x\ge\dfrac{24}{7}$`],a:3,
+ e:R`<p>两边乘 6:$4(5-x)-3(x-3)\le15$,即 $29-7x\le15$,$-7x\le-14$,$x\ge2$。</p><p>陷阱:除以负数要变号;$-3\times(-3)=+9$;右边也要乘 6。</p>`},
+{t:'M2.3',g:'数',n:'HCF 与 LCM',q:R`<p>The highest common factor of two positive integers, $M$ and 600, is 60.</p><p>The lowest common multiple of $M$ and 600 is 1800.</p><p>What is the value of $M$?</p>`,
+ o:['90','120','180','360','540'],a:2,
+ e:R`<p>两数之积等于 HCF 与 LCM 之积:$600M=60\times1800$,所以 $M=180$。</p>`},
+{t:'M3.4',g:'比与比例',n:'比的变化',q:R`<p>A box contains only red counters and blue counters.</p><p>The ratio of red counters to blue counters is 3 : 4</p><p>12 red counters are added to the box and 6 blue counters are removed.</p><p>The ratio of red counters to blue counters is now 3 : 2</p><p>How many counters were in the box originally?</p>`,
+ o:['21','28','42','49','55','63'],a:3,
+ e:R`<p>设红 $3k$、蓝 $4k$:$\dfrac{3k+12}{4k-6}=\dfrac32$,即 $6k+24=12k-18$,$k=7$。原来共 $7k=49$。</p><p>陷阱:21 是红色数,28 是蓝色数,55 是变化后的总数。</p>`},
+{t:'M4.10',g:'代数',n:'垂直平分线',q:R`<p>$P$ is the point $(-2,\,5)$ and $Q$ is the point $(4,\,1)$.</p><p>At which value of $x$ does the perpendicular bisector of $PQ$ cross the $x$-axis?</p>`,
+ o:[R`$-\dfrac{7}{2}$`,R`$-1$`,R`$\dfrac{3}{2}$`,R`$3$`,R`$\dfrac{11}{2}$`],a:1,
+ e:R`<p>中点 $(1,3)$。$PQ$ 斜率 $-\dfrac23$,垂线斜率 $\dfrac32$。$y-3=\dfrac32(x-1)$,令 $y=0$ 得 $x=-1$。</p><p>陷阱:$\dfrac32$ 是 $y$ 轴截距;斜率忘记变号会得到 3。</p>`},
+{t:'M2.8',g:'数',n:'标准式',q:R`<p>Evaluate</p><div class="eq">$\dfrac{(3.6\times10^{7})\times(5\times10^{-6})}{\sqrt{1.6\times10^{9}}}$</div>`,
+ o:[R`$2.25\times10^{-7}$`,R`$4.5\times10^{-4}$`,R`$4.5\times10^{-3}$`,R`$4.5\times10^{-2}$`,R`$4.5\times10^{3}$`],a:2,
+ e:R`<p>分子 $=18\times10^{1}=180$。$\sqrt{1.6\times10^9}=\sqrt{16\times10^8}=4\times10^4$。结果 $\dfrac{180}{40000}=4.5\times10^{-3}$。</p><p>技巧:开根号前先把指数改成偶数。</p>`},
+{t:'M5.16',g:'几何',n:'扇形与弓形',q:R`<p>$OAB$ is a sector of a circle with centre $O$ and radius $r$ cm. Angle $AOB$ is 60°.</p><div class="fig">${F.seg}</div><p>The area of the shaded segment is 12 cm².</p><p>Which one of the following is a correct expression for $r$?</p>`,
+ o:[R`$\dfrac{12}{\sqrt{2\pi+3\sqrt3}}$`,R`$\dfrac{12}{\sqrt{2\pi-3}}$`,R`$\dfrac{12}{\sqrt{4\pi-3\sqrt3}}$`,R`$\dfrac{144}{2\pi-3\sqrt3}$`,R`$\dfrac{12}{\sqrt{2\pi-3\sqrt3}}$`],a:4,
+ e:R`<p>弓形 = 扇形 − 等边三角形:$\dfrac{\pi r^2}{6}-\dfrac{\sqrt3r^2}{4}=\dfrac{r^2(2\pi-3\sqrt3)}{12}=12$,所以 $r=\dfrac{12}{\sqrt{2\pi-3\sqrt3}}$。</p><p>陷阱:$\sin60°$ 误用 $\frac12$ 会得到 $2\pi-3$;$\dfrac{144}{\dots}$ 是忘记开方。</p>`},
+{t:'M7.7',g:'概率',n:'条件概率',q:R`<p>There are 40 students in a year group.</p><p>24 of them study French, 19 of them study German, and 5 of them study neither language.</p><p>One of the students who study French is chosen at random.</p><p>What is the probability that this student does <b>not</b> study German?</p>`,
+ o:[R`$\dfrac{1}{3}$`,R`$\dfrac{2}{5}$`,R`$\dfrac{16}{35}$`,R`$\dfrac{8}{19}$`,R`$\dfrac{2}{3}$`],a:4,
+ e:R`<p>至少学一门的有 $40-5=35$ 人,两门都学的有 $24+19-35=8$ 人。只学法语 $24-8=16$ 人。概率 $\dfrac{16}{24}=\dfrac23$。</p><p>陷阱:分母是学法语的 24 人,不是 40 或 35。</p>`},
+{t:'M4.15',g:'代数',n:'指数方程组',q:R`<p>Given that</p><div class="eq">$2^x\times8^y=\dfrac14$</div><div class="eq">$\dfrac{9^x}{27^y}=243$</div><p>what is the value of $x-y$?</p>`,
+ o:[R`$-2$`,R`$-1$`,R`$0$`,R`$1$`,R`$2$`,R`$3$`],a:4,
+ e:R`<p>化成同底:$x+3y=-2$,$2x-3y=5$。相加得 $3x=3$,$x=1$,$y=-1$,所以 $x-y=2$。</p><p>陷阱:0 是 $x+y$,1 是 $x$,看清题目问什么。</p>`},
+{t:'M4.7',g:'代数',n:'变换公式主项',q:R`<p>The variables $p$ and $q$ are related by the equation:</p><div class="eq">$p=\dfrac{3+2q^2}{4-q^2}$</div><p>where $q$ is positive.</p><p>Which of the following is a rearrangement to make $q$ the subject?</p>`,
+ o:[R`$q=\sqrt{\dfrac{4p-3}{p+2}}$`,R`$q=\sqrt{\dfrac{4p+3}{p+2}}$`,R`$q=\sqrt{\dfrac{4p-3}{p-2}}$`,R`$q=\sqrt{\dfrac{4p+3}{p-2}}$`,R`$q=\sqrt{\dfrac{3-4p}{p+2}}$`,R`$q=\sqrt{\dfrac{4p-3}{2p}}$`],a:0,
+ e:R`<p>$4p-pq^2=3+2q^2$,把含 $q^2$ 的放一边:$4p-3=q^2(p+2)$,所以 $q=\sqrt{\dfrac{4p-3}{p+2}}$。</p><p>检验:$q=1$ 时 $p=\dfrac53$,代回得 $\sqrt{\frac{11/3}{11/3}}=1$。</p>`},
+{t:'M5.15',g:'几何',n:'组合立体',q:R`<p>A solid is made by joining a hemisphere of radius $r$ to one end of a cylinder of radius $r$ and height $2r$.</p><div class="fig">${F.dome}</div><p>The total surface area of the solid is $63\pi$ cm².</p><p>What is the volume of the solid, in cm³?</p><p>(A sphere of radius $r$ has surface area $4\pi r^2$ and volume $\frac43\pi r^3$.)</p>`,
+ o:[R`$18\pi$`,R`$36\pi$`,R`$54\pi$`,R`$63\pi$`,R`$72\pi$`,R`$90\pi$`],a:4,
+ e:R`<p>表面积 = 半球曲面 $2\pi r^2$ + 圆柱侧面 $4\pi r^2$ + 底面 $\pi r^2$ = $7\pi r^2$,所以 $r=3$。体积 $=2\pi r^3+\dfrac23\pi r^3=\dfrac83\pi\times27=72\pi$。</p><p>陷阱:连接处的圆面不算表面积;54π 漏了半球,90π 用了整个球。</p>`},
+{t:'M2.11',g:'数',n:'根式有理化',q:R`<p>Which one of the following is equal to</p><div class="eq">$\dfrac{6}{\sqrt7-2}-\sqrt{63}\;$?</div>`,
+ o:[R`$-4-\sqrt7$`,R`$4-7\sqrt7$`,R`$4-\sqrt7$`,R`$4+\sqrt7$`,R`$12+3\sqrt7$`],a:2,
+ e:R`<p>$\dfrac{6(\sqrt7+2)}{7-4}=2\sqrt7+4$,$\sqrt{63}=3\sqrt7$,所以结果是 $4-\sqrt7$。</p><p>估算检验:$\sqrt7\approx2.65$,原式约 $9.3-7.9=1.4$,对应 $4-2.65$。</p>`},
+{t:'M4.14',g:'代数',n:'速度时间图',q:R`<p>The speed–time graph shows a journey that lasts 60 seconds.</p><div class="fig">${F.vt}</div><p>The total distance travelled is 900 m.</p><p>What is the magnitude of the deceleration in the last part of the journey, in m s⁻²?</p>`,
+ o:['0.75','1','1.5','2','20'],a:1,
+ e:R`<p>梯形面积:$\dfrac12(30+60)V=900$,$V=20$。减速度 $=\dfrac{20}{60-40}=1$。</p><p>陷阱:用 $900\div60=15$ 当最大速度会得到 0.75;2 是前 10 秒的加速度。</p>`},
+{t:'M3.9',g:'比与比例',n:'正反比例',q:R`<p>$y$ is inversely proportional to the square of $x$.</p><p>$x$ is directly proportional to the square root of $z$, where $z$ is positive.</p><p>When $z=4$, $y=6$</p><p>What is the value of $y$ when $z=9$?</p>`,
+ o:[R`$\dfrac{32}{27}$`,R`$\dfrac{8}{3}$`,R`$4$`,R`$9$`,R`$\dfrac{27}{2}$`],a:1,
+ e:R`<p>$x^2\propto z$,所以 $y\propto\dfrac1z$,$yz=24$。$z=9$ 时 $y=\dfrac{24}{9}=\dfrac83$。</p>`},
+{t:'M5.9',g:'几何',n:'圆的定理',q:R`<p>$A$, $B$ and $C$ are points on a circle with centre $O$.</p><div class="fig">${F.circ}<span class="dim">[diagram not to scale]</span></div><p>$PA$ is a tangent to the circle at $A$. Angle $PAB$ is 58° and $AB=AC$.</p><p>What is the size of angle $OBC$?</p>`,
+ o:['26°','29°','32°','58°','61°','64°'],a:0,
+ e:R`<p>弦切角定理:$\angle ACB=58°$。$AB=AC$,所以 $\angle ABC=58°$,$\angle BAC=64°$。圆心角 $\angle BOC=128°$,$\angle OBC=\dfrac{180°-128°}{2}=26°$。</p><p>陷阱:32° 是 $\angle OBA$。</p>`},
+{t:'M4.19',g:'代数',n:'二次数列',q:R`<p>The first four terms of a quadratic sequence are</p><div class="eq">$5,\quad12,\quad23,\quad38$</div><p>Which term of the sequence is equal to 302?</p>`,
+ o:['the 10th term','the 11th term','the 12th term','the 13th term','the 14th term','the 15th term'],a:2,
+ e:R`<p>一次差 7, 11, 15,二次差 4,所以首项系数是 2。通项 $2n^2+n+2$。$2n^2+n-300=0$,$(2n+25)(n-12)=0$,$n=12$。</p>`},
+{t:'M6.2',g:'统计',n:'直方图',q:R`<p>The histogram shows the times taken by a group of people to complete a puzzle.</p><div class="fig">${F.hist}</div><p>What is the best estimate of the fraction of the group who took longer than 20 minutes?</p>`,
+ o:[R`$\dfrac{1}{4}$`,R`$\dfrac{3}{8}$`,R`$\dfrac{7}{16}$`,R`$\dfrac{4}{9}$`,R`$\dfrac{9}{16}$`,R`$\dfrac{5}{8}$`],a:2,
+ e:R`<p>频数 = 面积:10, 20, 30, 20,共 80。超过 20 分钟:15–25 组的一半 15,加上 20,共 35。$\dfrac{35}{80}=\dfrac{7}{16}$。</p><p>陷阱:$\dfrac49$ 是拿高度当频数;$\dfrac58$ 是把整个 15–25 组都算进去。</p>`},
+{t:'M2.12',g:'数',n:'上下界',q:R`<p>A cyclist travels 140 m, measured to the nearest 10 m.</p><p>The time taken is 15 s, measured to the nearest second.</p><p>What is the upper bound of the cyclist's average speed, in m s⁻¹?</p>`,
+ o:[R`$\dfrac{270}{31}$`,R`$\dfrac{28}{3}$`,R`$\dfrac{290}{31}$`,R`$\dfrac{29}{3}$`,R`$10$`],a:4,
+ e:R`<p>速度最大 = 最大距离 ÷ 最小时间 $=\dfrac{145}{14.5}=10$。</p><p>陷阱:$\dfrac{290}{31}$ 是除以了最大时间 15.5。</p>`},
+{t:'M4.11',g:'代数',n:'抛物线顶点',q:R`<p>The curve $y=x^2+bx+c$ has its turning point at $(3,\,-4)$.</p><p>What is the value of $b+c$?</p>`,
+ o:[R`$-10$`,R`$-1$`,R`$1$`,R`$7$`,R`$11$`],a:1,
+ e:R`<p>$y=(x-3)^2-4=x^2-6x+5$,所以 $b+c=-6+5=-1$。</p><p>更快:$x=1$ 时 $y=1+b+c=(1-3)^2-4=0$,所以 $b+c=-1$。</p>`},
+{t:'M3.10',g:'比与比例',n:'相似体',q:R`<p>Two solid cones are mathematically similar.</p><p>The total surface areas of the cones are 27 cm² and 48 cm².</p><p>The volume of the smaller cone is 135 cm³.</p><p>How much greater is the volume of the larger cone than the volume of the smaller cone, in cm³?</p>`,
+ o:['45','105','185','240','320'],a:2,
+ e:R`<p>面积比 $27:48=9:16$,长度比 $3:4$,体积比 $27:64$。大圆锥 $135\times\dfrac{64}{27}=320$,差 $320-135=185$。</p><p>陷阱:320 是大圆锥体积本身;105 用了面积比,45 用了长度比。</p>`},
+{t:'M5.13',g:'几何',n:'方位角',q:R`<p>A ship sails 12 km from port $A$ to a buoy $B$ on a bearing of 060°.</p><p>It then sails $12\sqrt3$ km from $B$ to an island $C$ on a bearing of 150°.</p><p>What is the bearing of $A$ from $C$?</p>`,
+ o:['030°','120°','240°','270°','300°','330°'],a:4,
+ e:R`<p>航向转了 $150°-60°=90°$,所以 $\angle ABC=90°$。$\tan\angle BAC=\dfrac{12\sqrt3}{12}=\sqrt3$,角为 60°。$C$ 从 $A$ 看方位角是 $60°+60°=120°$,反过来加 180° 得 300°。</p><p>陷阱:120° 是 $C$ 从 $A$ 看的方位。</p>`},
+{t:'M4.15',g:'代数',n:'直线与曲线',q:R`<p>The line $y=2x-1$ meets the curve $y=x^2-3x+3$ at the points $P$ and $Q$.</p><p>What is the length of $PQ$?</p>`,
+ o:[R`$3\sqrt2$`,R`$3\sqrt3$`,R`$6$`,R`$3\sqrt5$`,R`$9$`,R`$45$`],a:3,
+ e:R`<p>$x^2-5x+4=0$,$x=1$ 或 $4$,交点 $(1,1)$、$(4,7)$。$PQ=\sqrt{3^2+6^2}=\sqrt{45}=3\sqrt5$。</p>`},
+{t:'M5.19',g:'几何',n:'向量',q:R`<p>In triangle $OAB$, $\overrightarrow{OA}=\mathbf a$ and $\overrightarrow{OB}=\mathbf b$.</p><div class="fig">${F.vec}<span class="dim">[diagram not to scale]</span></div><p>$M$ is the midpoint of $OA$. $P$ is the point on $AB$ such that $AP:PB=2:1$</p><p>Which one of the following is equal to $\overrightarrow{MP}$?</p>`,
+ o:[R`$\frac16\mathbf a+\frac13\mathbf b$`,R`$-\frac16\mathbf a+\frac13\mathbf b$`,R`$\frac16\mathbf a+\frac23\mathbf b$`,R`$\frac16\mathbf a-\frac23\mathbf b$`,R`$\frac56\mathbf a+\frac23\mathbf b$`,R`$-\frac16\mathbf a+\frac23\mathbf b$`],a:5,
+ e:R`<p>$\overrightarrow{OP}=\mathbf a+\frac23(\mathbf b-\mathbf a)=\frac13\mathbf a+\frac23\mathbf b$。$\overrightarrow{MP}=\overrightarrow{OP}-\frac12\mathbf a=-\frac16\mathbf a+\frac23\mathbf b$。</p><p>陷阱:第一个选项把 $2:1$ 用反了。</p>`},
+{t:'M4.12',g:'代数',n:'三角函数图像',q:R`<p>What is the sum of all the values of $x$ in the range $0°\le x\le360°$ that satisfy</p><div class="eq">$2\sin x+\sqrt3=0\;$?</div>`,
+ o:['180°','360°','420°','540°','600°'],a:3,
+ e:R`<p>$\sin x=-\dfrac{\sqrt3}{2}$,$x=240°$ 或 $300°$,和为 540°。</p><p>更快:正弦曲线在 180° 到 360° 之间关于 $x=270°$ 对称,两根之和是 $2\times270°=540°$。</p>`},
+{t:'M7.7',g:'概率',n:'不放回抽取',q:R`<p>A bag contains $n$ counters. 6 of the counters are red and the rest are green.</p><p>Two counters are taken from the bag at random, without replacement.</p><p>The probability that both counters are red is $\dfrac13$</p><p>What is the probability that exactly one of the counters is red?</p>`,
+ o:[R`$\dfrac{2}{15}$`,R`$\dfrac{4}{15}$`,R`$\dfrac{12}{25}$`,R`$\dfrac{8}{15}$`,R`$\dfrac{2}{3}$`],a:3,
+ e:R`<p>$\dfrac{6\times5}{n(n-1)}=\dfrac13$,$n(n-1)=90$,$n=10$,绿色 4 个。恰好一红:$2\times\dfrac{6}{10}\times\dfrac{4}{9}=\dfrac{8}{15}$。</p><p>陷阱:$\dfrac{4}{15}$ 忘了两种顺序;$\dfrac23$ 还包含两个都是绿的情况。</p>`},
+];
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), KEY = 'esat-m1-mock-1', MIN = 40;
+const math = s => s.split(/(\$[^$]+\$)/).map(p => p[0] !== '$' || p.length < 3 ? p : window.katex ? katex.renderToString(p.slice(1, -1), {throwOnError: false}) : p.slice(1, -1)).join('');
+// S: mode timed/free, ids asked, picks by question, flags, times
+let S = null, tick = 0;
+const save = () => { try { S ? localStorage.setItem(KEY, JSON.stringify(S)) : localStorage.removeItem(KEY); } catch (e) {} };
+const show = id => { for (const s of ['start', 'exam', 'result']) $(s).hidden = s !== id; scrollTo(0, 0); };
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const cur = () => S.ids[S.at], left = () => S.ids.filter(i => S.pick[i] == null).length;
+
+function begin(mode, ids) {
+  S = {mode, ids, at: 0, pick: {}, flag: {}, open: {}, t0: Date.now(), end: mode === 'timed' ? Date.now() + MIN * 6e4 : 0, done: 0};
+  save(); run();
+}
+function run() {
+  if (S.done) return result();
+  show('exam'); clearInterval(tick); tick = setInterval(clock, 500); draw(); clock();
+}
+function clock() {
+  if (!S || S.done) return clearInterval(tick);
+  if (!S.end) { $('clock').textContent = 'Untimed'; $('clock').className = ''; return; }
+  const ms = S.end - Date.now();
+  if (ms <= 0) return finish();
+  $('clock').textContent = 'Time remaining ' + mmss(ms); $('clock').className = ms < 3e5 ? 'low' : '';
+}
+function options(i, reveal, live) {
+  const q = QS[i];
+  return q.o.map((o, k) => {
+    const mine = S.pick[i] === k, c = reveal ? (k === q.a ? 'y' : mine ? 'n' : '') : '';
+    return `<button class="opt ${c}" role="radio" aria-checked="${mine}" data-k="${k}" ${live ? '' : 'disabled'}><i></i><span>${math(o)}</span><span>${c === 'y' ? '正确答案' : c === 'n' ? '你的选择' : ''}</span></button>`;
+  }).join('');
+}
+function draw(keep) {
+  const i = cur(), q = QS[i], open = S.mode === 'free' && S.open[i], y = $('paper').scrollTop;
+  $('paper').innerHTML = math(q.q) + `<div role="radiogroup" aria-label="Options">${options(i, open, !open)}</div>` + (open ? `<div id="why" lang="zh-CN"><p class="dim">${q.t} ${q.n}</p>${math(q.e)}</div>` : '');
+  $('paper').scrollTop = keep ? y : 0;
+  $('pos').textContent = `${S.at + 1} of ${S.ids.length}`;
+  $('explain').style.visibility = S.mode === 'free' ? '' : 'hidden';
+  $('flag').setAttribute('aria-pressed', !!S.flag[i]);
+  $('prev').style.visibility = S.at ? '' : 'hidden';
+  $('next').textContent = S.at === S.ids.length - 1 ? 'Review' : 'Next';
+}
+const go = n => { S.at = n; save(); draw(); };
+$('paper').onclick = e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; S.pick[cur()] = +b.dataset.k; save(); draw(true); $('paper').querySelector(`[data-k="${b.dataset.k}"]`).focus({preventScroll: true}); };
+$('explain').onclick = () => { S.open[cur()] = 1; save(); draw(true); $('why').scrollIntoView({block: 'nearest'}); };
+$('flag').onclick = () => { const i = cur(); S.flag[i] = S.flag[i] ? 0 : 1; save(); draw(true); };
+$('prev').onclick = () => go(S.at - 1);
+$('next').onclick = () => S.at === S.ids.length - 1 ? panel(true) : go(S.at + 1);
+$('nav').onclick = () => panel(false);
+$('end').onclick = () => panel(true);
+function panel(ending) {
+  const n = left();
+  $('dt').textContent = ending ? 'End the exam?' : 'Navigator';
+  $('dp').textContent = (n ? `还有 ${n} 题没答。` : '全部已答。') + (ending ? '交卷后不能再改。' : '点题号跳转,黄角是标记过的题。');
+  $('dg').innerHTML = S.ids.map((i, k) => `<button data-n="${k}" class="${S.pick[i] != null ? 'done' : ''} ${S.flag[i] ? 'fl' : ''} ${k === S.at ? 'now' : ''}" aria-label="Question ${k + 1}${S.pick[i] != null ? ', answered' : ''}${S.flag[i] ? ', flagged' : ''}">${k + 1}</button>`).join('');
+  $('dy').hidden = !ending;
+  if (!$('dlg').open) $('dlg').showModal();
+}
+$('dg').onclick = e => { const b = e.target.closest('button'); if (b) { $('dlg').close(); go(+b.dataset.n); } };
+$('dn').onclick = () => $('dlg').close();
+$('dy').onclick = () => finish();
+function finish() {
+  clearInterval(tick); if ($('dlg').open) $('dlg').close();
+  S.done = S.end ? Math.min(Date.now(), S.end) : Date.now(); save(); result();
+}
+function result() {
+  show('result');
+  const right = i => S.pick[i] === QS[i].a, n = S.ids.filter(right).length, by = {};
+  $('score').textContent = `答对 ${n} / ${S.ids.length}`;
+  $('line').textContent = (S.end ? `用时 ${mmss(S.done - S.t0)}。` : '') + (left() ? `${left()} 题未答。` : '全部作答。');
+  $('again').hidden = n === S.ids.length;
+  for (const i of S.ids) { const g = by[QS[i].g] ||= [0, 0]; g[1]++; if (right(i)) g[0]++; }
+  $('topics').innerHTML = Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([g, [a, b]]) => `<div class="topic"><span>${g}</span><div class="track"><div style="width:${a / b * 100}%"></div></div><span>${a}/${b}</span></div>`).join('');
+  $('list').innerHTML = S.ids.map((i, k) => { const q = QS[i], r = right(i), w = S.pick[i] == null ? '未答' : r ? '正确' : '错误';
+    return `<details><summary><b>${k + 1}</b><span>${q.n}</span><span class="dim">${q.t}</span><span class="${r ? 'good' : 'bad'}">${w}</span></summary>${math(q.q)}${options(i, true, false)}<div class="why">${math(q.e)}</div><br></details>`; }).join('');
+}
+const all = QS.map((q, i) => i);
+$('timed').onclick = () => begin('timed', all);
+$('free').onclick = () => begin('free', all);
+$('resume').onclick = run;
+$('again').onclick = () => begin('free', S.ids.filter(i => S.pick[i] !== QS[i].a));
+$('home').onclick = home;
+function home() { $('resume').hidden = !S; if (S) $('resume').textContent = S.done ? '看上次成绩' : '继续上次'; $('timed').className = $('resume').hidden ? 'go' : 'alt'; show('start'); }
+addEventListener('keydown', e => { if ($('exam').hidden || $('dlg').open) return; if (e.key === 'ArrowRight' && S.at < S.ids.length - 1) go(S.at + 1); if (e.key === 'ArrowLeft' && S.at) go(S.at - 1); });
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({S, on: !$('exam').hidden || !$('result').hidden}));
+const boot = d => { try { S = d?.S || JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (S && !S.ids?.every(i => QS[i])) S = null; d?.on && S ? run() : home(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Leaderboard — Ethan's Tank Duel</title>
+<!--
+  Ethan's Tank Duel · Leaderboard page
+  =====================================
+  Drop-in overlay page. Native HTML/CSS/JS, no external libraries.
+  The hero render is a separate file (NOT embedded): images/leaderboard.webp
+  Ship this HTML together with the images/ folder. (The second background
+  layer below points at images/leaderboard.webp only so the Muse preview,
+  which serves assets/, shows the same picture; in the game package the
+  first layer loads and the second is never seen. Safe to delete layer 2.)
+
+  The page starts in the LOADING state and stays there — no sample names
+  or numbers, ever — until the game code calls the API below
+  (setPlayers/setHeroes/setWeek/setStatus). Default: NO sample data.
+  Sample data is injected ONLY when the URL carries ?demo=1, purely for
+  standalone preview (see the DEMO block at the bottom of the script);
+  without ?demo=1 nothing is auto-injected.
+
+  GAME INTEGRATION
+  ----------------
+    window.TankDuelLeaderboard.setStatus("loading" | "ready" | "empty" | "error");
+      loading — skeleton rows + "Loading…", no names/numbers anywhere,
+                left panel shows only the title and logo.
+      ready   — tables + This week row + #1 champion showcase.
+      empty   — "No games yet"; left panel shows only title and logo
+                (no champion name, no wins).
+      error   — "Couldn't load the leaderboard" + Retry button. Retry
+                emits tankduel:leaderboard-retry and returns to loading;
+                answer it by fetching again and calling the setters.
+      Calling setPlayers/setHeroes with rows while loading also flips
+      the page to "ready".
+
+    window.TankDuelLeaderboard.setPlayers([
+      { rank: 1, name: "Ethan", games: 188, wins: 128, winRate: 0.68,
+        kills: 1412, kd: 2.41, playsMost: "Deathmatch",
+        vs: [ { name: "Mia", wins: 7, losses: 5 }, ... ] },
+      { rank: 5, name: "Thomas", games: 154, wins: 88, winRate: 0.57,
+        kills: 903, kd: 1.36, playsMost: "Tank Soccer", self: true,
+        vs: [ { name: "Mia", wins: 3, losses: 1 }, ... ] },
+      ...
+    ]);
+      - Only the first 10 rows are shown. playsMost is a mode name
+        ("Deathmatch", "Tank Soccer", ...).
+      - winRate accepts a 0-1 fraction (0.68), a percent number (68),
+        or a string ("68%"); always rendered as a whole percent.
+      - kd is a number, rendered with two decimals (2.41).
+      - self: true highlights the row and adds the YOU tag.
+      - vs drives the head-to-head panel: tapping a player row opens it,
+        listing each opponent with the score as wins:losses ("Mia 3:1").
+      - The left champion showcase takes the rank-1 player.
+
+    window.TankDuelLeaderboard.setHeroes([
+      { hero: "Railgun", games: 412, wins: 268, winRate: 0.65,
+        kills: 3204, deaths: 1490, kd: 2.15 },
+      ... up to 24 rows (one per class); the table scrolls internally
+      with a sticky header.
+    ]);
+
+    window.TankDuelLeaderboard.setWeek({
+      mostWins:  { name: "Mia",   value: 24 },
+      mostKills: { name: "Ethan", value: 186 },
+      bestKd:    { name: "Ethan", value: 2.41 },   // rendered 2.41
+      mostGames: { name: "Leo",   value: 41 }
+    });
+
+  Events dispatched on document (bubbling, so window listeners work too),
+  same convention as the home / players / rules / skins pages:
+
+    tankduel:leaderboard-tab    detail: { tab: "players" | "heroes" }
+    tankduel:player-select      detail: { name: "Mia" }
+    tankduel:leaderboard-retry  detail: {}
+    tankduel:back               detail: {}
+    tankduel:sound-toggle       detail: { on: true | false }
+    tankduel:weather-toggle     detail: { on: true | false }
+-->
+<style>
+  :root{
+    --bg:#04070e;
+    --panel:#0a1120;
+    --line:rgba(148,184,230,.16);
+    --ink:#eef4ff;
+    --ink-dim:#9db4d4;
+    --orange:#ff7a1a;
+    --amber:#ffb020;
+    --cyan:#2fd4e8;
+    --gold:#ffc233;
+    --silver:#bfe6f2;
+    --bronze:#e08a4c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--ink);overflow:hidden;
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+  .stage{display:flex;height:100dvh;width:100%}
+
+  /* ---------- left: full-bleed render panel (~30%) ---------- */
+  .hero{
+    position:relative;flex:0 0 30%;min-width:0;overflow:hidden;
+    background:
+      linear-gradient(180deg,rgba(4,7,14,.55) 0%,rgba(4,7,14,0) 26%,rgba(4,7,14,0) 52%,rgba(4,7,14,.88) 100%),
+      url("images/leaderboard.webp") center 18%/cover no-repeat,
+      url("images/leaderboard.webp") center 18%/cover no-repeat,
+      #0a1424;
+  }
+  .hero::after{ /* amber seam between render and table */
+    content:"";position:absolute;top:0;right:0;bottom:0;width:3px;
+    background:linear-gradient(180deg,var(--amber),var(--orange) 55%,rgba(255,122,26,.15));
+  }
+  /* generous inset so the white logo sits fully inside the panel,
+     clear of every edge — never clipped */
+  .hero-top{position:absolute;top:0;left:0;right:0;padding:22px 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  h1{
+    flex:0 1 auto;min-width:0;white-space:nowrap;
+    font-size:clamp(20px,2.7vw,36px);font-weight:900;letter-spacing:.02em;
+    text-transform:uppercase;line-height:1.04;color:#fff;
+    text-shadow:0 2px 18px rgba(0,0,0,.75);
+  }
+  h1 .accent{color:var(--amber)}
+  .logo{flex:0 0 auto;width:36px;height:auto;margin-top:4px;overflow:visible;opacity:.95;filter:drop-shadow(0 1px 6px rgba(0,0,0,.8))}
+  .champion{position:absolute;left:0;right:0;bottom:0;padding:18px 22px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));transition:opacity .25s ease}
+  .champion[hidden]{display:none}
+  .champion .crown{
+    display:inline-block;font-size:14px;font-weight:800;letter-spacing:.22em;
+    color:#160b00;background:linear-gradient(90deg,var(--amber),var(--orange));
+    padding:4px 12px 3px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);
+  }
+  .champion .name{
+    margin-top:8px;font-size:clamp(30px,3.8vw,52px);font-weight:900;line-height:1;
+    text-transform:uppercase;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.85);
+    overflow-wrap:anywhere;
+  }
+  .champion .wins{margin-top:6px;font-size:clamp(16px,1.7vw,22px);font-weight:700;letter-spacing:.14em;color:var(--amber);text-transform:uppercase}
+  .champion .wins b{color:#fff}
+
+  /* ---------- right: tabs + week + table + bottom bar (~70%) ---------- */
+  .board{
+    flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
+    padding:14px 20px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:
+      radial-gradient(70% 90% at 85% -10%,rgba(47,212,232,.08),rgba(47,212,232,0) 60%),
+      radial-gradient(60% 80% at 0% 110%,rgba(255,122,26,.07),rgba(255,122,26,0) 60%),
+      var(--panel);
+  }
+  .tabs{display:flex;align-items:center;gap:10px;min-height:44px}
+  .tab{
+    min-height:44px;padding:0 24px 0 22px;font-size:16px;font-weight:800;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-dim);
+    border:1px solid var(--line);background:rgba(13,22,38,.7);
+    clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
+    transition:transform .12s ease,opacity .12s ease;
+  }
+  .tab:active{transform:scale(.97)}
+  .tab[aria-selected="true"]{
+    color:#180c00;border-color:transparent;
+    background:linear-gradient(90deg,var(--amber),var(--orange));
+  }
+  .tabs .spacer{flex:1}
+  .tabs .hint{font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase;white-space:nowrap}
+  .tabs .hint b{color:var(--cyan)}
+
+  /* This week strip: four cells, label over name · value */
+  .week{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+    margin-top:10px;
+  }
+  .week-cell{
+    min-width:0;padding:7px 12px 8px;
+    border:1px solid var(--line);background:rgba(13,22,38,.7);
+    clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
+  }
+  .week-cell .w-label{
+    display:block;font-size:12px;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-dim);white-space:nowrap;
+  }
+  .week-cell .w-value{
+    display:block;margin-top:2px;font-size:16px;font-weight:800;color:#fff;
+    white-space:nowrap;
+  }
+  .week-cell .w-value .w-num{color:var(--amber)}
+  .week-cell .w-value .w-dash{color:var(--ink-dim);font-weight:600}
+
+  /* table */
+  .table-wrap{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .grid{
+    display:grid;align-items:center;column-gap:6px;padding:0 10px;
+  }
+  .grid-players{grid-template-columns:34px minmax(0,1fr) 54px 46px 56px 46px 52px 100px}
+  .grid-heroes{grid-template-columns:minmax(0,1fr) 54px 46px 56px 46px 58px 52px}
+  .rows{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:rgba(255,176,32,.5) transparent}
+  .rows::-webkit-scrollbar{width:6px}
+  .rows::-webkit-scrollbar-thumb{background:rgba(255,176,32,.45)}
+  .head{
+    position:sticky;top:0;z-index:2;flex:0 0 auto;min-height:34px;margin-top:8px;
+    font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-dim);
+    background:var(--panel);
+    border-bottom:2px solid rgba(255,176,32,.45);
+  }
+  .head span{white-space:nowrap}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row{
+    flex:1 0 26px;min-height:26px;font-size:15px;
+    border-bottom:1px solid var(--line);
+    animation:row-in .35s ease both;
+  }
+  @keyframes row-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+  .row .rank{display:flex;align-items:center}
+  .badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:28px;height:22px;padding:0 5px;
+    font-size:14px;font-weight:900;color:var(--ink-dim);
+    border:1px solid var(--line);background:rgba(13,22,38,.8);
+    clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%);
+  }
+  .row .player{font-weight:700;white-space:nowrap;min-width:0}
+  .row .hero-name{font-weight:700;white-space:nowrap;min-width:0;color:#cfe2ff}
+  .row .wins-cell{font-weight:800;color:#fff}
+  .row .dim{color:var(--ink-dim);font-weight:600}
+  .row .mode{font-weight:600;color:#cfe2ff;white-space:nowrap}
+  .you-tag{
+    display:inline-block;margin-left:8px;padding:1px 7px;vertical-align:2px;
+    font-size:12px;font-weight:900;letter-spacing:.14em;color:#04222a;background:var(--cyan);
+  }
+  .row.clickable{cursor:pointer}
+  .row.clickable:active{opacity:.75}
+  .row.clickable:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+
+  .row.top1{background:linear-gradient(90deg,rgba(255,176,32,.20),rgba(255,122,26,.05) 70%,transparent)}
+  .row.top1 .badge{background:linear-gradient(135deg,var(--gold),var(--orange));color:#1c0e00;border-color:transparent}
+  .row.top1 .player{color:var(--amber);font-size:17px}
+  .row.top2{background:linear-gradient(90deg,rgba(47,212,232,.13),transparent 70%)}
+  .row.top2 .badge{background:linear-gradient(135deg,#e8f7fc,var(--silver));color:#0a2530;border-color:transparent}
+  .row.top2 .player{color:#dff4fb}
+  .row.top3{background:linear-gradient(90deg,rgba(224,138,76,.13),transparent 70%)}
+  .row.top3 .badge{background:linear-gradient(135deg,#f0b183,var(--bronze));color:#2a1400;border-color:transparent}
+  .row.self{box-shadow:inset 0 0 0 2px var(--cyan);background:rgba(47,212,232,.09)}
+  .row.self .player{color:#fff}
+
+  /* status overlays: loading / empty / error (cover the table only) */
+  .state{
+    position:absolute;inset:0;z-index:3;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    padding:16px;text-align:center;background:var(--panel);
+  }
+  .state[hidden]{display:none}
+  .state .s-title{font-size:22px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#fff}
+  .state .s-sub{font-size:15px;color:var(--ink-dim)}
+  .retry{
+    min-height:44px;padding:0 30px;margin-top:4px;
+    font-size:16px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    color:#180c00;background:linear-gradient(90deg,var(--amber),var(--orange));
+    clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
+    transition:transform .12s ease;
+  }
+  .retry:active{transform:scale(.97)}
+  .skeleton{width:min(520px,92%);display:flex;flex-direction:column;gap:10px}
+  .skeleton .sk{
+    height:20px;background:rgba(148,184,230,.14);
+    clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
+    animation:sk-pulse 1.1s ease-in-out infinite alternate;
+  }
+  .skeleton .sk:nth-child(2){animation-delay:.12s}
+  .skeleton .sk:nth-child(3){animation-delay:.24s}
+  .skeleton .sk:nth-child(4){animation-delay:.36s}
+  .skeleton .sk:nth-child(5){animation-delay:.48s}
+  @keyframes sk-pulse{from{opacity:.35}to{opacity:.9}}
+  .loading-label{font-size:16px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim)}
+
+  /* head-to-head panel */
+  .vs-backdrop{
+    position:fixed;inset:0;z-index:10;
+    display:flex;align-items:center;justify-content:center;padding:18px;
+    background:rgba(2,5,11,.72);
+  }
+  .vs-backdrop[hidden]{display:none}
+  .vs-card{
+    width:min(420px,100%);max-height:calc(100dvh - 36px);
+    display:flex;flex-direction:column;
+    background:#0c1626;border:1px solid rgba(255,176,32,.5);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%);
+    animation:vs-in .22s ease both;
+  }
+  @keyframes vs-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .vs-head{padding:16px 20px 10px;border-bottom:2px solid rgba(255,176,32,.45)}
+  .vs-head .vs-kicker{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+  .vs-head .vs-name{margin-top:2px;font-size:30px;font-weight:900;line-height:1.05;text-transform:uppercase;color:#fff;overflow-wrap:anywhere}
+  .vs-list{overflow-y:auto;min-height:0;padding:6px 20px;scrollbar-width:thin;scrollbar-color:rgba(255,176,32,.5) transparent}
+  .vs-row{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    min-height:40px;font-size:16px;border-bottom:1px solid var(--line);
+  }
+  .vs-row:last-child{border-bottom:none}
+  .vs-row .vs-opp{font-weight:700;color:var(--ink);white-space:nowrap}
+  .vs-row .vs-score{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink-dim)}
+  .vs-row .vs-score b{color:#fff}
+  .vs-row.ahead .vs-score{color:var(--cyan)}
+  .vs-row.behind .vs-score{color:var(--bronze)}
+  .vs-empty{padding:18px 0;font-size:15px;color:var(--ink-dim);text-align:center}
+  .vs-foot{padding:12px 20px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+  .vs-close{
+    width:100%;min-height:44px;
+    font-size:16px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    color:#180c00;background:linear-gradient(90deg,var(--amber),var(--orange));
+    clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
+    transition:transform .12s ease;
+  }
+  .vs-close:active{transform:scale(.98)}
+
+  /* ---------- bottom bar ---------- */
+  .bar{
+    display:flex;align-items:center;gap:12px;min-height:48px;padding-top:6px;
+    border-top:1px solid var(--line);
+  }
+  .back{
+    min-height:44px;padding:0 26px;font-size:16px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    border:1px solid rgba(255,176,32,.55);color:var(--amber);background:rgba(255,122,26,.08);
+    clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px);
+    transition:transform .12s ease;
+  }
+  .back:active{transform:scale(.97)}
+  .bar .spacer{flex:1}
+  .toggle{
+    min-height:44px;padding:0 14px;font-size:15px;font-weight:600;color:var(--ink-dim);
+    display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+    transition:transform .12s ease,opacity .12s ease;
+  }
+  .toggle:active{transform:scale(.96)}
+  .toggle .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .toggle[aria-pressed="false"]{opacity:.55}
+  .toggle[aria-pressed="false"] .dot{background:#5b6f8c;box-shadow:none}
+
+  /* short landscape phones (844x390): tabs 44 + week + head + 10 rows + bar
+     all fit the 390px height; text stays >=14px, buttons >=44px */
+  @media (max-height:460px){
+    .board{padding:6px 14px calc(4px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+    .hero-top{padding:16px 18px}
+    .logo{width:32px}
+    .champion{padding:10px 18px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+    .week{margin-top:6px;gap:6px}
+    .week-cell{padding:4px 10px 5px}
+    .week-cell .w-value{font-size:14px;margin-top:0}
+    .head{min-height:26px;margin-top:4px}
+    .row{flex-basis:21px;min-height:21px;font-size:14px}
+    .row.top1 .player{font-size:15px}
+    .badge{min-width:26px;height:19px}
+    .bar{min-height:44px;padding-top:0}
+    .state .s-title{font-size:19px}
+    .skeleton{gap:7px}
+    .skeleton .sk{height:15px}
+    .vs-head{padding:12px 18px 8px}
+    .vs-head .vs-name{font-size:24px}
+    .vs-row{min-height:34px;font-size:15px}
+    .vs-foot{padding:8px 18px 12px}
+  }
+  /* portrait fallback: render becomes a top strip, table below */
+  @media (max-aspect-ratio:1/1){
+    .stage{flex-direction:column}
+    .hero{flex:0 0 26dvh}
+    .hero-top{padding:16px 18px}
+    .champion{padding:10px 18px 14px}
+    .champion .name{font-size:32px}
+    .hero::after{top:auto;left:0;right:0;bottom:0;width:auto;height:3px;
+      background:linear-gradient(90deg,var(--amber),var(--orange) 55%,rgba(255,122,26,.15))}
+    .board{padding:10px 12px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+    .tabs .hint{letter-spacing:.08em}
+    .tab{padding:0 18px 0 16px}
+    .week{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid{column-gap:4px;padding:0 6px}
+    .grid-players{grid-template-columns:28px minmax(44px,1fr) 44px 36px 42px 38px 40px 46px}
+    .grid-heroes{grid-template-columns:minmax(56px,1fr) 44px 36px 42px 38px 50px 40px}
+    .head{letter-spacing:0}
+    .head span{white-space:normal;line-height:1.1}
+    .row{font-size:14px}
+    .row .player,.row .mode,.row .hero-name{white-space:normal;overflow-wrap:anywhere}
+    .you-tag{margin-left:5px;padding:1px 5px}
+    .bar{gap:6px}
+    .back{padding:0 18px;white-space:nowrap}
+    .toggle{padding:0 8px;gap:6px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .row,.vs-card{animation:none}
+    .skeleton .sk{animation:none;opacity:.6}
+    .tab,.back,.toggle,.retry,.vs-close,.champion{transition:none}
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+
+  <!-- Left: full-bleed render with title + #1 showcase.
+       Champion block stays hidden until real player data arrives. -->
+  <section class="hero" aria-label="Leaderboard champion">
+    <div class="hero-top">
+      <h1>Leader<span class="accent">board</span></h1>
+      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="335.0 605.0 1280.0 935.0" aria-hidden="true"><path fill="#ffffff" d="M970.5 699.6L864.5 1142.1L970.5 1475.8ZM979.5 699.6L1085.5 1142.1L979.5 1475.8ZM950.8 730.1L855.0 1130.2L777.3 1119.6ZM999.2 730.1L1095.0 1130.2L1172.7 1119.6ZM937.9 717.5L759.7 1117.3L620.1 1098.3ZM1012.1 717.5L1190.3 1117.3L1329.9 1098.3ZM949.0 668.2L596.9 1090.3L385.0 955.0ZM1001.0 668.2L1353.1 1090.3L1565.0 955.0Z"/></svg>
+    </div>
+    <div class="champion" id="champion" hidden>
+      <span class="crown">#1 Champion</span>
+      <div class="name" id="championName"></div>
+      <div class="wins"><b id="championWins"></b> wins</div>
+    </div>
+  </section>
+
+  <!-- Right: tabs + This week + table + bottom bar -->
+  <section class="board" aria-label="Rankings">
+    <div class="tabs" role="tablist" aria-label="Leaderboard view">
+      <button class="tab" role="tab" id="tab-players" aria-selected="true" data-tab="players">Players</button>
+      <button class="tab" role="tab" id="tab-heroes" aria-selected="false" data-tab="heroes">Heroes</button>
+      <span class="spacer"></span>
+      <span class="hint">This <b>week</b></span>
+    </div>
+
+    <div class="week" aria-label="This week">
+      <div class="week-cell"><span class="w-label">Most wins</span><span class="w-value" id="weekMostWins"><span class="w-dash">—</span></span></div>
+      <div class="week-cell"><span class="w-label">Most kills</span><span class="w-value" id="weekMostKills"><span class="w-dash">—</span></span></div>
+      <div class="week-cell"><span class="w-label">Best K/D</span><span class="w-value" id="weekBestKd"><span class="w-dash">—</span></span></div>
+      <div class="week-cell"><span class="w-label">Most games</span><span class="w-value" id="weekMostGames"><span class="w-dash">—</span></span></div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="rows" id="rows" role="table" aria-label="Rankings"></div>
+
+      <div class="state" id="stateLoading" role="status" aria-label="Loading leaderboard">
+        <div class="skeleton" aria-hidden="true">
+          <div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>
+        </div>
+        <div class="loading-label">Loading…</div>
+      </div>
+      <div class="state" id="stateEmpty" hidden>
+        <div class="s-title">No games yet</div>
+        <div class="s-sub">Play a match and the rankings will show up here.</div>
+      </div>
+      <div class="state" id="stateError" hidden>
+        <div class="s-title">Couldn't load the leaderboard</div>
+        <div class="s-sub">Check your connection and try again.</div>
+        <button class="retry" id="retryBtn">Retry</button>
+      </div>
+    </div>
+
+    <div class="bar">
+      <button class="back" id="backBtn">&lsaquo; Back</button>
+      <span class="spacer"></span>
+      <button class="toggle" id="soundBtn" aria-pressed="true"><span class="dot"></span><span id="soundLabel">sound on</span></button>
+      <button class="toggle" id="weatherBtn" aria-pressed="true"><span class="dot"></span><span id="weatherLabel">weather on</span></button>
+    </div>
+  </section>
+</main>
+
+<!-- Head-to-head panel for a tapped player -->
+<div class="vs-backdrop" id="vsBackdrop" hidden>
+  <div class="vs-card" role="dialog" aria-modal="true" aria-labelledby="vsName">
+    <div class="vs-head">
+      <div class="vs-kicker">Head to head</div>
+      <div class="vs-name" id="vsName"></div>
+    </div>
+    <div class="vs-list" id="vsList"></div>
+    <div class="vs-foot"><button class="vs-close" id="vsClose">Close</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var rowsEl = document.getElementById("rows");
+  var championEl = document.getElementById("champion");
+  var championName = document.getElementById("championName");
+  var championWins = document.getElementById("championWins");
+  var stateEls = {
+    loading: document.getElementById("stateLoading"),
+    empty: document.getElementById("stateEmpty"),
+    error: document.getElementById("stateError")
+  };
+  var weekEls = {
+    mostWins: document.getElementById("weekMostWins"),
+    mostKills: document.getElementById("weekMostKills"),
+    bestKd: document.getElementById("weekBestKd"),
+    mostGames: document.getElementById("weekMostGames")
+  };
+  var vsBackdrop = document.getElementById("vsBackdrop");
+  var vsName = document.getElementById("vsName");
+  var vsList = document.getElementById("vsList");
+  var vsClose = document.getElementById("vsClose");
+
+  var status = "loading";       /* page always starts loading: no sample flash */
+  var currentTab = "players";
+  var players = [];
+  var heroes = [];
+  var week = null;
+
+  function emit(type, detail){
+    document.dispatchEvent(new CustomEvent(type, { detail: detail || {}, bubbles: true }));
+  }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;");
+  }
+  /* Accepts 0.68, 68, or "68%" -> "68%" */
+  function formatRate(v){
+    if (typeof v === "string"){
+      var n = parseFloat(v);
+      if (isNaN(n)) return v;
+      return Math.round(n) + "%";
+    }
+    if (typeof v === "number" && isFinite(v)){
+      return Math.round(v <= 1 ? v * 100 : v) + "%";
+    }
+    return "—";
+  }
+  /* kd number -> "2.41" */
+  function formatKd(v){
+    if (typeof v === "number"){
+      if (!isFinite(v)) return "∞";
+      return v.toFixed(2);
+    }
+    var n = parseFloat(v);
+    return isNaN(n) ? "—" : n.toFixed(2);
+  }
+
+  function renderWeek(){
+    var show = status === "ready" && week;
+    ["mostWins","mostKills","bestKd","mostGames"].forEach(function(key){
+      var cell = week && week[key];
+      if (!show || !cell || cell.name == null){
+        weekEls[key].innerHTML = '<span class="w-dash">—</span>';
+        return;
+      }
+      var value = key === "bestKd" ? formatKd(cell.value) : esc(cell.value);
+      weekEls[key].innerHTML = esc(cell.name) + ' <span class="w-num">· ' + value + "</span>";
+    });
+  }
+
+  function renderChampion(){
+    var top = players.filter(function(r){ return r.rank === 1; })[0] || players[0];
+    if (status === "ready" && top){
+      championName.textContent = top.name;
+      championWins.textContent = top.wins;
+      championEl.hidden = false;
+    } else {
+      championEl.hidden = true;
+      championName.textContent = "";
+      championWins.textContent = "";
+    }
+  }
+
+  function playerRow(r, i){
+    var rank = (r.rank != null ? r.rank : i + 1);
+    var cls = "row grid grid-players clickable" +
+      (rank === 1 ? " top1" : rank === 2 ? " top2" : rank === 3 ? " top3" : "") +
+      (r.self ? " self" : "");
+    return '<div class="' + cls + '" role="row" tabindex="0" data-player="' + i + '" ' +
+      'aria-label="' + esc(r.name) + ', head to head" style="animation-delay:' + (i * 40) + 'ms">' +
+      '<span class="rank"><span class="badge">' + esc(rank) + '</span></span>' +
+      '<span class="player">' + esc(r.name) + (r.self ? '<span class="you-tag">YOU</span>' : '') + '</span>' +
+      '<span class="num dim">' + esc(r.games) + '</span>' +
+      '<span class="num wins-cell">' + esc(r.wins) + '</span>' +
+      '<span class="num dim">' + esc(formatRate(r.winRate)) + '</span>' +
+      '<span class="num dim">' + esc(r.kills) + '</span>' +
+      '<span class="num dim">' + esc(formatKd(r.kd)) + '</span>' +
+      '<span class="mode">' + esc(r.playsMost) + '</span>' +
+    '</div>';
+  }
+
+  function heroRow(r, i){
+    return '<div class="row grid grid-heroes" role="row" style="animation-delay:' + (i * 25) + 'ms">' +
+      '<span class="hero-name">' + esc(r.hero) + '</span>' +
+      '<span class="num dim">' + esc(r.games) + '</span>' +
+      '<span class="num wins-cell">' + esc(r.wins) + '</span>' +
+      '<span class="num dim">' + esc(formatRate(r.winRate)) + '</span>' +
+      '<span class="num dim">' + esc(r.kills) + '</span>' +
+      '<span class="num dim">' + esc(r.deaths) + '</span>' +
+      '<span class="num dim">' + esc(formatKd(r.kd)) + '</span>' +
+    '</div>';
+  }
+
+  function renderTable(){
+    var html;
+    if (currentTab === "players"){
+      html = '<div class="grid grid-players head" aria-hidden="true">' +
+        '<span>#</span><span>Name</span><span class="num">Games</span><span class="num">Wins</span>' +
+        '<span class="num">Win %</span><span class="num">Kills</span><span class="num">K/D</span><span>Plays most</span></div>';
+      html += players.map(playerRow).join("");
+    } else {
+      html = '<div class="grid grid-heroes head" aria-hidden="true">' +
+        '<span>Hero</span><span class="num">Games</span><span class="num">Wins</span>' +
+        '<span class="num">Win %</span><span class="num">Kills</span><span class="num">Deaths</span><span class="num">K/D</span></div>';
+      html += heroes.map(heroRow).join("");
+    }
+    rowsEl.innerHTML = html;
+    rowsEl.scrollTop = 0;
+    /* ready but this tab has no rows yet -> empty message over the table */
+    var tabEmpty = status === "ready" &&
+      (currentTab === "players" ? players.length === 0 : heroes.length === 0);
+    stateEls.empty.hidden = !(status === "empty" || tabEmpty);
+  }
+
+  function render(){
+    stateEls.loading.hidden = status !== "loading";
+    stateEls.error.hidden = status !== "error";
+    if (status !== "empty") stateEls.empty.hidden = true;
+    renderTable();
+    renderWeek();
+    renderChampion();
+  }
+
+  /* ---- head-to-head panel ---- */
+  var lastFocused = null;
+  function openVs(player){
+    vsName.textContent = player.name;
+    var vs = Array.isArray(player.vs) ? player.vs : [];
+    if (vs.length === 0){
+      vsList.innerHTML = '<div class="vs-empty">No head-to-head games yet.</div>';
+    } else {
+      vsList.innerHTML = vs.map(function(v){
+        var w = Number(v.wins) || 0, l = Number(v.losses) || 0;
+        var cls = "vs-row" + (w > l ? " ahead" : w < l ? " behind" : "");
+        return '<div class="' + cls + '"><span class="vs-opp">' + esc(v.name) + '</span>' +
+          '<span class="vs-score"><b>' + esc(w) + '</b>:' + esc(l) + '</span></div>';
+      }).join("");
+    }
+    lastFocused = document.activeElement;
+    vsBackdrop.hidden = false;
+    vsClose.focus();
+  }
+  function closeVs(){
+    vsBackdrop.hidden = true;
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+  vsClose.addEventListener("click", closeVs);
+  vsBackdrop.addEventListener("click", function(e){
+    if (e.target === vsBackdrop) closeVs();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !vsBackdrop.hidden) closeVs();
+  });
+
+  function selectPlayer(index){
+    var player = players[index];
+    if (!player) return;
+    emit("tankduel:player-select", { name: player.name });
+    openVs(player);
+  }
+  rowsEl.addEventListener("click", function(e){
+    var row = e.target.closest ? e.target.closest("[data-player]") : null;
+    if (row) selectPlayer(Number(row.getAttribute("data-player")));
+  });
+  rowsEl.addEventListener("keydown", function(e){
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var row = e.target.closest ? e.target.closest("[data-player]") : null;
+    if (row){ e.preventDefault(); selectPlayer(Number(row.getAttribute("data-player"))); }
+  });
+
+  /* ---- public API (see comment at top) ---- */
+  /* Demo data ONLY with ?demo=1 in the URL (preview); by default there is
+     no sample data at all. Cleared by any external API call; see DEMO block. */
+  var demoActive = /[?&]demo=1(?:&|$)/.test(window.location.search);
+  var injectingDemo = false;
+  function externalCall(){ if (!injectingDemo) demoActive = false; }
+
+  window.TankDuelLeaderboard = {
+    setStatus: function(next){
+      externalCall();
+      if (["loading","ready","empty","error"].indexOf(next) === -1) return;
+      status = next;
+      render();
+    },
+    setPlayers: function(rows){
+      externalCall();
+      players = (Array.isArray(rows) ? rows : []).slice(0, 10);
+      if (status === "loading" && players.length > 0) status = "ready";
+      render();
+    },
+    setHeroes: function(rows){
+      externalCall();
+      heroes = (Array.isArray(rows) ? rows : []).slice(0, 24);
+      if (status === "loading" && heroes.length > 0) status = "ready";
+      render();
+    },
+    setWeek: function(data){
+      externalCall();
+      week = data || null;
+      renderWeek();
+    },
+    getTab: function(){ return currentTab; }
+  };
+
+  /* Tabs */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  tabs.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if (btn.dataset.tab === currentTab) return;
+      currentTab = btn.dataset.tab;
+      tabs.forEach(function(b){ b.setAttribute("aria-selected", b === btn ? "true" : "false"); });
+      renderTable();
+      emit("tankduel:leaderboard-tab", { tab: currentTab });
+    });
+  });
+
+  /* Retry: back to loading, game code refetches and calls the setters */
+  document.getElementById("retryBtn").addEventListener("click", function(){
+    emit("tankduel:leaderboard-retry", {});
+    status = "loading";
+    render();
+    if (demoActive) scheduleDemo();   /* ?demo=1 preview only; never without it */
+  });
+
+  /* Bottom bar */
+  document.getElementById("backBtn").addEventListener("click", function(){
+    emit("tankduel:back", {});
+  });
+  function wireToggle(btnId, labelId, word, eventName){
+    var btn = document.getElementById(btnId), label = document.getElementById(labelId), on = true;
+    btn.addEventListener("click", function(){
+      on = !on;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      label.textContent = word + (on ? " on" : " off");
+      emit(eventName, { on: on });
+    });
+  }
+  wireToggle("soundBtn", "soundLabel", "sound", "tankduel:sound-toggle");
+  wireToggle("weatherBtn", "weatherLabel", "weather", "tankduel:weather-toggle");
+
+  render();   /* initial paint: loading state only, no sample data */
+
+  /* ================= DEMO INJECTION — ?demo=1 PREVIEW ONLY =================
+     Default: NO sample data. Opened without ?demo=1, this page stays in
+     the loading state until the game code calls
+     setPlayers/setHeroes/setWeek/setStatus — sample names and numbers
+     never appear on their own. Only with ?demo=1 in the URL does sample
+     data arrive (after ~1s of loading) through those exact same setter
+     calls, purely so the page can be previewed standalone. Any external
+     API call before the timer fires also cancels the demo. */
+  function scheduleDemo(){
+    setTimeout(function(){
+      if (!demoActive) return;
+      injectingDemo = true;
+      window.TankDuelLeaderboard.setPlayers([
+        { rank:1, name:"Ethan", games:188, wins:128, winRate:0.68, kills:1412, kd:2.41, playsMost:"Deathmatch",
+          vs:[{name:"Mia",wins:7,losses:5},{name:"Leo",wins:9,losses:3},{name:"Thomas",wins:6,losses:4},{name:"Ava",wins:8,losses:2},{name:"Noah",wins:5,losses:5}] },
+        { rank:2, name:"Mia", games:181, wins:116, winRate:0.64, kills:1287, kd:2.18, playsMost:"Tank Soccer",
+          vs:[{name:"Ethan",wins:5,losses:7},{name:"Thomas",wins:1,losses:3},{name:"Leo",wins:6,losses:4},{name:"Zoe",wins:7,losses:2}] },
+        { rank:3, name:"Leo", games:170, wins:104, winRate:0.61, kills:1105, kd:1.92, playsMost:"Classic",
+          vs:[{name:"Ethan",wins:3,losses:9},{name:"Mia",wins:4,losses:6},{name:"Thomas",wins:5,losses:5},{name:"Ava",wins:6,losses:3}] },
+        { rank:4, name:"Ava", games:164, wins:97, winRate:0.59, kills:998, kd:1.74, playsMost:"Deathmatch",
+          vs:[{name:"Ethan",wins:2,losses:8},{name:"Leo",wins:3,losses:6},{name:"Thomas",wins:4,losses:4},{name:"Zoe",wins:5,losses:3}] },
+        { rank:5, name:"Thomas", games:154, wins:88, winRate:0.57, kills:903, kd:1.36, playsMost:"Tank Soccer", self:true,
+          vs:[{name:"Mia",wins:3,losses:1},{name:"Ethan",wins:4,losses:6},{name:"Leo",wins:5,losses:5},{name:"Ava",wins:4,losses:4},{name:"Noah",wins:6,losses:2},{name:"Zoe",wins:3,losses:2}] },
+        { rank:6, name:"Noah", games:150, wins:81, winRate:0.54, kills:845, kd:1.21, playsMost:"Teams",
+          vs:[{name:"Ethan",wins:5,losses:5},{name:"Thomas",wins:2,losses:6},{name:"Eli",wins:4,losses:3}] },
+        { rank:7, name:"Zoe", games:140, wins:73, winRate:0.52, kills:790, kd:1.08, playsMost:"Deathmatch",
+          vs:[{name:"Mia",wins:2,losses:7},{name:"Ava",wins:3,losses:5},{name:"Thomas",wins:2,losses:3}] },
+        { rank:8, name:"Eli", games:135, wins:66, winRate:0.49, kills:701, kd:0.94, playsMost:"Classic",
+          vs:[{name:"Noah",wins:3,losses:4},{name:"Zoe",wins:4,losses:4}] },
+        { rank:9, name:"Ruby", games:121, wins:58, winRate:0.48, kills:640, kd:0.88, playsMost:"Tank Soccer",
+          vs:[{name:"Eli",wins:3,losses:2},{name:"Zoe",wins:2,losses:4}] },
+        { rank:10, name:"Max", games:118, wins:54, winRate:0.46, kills:612, kd:0.81, playsMost:"Teams",
+          vs:[{name:"Ruby",wins:2,losses:3},{name:"Noah",wins:1,losses:4}] }
+      ]);
+      window.TankDuelLeaderboard.setHeroes([
+        { hero:"Railgun", games:412, wins:268, winRate:0.65, kills:3204, deaths:1490, kd:2.15 },
+        { hero:"Stealth", games:398, wins:251, winRate:0.63, kills:2876, deaths:1502, kd:1.91 },
+        { hero:"Black Hole", games:371, wins:230, winRate:0.62, kills:2650, deaths:1472, kd:1.80 },
+        { hero:"Heavy", games:360, wins:216, winRate:0.60, kills:2418, deaths:1457, kd:1.66 },
+        { hero:"Cyber", games:344, wins:203, winRate:0.59, kills:2280, deaths:1430, kd:1.59 },
+        { hero:"Blade", games:331, wins:192, winRate:0.58, kills:2195, deaths:1426, kd:1.54 },
+        { hero:"Frost", games:318, wins:181, winRate:0.57, kills:1980, deaths:1356, kd:1.46 },
+        { hero:"Titan", games:305, wins:171, winRate:0.56, kills:1874, deaths:1339, kd:1.40 },
+        { hero:"Sniper", games:294, wins:162, winRate:0.55, kills:2011, deaths:1485, kd:1.35 },
+        { hero:"Tesla", games:283, wins:153, winRate:0.54, kills:1766, deaths:1347, kd:1.31 },
+        { hero:"Flame", games:271, wins:144, winRate:0.53, kills:1902, deaths:1498, kd:1.27 },
+        { hero:"Classic", games:264, wins:137, winRate:0.52, kills:1520, deaths:1246, kd:1.22 },
+        { hero:"Missile", games:252, wins:129, winRate:0.51, kills:1688, deaths:1415, kd:1.19 },
+        { hero:"Shield", games:240, wins:120, winRate:0.50, kills:1210, deaths:1052, kd:1.15 },
+        { hero:"Scout", games:229, wins:112, winRate:0.49, kills:1345, deaths:1212, kd:1.11 },
+        { hero:"Mortar", games:218, wins:105, winRate:0.48, kills:1490, deaths:1370, kd:1.09 },
+        { hero:"Laser", games:207, wins:97, winRate:0.47, kills:1382, deaths:1316, kd:1.05 },
+        { hero:"Venom", games:196, wins:90, winRate:0.46, kills:1244, deaths:1220, kd:1.02 },
+        { hero:"Storm", games:185, wins:83, winRate:0.45, kills:1175, deaths:1199, kd:0.98 },
+        { hero:"Phantom", games:174, wins:77, winRate:0.44, kills:1089, deaths:1146, kd:0.95 },
+        { hero:"Juggernaut", games:163, wins:70, winRate:0.43, kills:1012, deaths:1110, kd:0.91 },
+        { hero:"Viper", games:152, wins:64, winRate:0.42, kills:964, deaths:1095, kd:0.88 },
+        { hero:"Nova", games:141, wins:57, winRate:0.40, kills:902, deaths:1061, kd:0.85 },
+        { hero:"Glacier", games:130, wins:51, winRate:0.39, kills:811, deaths:1014, kd:0.80 }
+      ]);
+      window.TankDuelLeaderboard.setWeek({
+        mostWins:  { name:"Mia",   value:24 },
+        mostKills: { name:"Ethan", value:186 },
+        bestKd:    { name:"Ethan", value:2.41 },
+        mostGames: { name:"Leo",   value:41 }
+      });
+      window.TankDuelLeaderboard.setStatus("ready");
+      injectingDemo = false;
+    }, 1000);
+  }
+  if (demoActive) scheduleDemo();   /* ?demo=1 only; default stays loading */
+  /* ================= END DEMO INJECTION ================= */
+})();
+</script>
+</body>
+</html>

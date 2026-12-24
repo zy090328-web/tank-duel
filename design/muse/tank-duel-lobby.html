@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Tank Duel — Online Lobby</title>
+<!--
+  Ethan's Tank Duel · Online Lobby
+  Style matches the approved home / players / rules / skins pages:
+  rendered artwork, orange/amber emphasis, bold uppercase titles, dark neon night.
+
+  Two screens in one file:
+    A. Before joining a room (default): name, skin, Create a game,
+       4-digit room code + Join, Leaderboard, Back.
+    B. Inside a room: 5 player rows, host controls or mode/rules summary,
+       Leave. Create / Join controls are hidden here.
+
+  Image: images/lobby.webp (packaged separately, NOT embedded in this file).
+  The images/lobby.webp fallback layer below only exists so the Muse
+  preview can serve the same picture; the packaged build uses images/.
+
+  ── Integration for the game code ─────────────────────────────────────
+  Refresh the lobby from the game layer (every field optional):
+    window.TankDuelLobby.setState({
+      phase: 'pre',              // 'pre' = before joining, 'room' = inside
+      roomCode: '4821',          // 4 digits
+      isHost: true,
+      mode: 'Classic',           // Classic, Deathmatch, Hill, Infection,
+                                 // Hot Potato, Gun Game, Teams,
+                                 // Tank Soccer, Base
+      rulesSummary: 'First to 5 · Ammo Unlimited',
+      teamMode: false,           // show a team tag on every row
+                                 // (mode 'Teams' turns this on too)
+      self: { name: 'You', skin: 'Classic' },   // name max 12 characters
+      players: [                 // up to 5 rows; empty slots render blank
+        { name: 'You', skin: 'Classic', host: true,  leader: true,
+          computer: false, away: false, self: true,  team: 'Red' },
+        { name: 'Mia', skin: 'Striker', host: false, leader: false,
+          computer: false, away: true,  self: false, team: 'Blue' },
+        { name: 'Computer 1', skin: 'Heavy', host: false, leader: false,
+          computer: true, away: false, self: false, team: 'Red' }
+      ]
+    });
+  Row tags (You / Host / Leader / Computer / Away) follow the player
+  fields; away rows are dimmed. In team mode each row also shows its
+  team tag — only your own tag is a button and toggles Red / Blue.
+  START is enabled for the host when the room holds at least 2 players
+  (computers count); non-hosts see the mode + rules summary instead of
+  the host controls. Calling setState replaces the built-in demo flow.
+  window.TankDuelLobby.getState() returns a copy of the current state.
+
+  Events dispatched on document (bubbling to window), CustomEvent detail:
+    tankduel:create-game   { roomCode, name, skin }
+    tankduel:join-room     { code, name, skin }      4-digit code
+    tankduel:name-change   { name }                  max 12 characters
+    tankduel:skin-change   { skin }                  one of the 24 classes
+    tankduel:leaderboard   {}
+    tankduel:back          {}
+    tankduel:cpu-add       { name, playerCount }
+    tankduel:cpu-remove    { name, playerCount }
+    tankduel:mode-change   { mode }
+    tankduel:rules         { mode, rulesSummary }
+    tankduel:start-game    { roomCode, mode, players }
+    tankduel:leave         { roomCode }
+    tankduel:team-toggle   { team }                  own new team
+    tankduel:copy-code     { code }
+    tankduel:sound-toggle  { on }
+    tankduel:weather-toggle { on }
+-->
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#05080f;
+    --panel:#0a101d;
+    --panel-2:#0e1626;
+    --line:rgba(148,178,214,.22);
+    --line-strong:rgba(148,178,214,.42);
+    --text:#f4f7fb;
+    --muted:#a7b8cc;
+    --orange:#ff7a1a;
+    --amber:#ffb02e;
+    --cyan:#3fd6ea;
+    --green:#2ee06f;
+    --red:#e63b4e;
+    --blue:#2b7de0;
+    --pad-x:clamp(14px,2.2vw,30px);
+    --pad-y:clamp(8px,2.6vh,26px);
+    --row-h:clamp(44px,9vh,72px);
+    --gap:clamp(6px,1.6vh,14px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+  .lobby{
+    display:grid;
+    grid-template-columns:30% 70%;
+    height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:
+      radial-gradient(60% 90% at 85% -10%,rgba(255,122,26,.10),transparent 60%),
+      radial-gradient(50% 80% at 55% 110%,rgba(63,214,234,.07),transparent 60%),
+      var(--bg);
+  }
+
+  /* ── Left: rendered artwork panel ─────────────────────────────── */
+  .art{
+    position:relative;
+    overflow:hidden;
+    background-image:url("images/lobby.webp"),url("images/lobby.webp");
+    background-size:cover,cover;
+    background-position:center 38%,center 38%;
+    border-right:1px solid var(--line-strong);
+    animation:rise .55s ease-out both;
+  }
+  .art::before{ /* legibility shades, top and bottom */
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(180deg,rgba(3,6,12,.72) 0%,rgba(3,6,12,0) 30%),
+      linear-gradient(0deg,rgba(3,6,12,.88) 0%,rgba(3,6,12,.35) 34%,rgba(3,6,12,0) 52%);
+  }
+  .art-inner{
+    position:relative;z-index:1;height:100%;
+    display:flex;flex-direction:column;
+    padding:var(--pad-y) clamp(14px,1.8vw,26px) clamp(10px,2.2vh,22px);
+  }
+  .art h1{
+    font-size:clamp(30px,6.4vh,54px);
+    font-weight:900;letter-spacing:.04em;line-height:1.02;
+    text-transform:uppercase;
+    text-shadow:0 2px 18px rgba(0,0,0,.75);
+  }
+  .art h1 .accent{color:var(--amber)}
+  .art .sub{
+    margin-top:clamp(4px,1vh,10px);
+    font-size:clamp(14px,2.1vh,18px);line-height:1.3;color:#dbe7f4;
+    text-shadow:0 1px 10px rgba(0,0,0,.85);
+  }
+  .art .spacer{flex:1}
+  .code-label{
+    font-size:14px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--amber);
+  }
+  .code-row{display:flex;align-items:center;gap:12px;margin-top:2px;flex-wrap:wrap}
+  .code{
+    font-family:ui-monospace,"SF Mono",Consolas,"Liberation Mono",monospace;
+    font-size:clamp(34px,min(8vh,4.4vw),58px);font-weight:800;letter-spacing:.14em;line-height:1.05;
+    text-shadow:0 2px 16px rgba(0,0,0,.8);
+  }
+  .copy-btn{
+    min-height:44px;padding:0 14px;
+    background:rgba(10,16,29,.78);border:1px solid var(--line-strong);
+    border-radius:6px;font-size:15px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;
+    transition:transform .12s ease,opacity .12s ease;
+  }
+  .copy-btn:active{transform:scale(.96)}
+  .copy-btn.copied{border-color:var(--green);color:var(--green)}
+  .share-hint{
+    margin-top:clamp(4px,1vh,10px);
+    font-size:14px;line-height:1.35;color:var(--muted);
+    text-shadow:0 1px 8px rgba(0,0,0,.85);
+  }
+  .art-foot{
+    display:flex;align-items:center;gap:2px;
+    min-height:44px;margin-top:clamp(6px,1.6vh,14px);
+    padding:0 6px 0 2px;
+    background:rgba(5,9,17,.5);
+    border:1px solid rgba(148,178,214,.25);
+    border-radius:6px;
+  }
+  .toggle{
+    min-height:44px;padding:0 8px;
+    background:none;border:none;border-radius:4px;
+    font-size:14px;font-weight:600;color:#c3d2e4;white-space:nowrap;
+    transition:opacity .12s ease;
+  }
+  .toggle[aria-pressed="true"]{color:var(--text)}
+  .toggle:active{opacity:.6}
+  .art-foot .spacer{flex:1}
+  .art-foot .mark{width:28px;height:auto;display:block;opacity:.92}
+
+  /* ── Right: controls ──────────────────────────────────────────── */
+  .main{
+    display:flex;flex-direction:column;
+    padding:var(--pad-y) var(--pad-x) 4px;
+    min-width:0;min-height:0;
+    animation:rise .55s .06s ease-out both;
+  }
+  .panel{flex:1;min-height:0;display:flex;flex-direction:column}
+
+  .btn{
+    min-height:44px;
+    border-radius:6px;border:1px solid var(--line-strong);
+    background:var(--panel-2);
+    font-size:clamp(15px,2.3vh,19px);font-weight:800;letter-spacing:.05em;
+    text-transform:uppercase;white-space:nowrap;
+    padding:0 clamp(12px,1.6vw,24px);
+    transition:transform .12s ease,opacity .12s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{cursor:not-allowed}
+  .btn-primary{
+    background:linear-gradient(180deg,#ff9a2e,#f96d0d);
+    border-color:#ffb02e;color:#1c0e02;
+    box-shadow:0 0 22px rgba(255,122,26,.35);
+  }
+  .btn-primary:disabled{
+    background:var(--panel);border-color:var(--line);color:#5f7189;
+    box-shadow:none;
+  }
+  .btn-quiet{color:var(--muted)}
+  .btn-cyan{border-color:rgba(63,214,234,.55);color:#c9f3fa}
+  .btn-cyan:disabled{border-color:var(--line);color:#5f7189}
+
+  /* ── Screen A: before joining ─────────────────────────────────── */
+  .pre-panel{justify-content:center;gap:clamp(16px,4.5vh,40px)}
+  .pre-group{display:flex;flex-direction:column;gap:clamp(8px,1.8vh,14px)}
+  .group-title{
+    font-size:clamp(15px,2.4vh,19px);font-weight:900;letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+  .group-title .accent{color:var(--amber)}
+  .field-row{display:flex;align-items:center;gap:12px}
+  .field-label{
+    flex:none;width:52px;
+    font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  .name-input{
+    flex:1;min-width:0;min-height:var(--row-h);
+    background:rgba(5,9,17,.85);
+    border:1px solid var(--line-strong);border-radius:6px;
+    padding:0 16px;
+    font-size:clamp(17px,2.8vh,22px);font-weight:700;
+  }
+  .name-input:focus{border-color:var(--amber);outline:none;box-shadow:0 0 0 2px rgba(255,176,46,.35)}
+  .skin-picker{
+    flex:1;min-width:0;display:flex;align-items:stretch;gap:8px;
+  }
+  .skin-step{
+    flex:none;width:clamp(48px,7vw,64px);min-height:var(--row-h);
+    border-radius:6px;border:1px solid var(--line-strong);
+    background:var(--panel-2);
+    font-size:26px;font-weight:800;line-height:1;color:var(--amber);
+    transition:transform .12s ease,opacity .12s ease;
+  }
+  .skin-step:active{transform:scale(.95)}
+  .skin-name{
+    flex:1;min-width:0;min-height:var(--row-h);
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    background:rgba(5,9,17,.85);
+    border:1px solid var(--line);border-radius:6px;
+    padding:0 10px;white-space:nowrap;
+  }
+  .skin-name .skin-text{font-size:clamp(18px,3vh,24px);font-weight:800;letter-spacing:.02em}
+  .skin-name .skin-count{font-size:14px;font-weight:600;color:var(--muted)}
+  .btn-create{
+    min-height:clamp(52px,11vh,88px);
+    font-size:clamp(21px,3.8vh,30px);letter-spacing:.08em;
+  }
+  .divider{
+    display:flex;align-items:center;gap:14px;
+    font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;
+  }
+  .divider::before,.divider::after{
+    content:"";flex:1;height:1px;background:var(--line);
+  }
+  .join-row{display:flex;gap:10px}
+  .code-input{
+    flex:1;min-width:0;min-height:clamp(48px,9.5vh,76px);
+    background:rgba(5,9,17,.85);
+    border:1px solid var(--line-strong);border-radius:6px;
+    padding:0 16px;text-align:center;
+    font-family:ui-monospace,"SF Mono",Consolas,monospace;
+    font-size:clamp(24px,4.2vh,34px);font-weight:800;letter-spacing:.45em;
+    text-indent:.45em;
+  }
+  .code-input::placeholder{color:#5f7189}
+  .code-input:focus{border-color:var(--amber);outline:none;box-shadow:0 0 0 2px rgba(255,176,46,.35)}
+  .btn-join{
+    flex:none;min-width:clamp(110px,16vw,160px);
+    font-size:clamp(18px,3vh,24px);
+  }
+  .pre-foot-row{display:flex;gap:10px}
+  .pre-foot-row .btn{min-height:var(--row-h)}
+  .btn-back{flex:none;min-width:clamp(110px,16vw,160px)}
+  .btn-leaderboard{flex:1}
+
+  /* ── Screen B: inside the room ────────────────────────────────── */
+  .players-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  }
+  .players-head h2{
+    font-size:clamp(16px,2.6vh,22px);font-weight:900;letter-spacing:.18em;
+    text-transform:uppercase;white-space:nowrap;
+  }
+  .players-head h2 .count{color:var(--amber);letter-spacing:.08em}
+  .room-hint{
+    font-size:14px;line-height:1.3;color:var(--muted);text-align:right;
+  }
+  .room-hint.warn{color:var(--amber);font-weight:700}
+
+  .players{
+    flex:1;min-height:0;
+    display:flex;flex-direction:column;gap:clamp(4px,1vh,10px);
+    margin-top:clamp(6px,1.4vh,12px);
+    list-style:none;
+  }
+  .slot{
+    flex:1;min-height:44px;
+    display:flex;align-items:center;gap:clamp(8px,1.2vw,16px);
+    padding:0 clamp(10px,1.4vw,20px);
+    background:linear-gradient(90deg,rgba(20,32,54,.85),rgba(10,16,29,.55));
+    border:1px solid var(--line);
+    border-radius:4px;
+  }
+  .slot.self{border-color:rgba(255,176,46,.65);box-shadow:inset 0 0 0 1px rgba(255,176,46,.25)}
+  .slot.away{opacity:.55}
+  .slot.empty{
+    background:rgba(8,12,22,.4);
+    border-style:dashed;border-color:rgba(148,178,214,.28);
+    color:var(--muted);
+  }
+  .avatar{
+    flex:none;
+    width:clamp(32px,8vh,60px);height:clamp(32px,8vh,60px);
+    border-radius:4px;
+    display:grid;place-items:center;
+    background:rgba(5,9,17,.65);
+    border:1px solid var(--line);
+  }
+  .slot.empty .avatar{border-style:dashed;color:var(--muted);font-size:18px;font-weight:700}
+  .avatar svg{width:72%;height:72%;display:block}
+  .who{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px}
+  .pname{font-size:clamp(16px,2.9vh,24px);font-weight:800;line-height:1.12;white-space:nowrap}
+  .pskin{font-size:14px;color:var(--muted);line-height:1.2;white-space:nowrap}
+  .pskin::before{content:"· ";color:var(--amber)}
+  .empty-text{font-size:clamp(15px,2.3vh,18px);font-weight:600;letter-spacing:.02em;white-space:nowrap}
+  .self-name{
+    flex:none;width:clamp(118px,14vw,190px);min-height:44px;
+    background:rgba(5,9,17,.85);
+    border:1px solid var(--line-strong);border-radius:6px;
+    padding:0 8px;
+    font-size:16px;font-weight:700;
+  }
+  .self-name:focus{border-color:var(--amber);outline:none;box-shadow:0 0 0 2px rgba(255,176,46,.35)}
+  .self-skin{
+    flex:none;min-height:44px;padding:0 10px;
+    background:rgba(5,9,17,.65);
+    border:1px solid var(--line);border-radius:6px;
+    font-size:15px;font-weight:700;white-space:nowrap;
+    transition:transform .12s ease,opacity .12s ease;
+  }
+  .self-skin:active{transform:scale(.96)}
+  .self-skin .chev{color:var(--amber);font-weight:800}
+  .badges{flex:none;margin-left:auto;display:flex;align-items:center;gap:6px}
+  .badge{
+    font-size:14px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    line-height:1;padding:7px 7px;border-radius:3px;white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .badge-host{color:#1c0e02;background:var(--amber)}
+  .badge-you{color:var(--amber);border-color:rgba(255,176,46,.7)}
+  .badge-leader{color:#1c0e02;background:var(--orange)}
+  .badge-computer{color:#c9f3fa;border-color:rgba(63,214,234,.55)}
+  .badge-away{color:var(--muted);border-color:var(--line-strong)}
+  .team-tag{
+    font-size:14px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    line-height:1;padding:7px 10px;border-radius:3px;white-space:nowrap;
+    border:1px solid transparent;color:#fff;
+  }
+  .team-red{background:var(--red)}
+  .team-blue{background:var(--blue)}
+  .team-other{background:var(--amber);color:#1c0e02}
+  button.team-tag{
+    min-height:44px;padding:0 12px;border-radius:6px;
+    transition:transform .12s ease,opacity .12s ease;
+  }
+  button.team-tag:active{transform:scale(.95)}
+
+  .ops{margin-top:clamp(6px,1.8vh,16px);display:flex;flex-direction:column;gap:clamp(6px,1.4vh,12px)}
+  .ops-row{display:flex;gap:8px}
+  .ops-row .btn{min-height:clamp(44px,6.8vh,56px);font-size:clamp(14px,2.2vh,18px);padding:0 clamp(10px,1.3vw,20px)}
+  .btn-cpu{min-width:clamp(72px,11vw,110px)}
+  .btn-cpu:disabled{color:#5f7189;border-color:var(--line)}
+  .btn-mode{flex:1;min-width:0;border-color:rgba(255,176,46,.6);color:#ffe1ae}
+  .btn-rules{min-width:clamp(84px,12vw,120px)}
+  .ops-row-main .btn{min-height:clamp(48px,7.4vh,60px)}
+  .btn-leave{flex:none;min-width:clamp(104px,15vw,150px);color:var(--muted)}
+  .btn-start{flex:1;font-size:clamp(20px,3.6vh,28px);letter-spacing:.14em}
+  .btn-start:not(:disabled){animation:pulse 1.8s ease-in-out 3}
+  @keyframes pulse{50%{transform:scale(1.015)}}
+  .summary-box{
+    flex:1;min-width:0;min-height:clamp(44px,6.8vh,56px);
+    display:flex;align-items:center;
+    background:rgba(5,9,17,.65);
+    border:1px solid var(--line);border-radius:6px;
+    padding:4px 14px;
+    font-size:clamp(15px,2.4vh,19px);font-weight:700;line-height:1.25;
+  }
+  .guest-note{
+    flex:1;display:flex;align-items:center;
+    font-size:14px;color:var(--muted);line-height:1.3;
+  }
+
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .art,.main,.btn-start:not(:disabled){animation:none}
+    .btn,.copy-btn,.toggle,.skin-step,.self-skin,button.team-tag{transition:none}
+  }
+
+  /* Compact landscape (844×390): own row trades its avatar for the
+     name field, skin button and tag badges, so nothing truncates */
+  @media (orientation:landscape) and (max-width:900px){
+    .slot.self .avatar{display:none}
+    .badges{gap:4px}
+    .self-skin{padding:0 8px}
+  }
+
+  /* Narrow landscape: rows and controls wrap instead of truncating */
+  @media (orientation:landscape) and (max-width:760px){
+    body{overflow:auto}
+    .lobby{height:auto;min-height:100dvh}
+    .slot{flex-wrap:wrap;padding-top:4px;padding-bottom:4px;row-gap:4px}
+    .badges{flex-wrap:wrap}
+    .ops-row{flex-wrap:wrap}
+    .btn-mode{flex:1 1 160px}
+  }
+  /* Very short landscape: keep every control reachable by scrolling */
+  @media (orientation:landscape) and (max-height:359px){
+    body{overflow:auto}
+    .lobby{height:auto;min-height:100dvh}
+  }
+
+  /* Portrait / narrow: stack, artwork becomes a banner, page may scroll */
+  @media (orientation:portrait), (max-width:640px){
+    :root{--row-h:52px}
+    body{overflow:auto}
+    .lobby{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100dvh}
+    .art{min-height:252px;border-right:none;border-bottom:1px solid var(--line-strong)}
+    .art h1{font-size:40px}
+    .art .sub{font-size:15px}
+    .code{font-size:36px}
+    .main{padding-bottom:max(12px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+    .pre-panel{justify-content:flex-start;gap:22px;padding-top:6px}
+    .btn-create{min-height:64px;font-size:24px}
+    .code-input{min-height:56px;font-size:28px}
+    .players{flex:none}
+    .slot{flex:none;min-height:56px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px;row-gap:6px}
+    .avatar{width:44px;height:44px}
+    .pname{font-size:19px}
+    .self-name{width:150px}
+    .badges{flex-wrap:wrap}
+    .ops-row{flex-wrap:wrap}
+    .btn-mode{flex:1 1 170px}
+    .btn-start{flex:1 1 180px}
+    .room-hint{white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="lobby" id="lobby" data-phase="pre">
+
+  <section class="art" aria-label="Room">
+    <div class="art-inner">
+      <h1>Online <span class="accent">Lobby</span></h1>
+      <p class="sub">Play online · each player on their own device</p>
+      <div class="spacer"></div>
+      <div id="roomCodeBlock" hidden>
+        <p class="code-label" id="codeLabel">Room Code</p>
+        <div class="code-row">
+          <span class="code" id="roomCode" aria-labelledby="codeLabel">4821</span>
+          <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+        </div>
+        <p class="share-hint">Share this code — friends type it in to join your room.</p>
+      </div>
+      <footer class="art-foot">
+        <button class="toggle" id="soundToggle" type="button" aria-pressed="true">sound on</button>
+        <button class="toggle" id="weatherToggle" type="button" aria-pressed="true">weather on</button>
+        <div class="spacer"></div>
+        <svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="385.0 655.0 1180.0 835.0" aria-hidden="true"><path fill="#ffffff" d="M970.5 699.6L864.5 1142.1L970.5 1475.8ZM979.5 699.6L1085.5 1142.1L979.5 1475.8ZM950.8 730.1L855.0 1130.2L777.3 1119.6ZM999.2 730.1L1095.0 1130.2L1172.7 1119.6ZM937.9 717.5L759.7 1117.3L620.1 1098.3ZM1012.1 717.5L1190.3 1117.3L1329.9 1098.3ZM949.0 668.2L596.9 1090.3L385.0 955.0ZM1001.0 668.2L1353.1 1090.3L1565.0 955.0Z"/></svg>
+      </footer>
+    </div>
+  </section>
+
+  <main class="main">
+
+    <!-- Screen A: before joining a room -->
+    <section class="panel pre-panel" id="prePanel" aria-label="Create or join a game">
+      <div class="pre-group">
+        <h2 class="group-title">Your <span class="accent">Tank</span></h2>
+        <div class="field-row">
+          <label class="field-label" for="nameInput">Name</label>
+          <input class="name-input" id="nameInput" type="text" value="You"
+                 maxlength="12" autocomplete="off" autocorrect="off"
+                 spellcheck="false" aria-label="Name">
+        </div>
+        <div class="field-row">
+          <span class="field-label" id="skinLabel">Skin</span>
+          <div class="skin-picker" role="group" aria-labelledby="skinLabel">
+            <button class="skin-step" id="skinPrev" type="button" aria-label="Previous skin">‹</button>
+            <span class="skin-name">
+              <span class="skin-text" id="skinText">Classic</span>
+              <span class="skin-count" id="skinCount">1 / 24</span>
+            </span>
+            <button class="skin-step" id="skinNext" type="button" aria-label="Next skin">›</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pre-group">
+        <button class="btn btn-primary btn-create" id="createBtn" type="button">Create a game</button>
+        <p class="divider">or join with a code</p>
+        <div class="join-row">
+          <input class="code-input" id="joinInput" type="text" placeholder="4821"
+                 inputmode="numeric" pattern="[0-9]*" maxlength="4"
+                 autocomplete="off" autocorrect="off" spellcheck="false"
+                 aria-label="Room code to join">
+          <button class="btn btn-cyan btn-join" id="joinBtn" type="button" disabled>Join</button>
+        </div>
+      </div>
+
+      <div class="pre-foot-row">
+        <button class="btn btn-quiet btn-back" id="backBtn" type="button">‹ Back</button>
+        <button class="btn btn-cyan btn-leaderboard" id="leaderboardBtn" type="button">Leaderboard</button>
+      </div>
+    </section>
+
+    <!-- Screen B: inside the room -->
+    <section class="panel room-panel" id="roomPanel" aria-label="Room" hidden>
+      <div class="players-head">
+        <h2>Players <span class="count" id="playerCount">0 / 5</span></h2>
+        <p class="room-hint" id="roomHint" role="status"></p>
+      </div>
+
+      <ul class="players" id="playerList" aria-label="Players in room"></ul>
+
+      <div class="ops" id="hostOps">
+        <div class="ops-row">
+          <button class="btn btn-cpu" id="cpuRemoveBtn" type="button">− CPU</button>
+          <button class="btn btn-cpu" id="cpuAddBtn" type="button">+ CPU</button>
+          <button class="btn btn-mode" id="modeBtn" type="button">Mode: Classic</button>
+          <button class="btn btn-rules" id="rulesBtn" type="button">Rules</button>
+        </div>
+        <div class="ops-row ops-row-main">
+          <button class="btn btn-leave leave-btn" type="button">‹ Leave</button>
+          <button class="btn btn-primary btn-start" id="startBtn" type="button" disabled>START</button>
+        </div>
+      </div>
+
+      <div class="ops" id="guestOps" hidden>
+        <div class="ops-row">
+          <p class="summary-box" id="summaryBox">Classic · First to 5 · Ammo Unlimited</p>
+        </div>
+        <div class="ops-row ops-row-main">
+          <button class="btn btn-leave leave-btn" type="button">‹ Leave</button>
+          <p class="guest-note">The host starts the game when everyone is in.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MAX_PLAYERS = 5;
+  var SKINS = ["Classic", "Stealth", "Heavy", "Cyber", "Retro", "Striker",
+    "Recon", "Mortar", "Engineer", "Trapper", "Titan", "Decoy", "Rewind",
+    "Blink", "Mirror", "Smoker", "Splitter", "Turret", "Hook", "Blade",
+    "Burner", "Frost", "Black Hole", "Railgun"];
+  var MODES = ["Classic", "Deathmatch", "Hill", "Infection", "Hot Potato",
+    "Gun Game", "Teams", "Tank Soccer", "Base"];
+  var SLOT_COLORS = ["#ff8a2a", "#3fd6ea", "#ff5470", "#2ee06f", "#ffb02e"];
+
+  /* Demo state — the game layer replaces this via TankDuelLobby.setState(). */
+  var state = {
+    phase: "pre",
+    roomCode: "",
+    isHost: false,
+    mode: "Classic",
+    rulesSummary: "First to 5 · Ammo Unlimited",
+    teamMode: false,
+    self: { name: "You", skin: "Classic" },
+    players: []
+  };
+  var starting = false;
+
+  var els = {
+    lobby: document.getElementById("lobby"),
+    roomCodeBlock: document.getElementById("roomCodeBlock"),
+    code: document.getElementById("roomCode"),
+    copyBtn: document.getElementById("copyBtn"),
+    prePanel: document.getElementById("prePanel"),
+    roomPanel: document.getElementById("roomPanel"),
+    nameInput: document.getElementById("nameInput"),
+    skinPrev: document.getElementById("skinPrev"),
+    skinNext: document.getElementById("skinNext"),
+    skinText: document.getElementById("skinText"),
+    skinCount: document.getElementById("skinCount"),
+    createBtn: document.getElementById("createBtn"),
+    joinInput: document.getElementById("joinInput"),
+    joinBtn: document.getElementById("joinBtn"),
+    backBtn: document.getElementById("backBtn"),
+    leaderboardBtn: document.getElementById("leaderboardBtn"),
+    count: document.getElementById("playerCount"),
+    hint: document.getElementById("roomHint"),
+    list: document.getElementById("playerList"),
+    hostOps: document.getElementById("hostOps"),
+    guestOps: document.getElementById("guestOps"),
+    cpuRemoveBtn: document.getElementById("cpuRemoveBtn"),
+    cpuAddBtn: document.getElementById("cpuAddBtn"),
+    modeBtn: document.getElementById("modeBtn"),
+    rulesBtn: document.getElementById("rulesBtn"),
+    startBtn: document.getElementById("startBtn"),
+    summaryBox: document.getElementById("summaryBox"),
+    sound: document.getElementById("soundToggle"),
+    weather: document.getElementById("weatherToggle")
+  };
+
+  function emit(name, detail) {
+    document.dispatchEvent(new CustomEvent(name, { detail: detail || {}, bubbles: true }));
+  }
+
+  function selfPlayer() {
+    for (var i = 0; i < state.players.length; i++) {
+      if (state.players[i].self) return state.players[i];
+    }
+    return null;
+  }
+
+  function teamModeOn() {
+    return state.teamMode || state.mode === "Teams";
+  }
+
+  function summaryText() {
+    return state.rulesSummary
+      ? state.mode + " · " + state.rulesSummary
+      : state.mode;
+  }
+
+  function playersSnapshot() {
+    return state.players.map(function (p) {
+      return {
+        name: p.name, skin: p.skin, host: !!p.host, leader: !!p.leader,
+        computer: !!p.computer, away: !!p.away, self: !!p.self, team: p.team
+      };
+    });
+  }
+
+  function tankIcon(color) {
+    return '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+      '<rect x="6" y="10" width="8" height="28" rx="3" fill="' + color + '" opacity=".55"/>' +
+      '<rect x="34" y="10" width="8" height="28" rx="3" fill="' + color + '" opacity=".55"/>' +
+      '<rect x="13" y="13" width="22" height="22" rx="4" fill="' + color + '"/>' +
+      '<rect x="22.4" y="2" width="3.2" height="16" rx="1.6" fill="' + color + '"/>' +
+      '<circle cx="24" cy="24" r="6.5" fill="#0a101d" opacity=".55"/>' +
+      '<circle cx="24" cy="24" r="3" fill="' + color + '"/></svg>';
+  }
+
+  function badge(text, cls) {
+    var b = document.createElement("span");
+    b.className = "badge " + cls;
+    b.textContent = text;
+    return b;
+  }
+
+  function teamClass(team) {
+    if (team === "Red") return "team-red";
+    if (team === "Blue") return "team-blue";
+    return "team-other";
+  }
+
+  function setSelfName(name, fire) {
+    state.self.name = name.slice(0, 12);
+    var me = selfPlayer();
+    if (me) me.name = state.self.name;
+    if (document.activeElement !== els.nameInput) {
+      els.nameInput.value = state.self.name;
+    }
+    if (fire) emit("tankduel:name-change", { name: state.self.name });
+  }
+
+  function setSelfSkin(skin, fire) {
+    state.self.skin = skin;
+    var me = selfPlayer();
+    if (me) me.skin = skin;
+    if (fire) emit("tankduel:skin-change", { skin: skin });
+  }
+
+  function cycleSkin(step) {
+    var i = SKINS.indexOf(state.self.skin);
+    if (i < 0) i = 0;
+    return SKINS[(i + step + SKINS.length) % SKINS.length];
+  }
+
+  function render() {
+    var inRoom = state.phase === "room";
+    els.lobby.dataset.phase = state.phase;
+    els.prePanel.hidden = inRoom;
+    els.roomPanel.hidden = !inRoom;
+    els.roomCodeBlock.hidden = !inRoom;
+    els.code.textContent = state.roomCode || "----";
+
+    /* Screen A */
+    if (document.activeElement !== els.nameInput) {
+      els.nameInput.value = state.self.name;
+    }
+    els.skinText.textContent = state.self.skin;
+    var skinIdx = SKINS.indexOf(state.self.skin);
+    els.skinCount.textContent = (skinIdx >= 0 ? skinIdx + 1 : 1) + " / " + SKINS.length;
+    els.joinBtn.disabled = els.joinInput.value.length !== 4;
+
+    /* Screen B */
+    els.count.textContent = state.players.length + " / " + MAX_PLAYERS;
+    els.list.innerHTML = "";
+    for (var i = 0; i < MAX_PLAYERS; i++) {
+      var p = state.players[i];
+      var li = document.createElement("li");
+      if (!p) {
+        li.className = "slot empty";
+        var av = document.createElement("span");
+        av.className = "avatar";
+        av.textContent = "+";
+        var tx = document.createElement("span");
+        tx.className = "empty-text";
+        tx.textContent = "Waiting for player…";
+        li.appendChild(av);
+        li.appendChild(tx);
+      } else {
+        li.className = "slot" + (p.self ? " self" : "") + (p.away ? " away" : "");
+        var avatar = document.createElement("span");
+        avatar.className = "avatar";
+        avatar.innerHTML = tankIcon(SLOT_COLORS[i % SLOT_COLORS.length]);
+        li.appendChild(avatar);
+
+        if (p.self) {
+          var nameIn = document.createElement("input");
+          nameIn.className = "self-name";
+          nameIn.type = "text";
+          nameIn.value = p.name || "";
+          nameIn.maxLength = 12;
+          nameIn.setAttribute("autocomplete", "off");
+          nameIn.setAttribute("autocorrect", "off");
+          nameIn.setAttribute("spellcheck", "false");
+          nameIn.setAttribute("aria-label", "Your name");
+          nameIn.addEventListener("input", function () {
+            setSelfName(nameIn.value, false);
+          });
+          nameIn.addEventListener("change", function () {
+            setSelfName(nameIn.value, true);
+          });
+          nameIn.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") nameIn.blur();
+          });
+          li.appendChild(nameIn);
+
+          var skinBtn = document.createElement("button");
+          skinBtn.className = "self-skin";
+          skinBtn.type = "button";
+          skinBtn.setAttribute("aria-label", "Your skin: " + (p.skin || "Classic") + ". Tap to change");
+          skinBtn.appendChild(document.createTextNode((p.skin || "Classic") + " "));
+          var chev = document.createElement("span");
+          chev.className = "chev";
+          chev.textContent = "›";
+          skinBtn.appendChild(chev);
+          skinBtn.addEventListener("click", function () {
+            setSelfSkin(cycleSkin(1), true);
+            render();
+            var again = els.list.querySelector(".self-skin");
+            if (again) again.focus();
+          });
+          li.appendChild(skinBtn);
+        } else {
+          var who = document.createElement("span");
+          who.className = "who";
+          var name = document.createElement("span");
+          name.className = "pname";
+          name.textContent = p.name || "Player";
+          who.appendChild(name);
+          if (p.skin) {
+            var skin = document.createElement("span");
+            skin.className = "pskin";
+            skin.textContent = p.skin;
+            who.appendChild(skin);
+          }
+          li.appendChild(who);
+        }
+
+        var badges = document.createElement("span");
+        badges.className = "badges";
+        if (p.self) badges.appendChild(badge("You", "badge-you"));
+        if (p.host) badges.appendChild(badge("Host", "badge-host"));
+        if (p.leader) badges.appendChild(badge("Leader", "badge-leader"));
+        if (p.computer) badges.appendChild(badge("Computer", "badge-computer"));
+        if (p.away) badges.appendChild(badge("Away", "badge-away"));
+        if (teamModeOn()) {
+          var team = p.team || "Red";
+          if (p.self) {
+            var teamBtn = document.createElement("button");
+            teamBtn.className = "team-tag " + teamClass(team);
+            teamBtn.type = "button";
+            teamBtn.textContent = team;
+            teamBtn.setAttribute("aria-label", "Your team: " + team + ". Tap to switch team");
+            teamBtn.addEventListener("click", function () {
+              var me = selfPlayer();
+              if (!me) return;
+              me.team = me.team === "Red" ? "Blue" : "Red";
+              render();
+              emit("tankduel:team-toggle", { team: me.team });
+              var again = els.list.querySelector("button.team-tag");
+              if (again) again.focus();
+            });
+            badges.appendChild(teamBtn);
+          } else {
+            var teamTag = document.createElement("span");
+            teamTag.className = "team-tag " + teamClass(team);
+            teamTag.textContent = team;
+            badges.appendChild(teamTag);
+          }
+        }
+        li.appendChild(badges);
+      }
+      els.list.appendChild(li);
+    }
+
+    /* Host controls vs guest summary */
+    els.hostOps.hidden = !state.isHost;
+    els.guestOps.hidden = state.isHost;
+    els.modeBtn.textContent = "Mode: " + state.mode;
+    els.summaryBox.textContent = summaryText();
+    var computers = state.players.filter(function (p) { return p.computer; }).length;
+    els.cpuAddBtn.disabled = state.players.length >= MAX_PLAYERS;
+    els.cpuRemoveBtn.disabled = computers === 0;
+    els.startBtn.textContent = starting ? "STARTING…" : "START";
+    els.startBtn.disabled = starting || state.players.length < 2;
+
+    if (state.isHost && state.players.length < 2) {
+      els.hint.textContent = "Need at least 2 players";
+      els.hint.className = "room-hint warn";
+    } else if (state.isHost) {
+      els.hint.textContent = state.rulesSummary;
+      els.hint.className = "room-hint";
+    } else {
+      els.hint.textContent = "";
+      els.hint.className = "room-hint";
+    }
+  }
+
+  function enterRoom(code, host, players) {
+    starting = false;
+    state.mode = "Classic";
+    state.teamMode = false;
+    state.phase = "room";
+    state.roomCode = code;
+    state.isHost = host;
+    state.players = players;
+    render();
+  }
+
+  function selfRow(extra) {
+    var row = {
+      name: state.self.name || "You", skin: state.self.skin,
+      host: false, leader: false, computer: false, away: false,
+      self: true, team: "Red"
+    };
+    for (var k in extra) row[k] = extra[k];
+    return row;
+  }
+
+  /* ── Screen A actions ────────────────────────────────────────── */
+  els.nameInput.addEventListener("input", function () {
+    setSelfName(els.nameInput.value, false);
+  });
+  els.nameInput.addEventListener("change", function () {
+    setSelfName(els.nameInput.value, true);
+  });
+  els.nameInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") els.nameInput.blur();
+  });
+
+  els.skinPrev.addEventListener("click", function () {
+    setSelfSkin(cycleSkin(-1), true);
+    render();
+  });
+  els.skinNext.addEventListener("click", function () {
+    setSelfSkin(cycleSkin(1), true);
+    render();
+  });
+
+  els.createBtn.addEventListener("click", function () {
+    var code = String(1000 + Math.floor(Math.random() * 9000));
+    enterRoom(code, true, [
+      selfRow({ host: true, leader: true, team: "Red" }),
+      { name: "Mia", skin: "Striker", host: false, leader: false,
+        computer: false, away: true, self: false, team: "Blue" },
+      { name: "Computer 1", skin: "Heavy", host: false, leader: false,
+        computer: true, away: false, self: false, team: "Red" }
+    ]);
+    emit("tankduel:create-game", {
+      roomCode: code, name: state.self.name, skin: state.self.skin
+    });
+  });
+
+  els.joinInput.addEventListener("input", function () {
+    els.joinInput.value = els.joinInput.value.replace(/[^0-9]/g, "").slice(0, 4);
+    els.joinBtn.disabled = els.joinInput.value.length !== 4;
+  });
+  els.joinInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !els.joinBtn.disabled) els.joinBtn.click();
+  });
+
+  els.joinBtn.addEventListener("click", function () {
+    var code = els.joinInput.value;
+    if (code.length !== 4) return;
+    els.joinInput.value = "";
+    enterRoom(code, false, [
+      { name: "Mia", skin: "Striker", host: true, leader: true,
+        computer: false, away: false, self: false, team: "Blue" },
+      selfRow({ team: "Red" }),
+      { name: "Computer 1", skin: "Heavy", host: false, leader: false,
+        computer: true, away: false, self: false, team: "Blue" },
+      { name: "Leo", skin: "Recon", host: false, leader: false,
+        computer: false, away: true, self: false, team: "Red" }
+    ]);
+    emit("tankduel:join-room", {
+      code: code, name: state.self.name, skin: state.self.skin
+    });
+  });
+
+  els.leaderboardBtn.addEventListener("click", function () {
+    emit("tankduel:leaderboard", {});
+  });
+  els.backBtn.addEventListener("click", function () {
+    emit("tankduel:back", {});
+  });
+
+  /* ── Screen B actions ────────────────────────────────────────── */
+  els.cpuAddBtn.addEventListener("click", function () {
+    if (state.players.length >= MAX_PLAYERS) return;
+    starting = false;
+    var n = 1, taken = {};
+    state.players.forEach(function (p) { taken[p.name] = true; });
+    while (taken["Computer " + n]) n++;
+    var reds = state.players.filter(function (p) { return p.team === "Red"; }).length;
+    var blues = state.players.filter(function (p) { return p.team === "Blue"; }).length;
+    var cpu = {
+      name: "Computer " + n,
+      skin: SKINS[(n * 5) % SKINS.length],
+      host: false, leader: false, computer: true, away: false, self: false,
+      team: reds <= blues ? "Red" : "Blue"
+    };
+    state.players.push(cpu);
+    render();
+    emit("tankduel:cpu-add", { name: cpu.name, playerCount: state.players.length });
+  });
+
+  els.cpuRemoveBtn.addEventListener("click", function () {
+    for (var i = state.players.length - 1; i >= 0; i--) {
+      if (state.players[i].computer) {
+        starting = false;
+        var removed = state.players.splice(i, 1)[0];
+        render();
+        emit("tankduel:cpu-remove", {
+          name: removed.name, playerCount: state.players.length
+        });
+        return;
+      }
+    }
+  });
+
+  els.modeBtn.addEventListener("click", function () {
+    starting = false;
+    var old = state.mode;
+    var i = MODES.indexOf(old);
+    state.mode = MODES[(i + 1) % MODES.length];
+    if (state.mode === "Teams") state.teamMode = true;
+    else if (old === "Teams") state.teamMode = false;
+    render();
+    emit("tankduel:mode-change", { mode: state.mode });
+  });
+
+  els.rulesBtn.addEventListener("click", function () {
+    emit("tankduel:rules", { mode: state.mode, rulesSummary: state.rulesSummary });
+  });
+
+  els.startBtn.addEventListener("click", function () {
+    if (els.startBtn.disabled) return;
+    emit("tankduel:start-game", {
+      roomCode: state.roomCode,
+      mode: state.mode,
+      players: playersSnapshot()
+    });
+    /* Demo feedback only — the game layer navigates away on the event. */
+    starting = true;
+    render();
+  });
+
+  var leaveBtns = document.querySelectorAll(".leave-btn");
+  for (var li = 0; li < leaveBtns.length; li++) {
+    leaveBtns[li].addEventListener("click", function () {
+      var code = state.roomCode;
+      starting = false;
+      state.phase = "pre";
+      state.isHost = false;
+      state.players = [];
+      render();
+      emit("tankduel:leave", { roomCode: code });
+    });
+  }
+
+  els.copyBtn.addEventListener("click", function () {
+    var code = state.roomCode;
+    function done() {
+      els.copyBtn.textContent = "Copied";
+      els.copyBtn.classList.add("copied");
+      setTimeout(function () {
+        els.copyBtn.textContent = "Copy";
+        els.copyBtn.classList.remove("copied");
+      }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = code;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) { /* event still fires */ }
+      document.body.removeChild(ta);
+      done();
+    }
+    emit("tankduel:copy-code", { code: code });
+  });
+
+  function wireToggle(el, label, eventName) {
+    el.addEventListener("click", function () {
+      var on = el.getAttribute("aria-pressed") !== "true";
+      el.setAttribute("aria-pressed", String(on));
+      el.textContent = label + (on ? " on" : " off");
+      emit(eventName, { on: on });
+    });
+  }
+  wireToggle(els.sound, "sound", "tankduel:sound-toggle");
+  wireToggle(els.weather, "weather", "tankduel:weather-toggle");
+
+  /* ── Public API for the game layer ───────────────────────────── */
+  window.TankDuelLobby = {
+    setState: function (next) {
+      if (!next) return;
+      starting = false;
+      if (next.phase === "pre" || next.phase === "room") state.phase = next.phase;
+      if (next.roomCode !== undefined && next.roomCode !== null) {
+        var digits = String(next.roomCode).replace(/[^0-9]/g, "").slice(0, 4);
+        state.roomCode = digits ? ("000" + digits).slice(-4) : "";
+      }
+      if (typeof next.mode === "string" && next.mode) state.mode = next.mode;
+      if (typeof next.rulesSummary === "string") state.rulesSummary = next.rulesSummary;
+      if (typeof next.teamMode === "boolean") state.teamMode = next.teamMode;
+      if (next.self && typeof next.self === "object") {
+        if (typeof next.self.name === "string") {
+          state.self.name = next.self.name.slice(0, 12);
+        }
+        if (typeof next.self.skin === "string" && next.self.skin) {
+          state.self.skin = next.self.skin;
+        }
+      }
+      if (Array.isArray(next.players)) {
+        state.players = next.players.slice(0, MAX_PLAYERS).map(function (p, idx) {
+          p = p || {};
+          return {
+            name: (typeof p.name === "string" && p.name ? p.name : "Player").slice(0, 12),
+            skin: typeof p.skin === "string" && p.skin ? p.skin : "Classic",
+            host: !!p.host,
+            leader: !!p.leader,
+            computer: !!p.computer,
+            away: !!p.away,
+            self: !!p.self,
+            team: typeof p.team === "string" && p.team
+              ? p.team : (idx % 2 ? "Blue" : "Red")
+          };
+        });
+      }
+      var me = selfPlayer();
+      if (me) {
+        if (next.self && typeof next.self === "object") {
+          me.name = state.self.name;
+          me.skin = state.self.skin;
+        } else {
+          state.self.name = me.name;
+          state.self.skin = me.skin;
+        }
+      }
+      if (typeof next.isHost === "boolean") {
+        state.isHost = next.isHost;
+      } else if (me) {
+        state.isHost = !!me.host;
+      }
+      render();
+    },
+    getState: function () {
+      return JSON.parse(JSON.stringify(state));
+    }
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

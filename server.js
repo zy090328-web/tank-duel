@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const vm = require('vm');
+const zlib = require('zlib');
 
 const PORT = process.env.PORT || 8080;
 const MAX_FRAME = 64 * 1024;          // nothing in this game is anywhere near this
@@ -19,7 +20,25 @@ const TEST_LAG = +process.env.TEST_LAG_MS || 0;   // tests only: delay every mes
 const TEST_SPIKE = +process.env.TEST_SPIKE || 0;  // tests only: chance of an extra 150 ms stall
 const MAX_ROOMS = 30;                 // server-run rooms at once
 const TICK_MS = 1000 / 60;            // how often each room's game loop is driven
-const page = () => fs.readFileSync(path.join(__dirname, 'index.html'));
+const EXPORT_KEY = process.env.BOARD_EXPORT_KEY || '';   // unlocks GET /board/export; without it there is no export
+
+// The page, kept in memory with its gzip copy and a tag made from its contents. It is read again as soon
+// as the file changes. Browsers must ask on every load (no-cache); the tag lets them skip the download
+// when nothing changed. The tag is weak because the plain and the gzip copy share it.
+const PAGE_FILE = path.join(__dirname, 'index.html');
+let pageCache = null;
+function page() {
+  try {
+    const st = fs.statSync(PAGE_FILE), sig = `${st.ino}-${st.size}-${st.mtimeMs}`;
+    if (pageCache && pageCache.sig === sig) return pageCache;
+    const raw = fs.readFileSync(PAGE_FILE);
+    pageCache = { sig, raw, gz: zlib.gzipSync(raw, { level: 9 }), etag: `W/"${crypto.createHash('sha256').update(raw).digest('base64url').slice(0, 22)}"` };
+  } catch (e) { if (!pageCache) throw e; }        // being replaced this instant: the old copy will do
+  return pageCache;
+}
+page();                                // compress now, not while rooms are running
+const takesGzip = h => String(h || '').split(',').some(x => /^\s*(gzip|\*)\s*(;|$)/i.test(x) && !/;\s*q=0(\.0*)?\s*$/i.test(x));
+const tagMatches = (h, etag) => String(h || '').split(',').some(x => { x = x.trim(); return x === '*' || x.replace(/^W\//, '') === etag.replace(/^W\//, ''); });
 
 /* ---------- leaderboard: the results of online matches between players with names ---------- */
 // Kept in a JSON file on a disk that survives deploys (a volume mounted at /data on Railway).
@@ -40,7 +59,7 @@ function saveBoard() {
 }
 const MODES = ['classic', 'teams', 'dm', 'hill', 'base', 'zombie', 'potato', 'gun', 'soccer'];
 const seenIds = new Map();                 // match ids already recorded (a result can arrive twice)
-const cleanName = v => String(v || '').replace(/[<>]/g, '').trim().slice(0, 12);
+const cleanName = v => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12);   // as the game does it
 const count = v => Math.max(0, Math.min(999, v | 0));
 function addResult(r) {
   if (!r || typeof r !== 'object' || !Array.isArray(r.p) || r.p.length < 2 || r.p.length > 5) return false;
@@ -56,7 +75,7 @@ function addResult(r) {
   return true;
 }
 // totals per player (all time), the week's leaders, and who has beaten whom
-function boardStats() {
+function boardStats(limit = 40) {
   const weekAgo = Date.now() - 7 * 864e5, all = new Map(), week = new Map(), h2h = {}, heroes = new Map();
   const key = n => n.toLowerCase();
   const add = (map, q, m) => {
@@ -77,7 +96,7 @@ function boardStats() {
   }
   const fav = o => Object.keys(o.modes).sort((a, b) => o.modes[b] - o.modes[a])[0] || '';
   const players = [...all.values()].map(o => ({ name: o.name, games: o.games, wins: o.wins, kills: o.kills, deaths: o.deaths, fav: fav(o) }))
-    .sort((a, b) => b.wins - a.wins || a.games - b.games || b.kills - a.kills).slice(0, 40);
+    .sort((a, b) => b.wins - a.wins || a.games - b.games || b.kills - a.kills).slice(0, limit);
   const w = [...week.values()], top = f => w.length ? w.reduce((a, b) => f(b) > f(a) ? b : a) : null;
   const most = (f, label) => { const o = top(f); return o && f(o) > 0 ? { name: o.name, n: Math.round(f(o) * 100) / 100, label } : null; };
   const titles = [most(o => o.wins, 'most wins'), most(o => o.kills, 'most kills'),
@@ -86,15 +105,99 @@ function boardStats() {
   return { players, titles, h2h, heroes: heroList, total: board.matches.length };
 }
 
+/* ---------- who may report a result ---------- */
+// A Same Wi-Fi game is played on the tablets, so the server cannot see the score. It does see the room: the host
+// opens it here and every guest joins here, even when the game itself then goes over a direct link. Each browser
+// gets a random cookie; a result counts only if it comes from the browser that hosted a room, and its players are
+// the guests who were in that room. Records outlive the room and a server restart, as a match can end after either.
+const hash = v => crypto.createHash('sha256').update(String(v)).digest('hex');
+const COOKIE = 'tankduel';
+const cookieOf = req => (/(?:^|;\s*)tankduel=([0-9a-f]{32})(?:;|$)/.exec(req.headers.cookie || '') || [])[1] || '';
+const newCookie = () => { const v = crypto.randomBytes(16).toString('hex'); return { v, header: `${COOKIE}=${v}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Strict` }; };
+const SEEN_KEEP = 30 * 60000, MAX_SEEN = 2000;
+const SEEN_FILE = path.join(DATA_DIR, 'rooms.json');
+const seenRooms = new Set();             // { by: hash of the host's cookie, at, guests: Map(id -> { names, direct }) }
+try {
+  for (const x of JSON.parse(fs.readFileSync(SEEN_FILE, 'utf8'))) if (Date.now() - x.at < SEEN_KEEP) seenRooms.add({ by: x.by, at: x.at, guests: new Map(x.guests) });
+} catch (e) {}
+let seenTimer = null;
+function saveSeen() {
+  if (seenTimer) return;
+  seenTimer = setTimeout(() => {
+    seenTimer = null;
+    const list = [...seenRooms].filter(x => x.guests.size).map(x => ({ by: x.by, at: x.at, guests: [...x.guests] }));
+    try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(SEEN_FILE + '.tmp', JSON.stringify(list)); fs.renameSync(SEEN_FILE + '.tmp', SEEN_FILE); }
+    catch (e) { console.error('rooms not saved:', e.message); }
+  }, 1000);
+}
+function newSeen(c) {
+  const x = { by: c.cookie ? hash(c.cookie) : '', at: Date.now(), guests: new Map() };
+  seenRooms.add(x);
+  if (seenRooms.size > MAX_SEEN) seenRooms.delete([...seenRooms].reduce((a, b) => b.at < a.at ? b : a));
+  return x;
+}
+function sawGuest(x, id, d) {
+  if (!x) return;
+  let g = x.guests.get(id);
+  if (!g) { if (x.guests.size >= 64) x.guests.delete(x.guests.keys().next().value); x.guests.set(id, g = { names: [], direct: false }); saveSeen(); }
+  if (!d || typeof d !== 'object') return;
+  if (typeof d.n === 'string') { const n = cleanName(d.n); if (n && !g.names.includes(n)) { g.names.push(n); if (g.names.length > 8) g.names.shift(); saveSeen(); } }
+  // a guest that answers the host's offer may get a direct link; a name it sets after that no longer passes through here
+  if (!g.direct && d.sig && d.sig.d && d.sig.d.type === 'answer') { g.direct = true; saveSeen(); }
+}
+function resultFits(r, by) {
+  if (!by || !r || !Array.isArray(r.p) || r.p.length > 5 || !r.p[0] || r.p[0].bot) return false;   // the host has the first seat
+  const others = r.p.slice(1).filter(q => q && !q.bot);
+  for (const x of seenRooms) {
+    if (x.by !== by || !others.length || others.length > x.guests.size) continue;
+    const gs = [...x.guests.values()];
+    const unknown = others.filter(q => { const n = cleanName(q.n); return n && !gs.some(g => g.names.includes(n)); }).length;
+    if (unknown <= gs.filter(g => g.direct).length) return true;
+  }
+  return false;
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const r of rooms.values()) if (r.seen) r.seen.at = now;
+  for (const x of seenRooms) if (now - x.at > SEEN_KEEP) seenRooms.delete(x);
+  if (seenRooms.size) saveSeen();
+  for (const [k, b] of buckets) if (now > b.full) buckets.delete(k);
+}, 60000);
+
+// rate limits: each key may do `burst` things at once and then one every `every` ms
+const buckets = new Map();
+function allow(key, burst, every, spend = true) {
+  const now = Date.now(), b = buckets.get(key), used = b ? Math.max(0, (b.full - now) / every) : 0;
+  if (used + 1 > burst) return false;
+  if (spend) buckets.set(key, { full: now + (used + 1) * every });
+  return true;
+}
+// Railway's proxy names the client in X-Real-IP; anywhere else that header could be made up, so it is not used.
+const ON_RAILWAY = !!process.env.RAILWAY_PROJECT_ID;
+function ipOf(req) {
+  const ip = String((ON_RAILWAY && req.headers['x-real-ip']) || req.socket.remoteAddress || '').trim().replace(/^::ffff:(?=\d+\.)/, '');
+  if (!ip.includes(':')) return ip;
+  const [a, b] = ip.split('::'), h = a ? a.split(':') : [];       // one IPv6 home is a /64
+  if (b !== undefined) { const t = b ? b.split(':') : []; while (h.length + t.length < 8) h.push('0'); h.push(...t); }
+  return h.slice(0, 4).map(v => v.replace(/^0+(?=.)/, '')).join(':');
+}
+
 /* ---------- http: the page, and a marker that tells the page a relay is here ---------- */
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/' || url === '/index.html') {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(page());
+    const pg = page(), gz = takesGzip(req.headers['accept-encoding']);
+    const head = { 'cache-control': 'no-cache', etag: pg.etag, vary: 'Accept-Encoding' };
+    if (tagMatches(req.headers['if-none-match'], pg.etag)) { res.writeHead(304, head); return res.end(); }
+    const body = gz ? pg.gz : pg.raw;
+    if (gz) head['content-encoding'] = 'gzip';
+    res.writeHead(200, { ...head, 'content-type': 'text/html; charset=utf-8', 'content-length': body.length });
+    return res.end(body);
   }
   if (url === '/relay.json') {
-    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    const head = { 'content-type': 'application/json', 'cache-control': 'no-store' };
+    if (!cookieOf(req)) head['set-cookie'] = newCookie().header;       // every page asks for this before it hosts
+    res.writeHead(200, head);
     return res.end(JSON.stringify({ relay: true, rooms: rooms.size }));
   }
   if (url === '/create' && req.method === 'POST') {
@@ -107,14 +210,35 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     return res.end(JSON.stringify(boardStats()));
   }
+  if (url === '/board/export' && req.method === 'GET' && EXPORT_KEY) {
+    // everything on the leaderboard, for whoever has the key: Authorization: Bearer <BOARD_EXPORT_KEY>
+    const reply = (status, obj, more) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...more }); res.end(JSON.stringify(obj)); };
+    const tries = 'export ' + ipOf(req);
+    if (!allow(tries, 10, 60000, false)) return reply(429, { error: 'too many wrong keys' }, { 'retry-after': '60' });
+    const m = /^Bearer +(.+)$/i.exec(req.headers.authorization || '');
+    if (!m || !crypto.timingSafeEqual(Buffer.from(hash(m[1])), Buffer.from(hash(EXPORT_KEY)))) {
+      allow(tries, 10, 60000);
+      return reply(401, { error: 'wrong or missing key' }, { 'www-authenticate': 'Bearer' });
+    }
+    return reply(200, { exportedAt: new Date().toISOString(), ...boardStats(Infinity), matches: board.matches },
+      { 'content-disposition': `attachment; filename="tank-duel-board-${new Date().toISOString().slice(0, 10)}.json"` });
+  }
   if (url === '/result' && req.method === 'POST') {
-    // a tablet that hosted a Same Wi-Fi game reports how it ended
+    // a tablet that hosted a Same Wi-Fi game reports how it ended. The limits leave room for a class behind one address.
+    const reply = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
+    if (!allow('result ' + ipOf(req), 40, 3000)) {
+      res.writeHead(429, { 'content-type': 'application/json', 'retry-after': '3', connection: 'close' });
+      return res.end(JSON.stringify({ ok: false }), () => req.destroy());
+    }
     let body = '';
     req.on('data', d => { body += d; if (body.length > 8192) req.destroy(); });
     req.on('end', () => {
       let r = null; try { r = JSON.parse(body); } catch (e) {}
+      const by = cookieOf(req) && hash(cookieOf(req));
+      if (!resultFits(r, by)) { console.log('result refused: no room of this browser had these players'); return reply(403, { ok: false }); }
+      if (!allow('host ' + by, 6, 15000)) return reply(429, { ok: false });
       const ok = addResult(r);
-      res.writeHead(ok ? 200 : 400, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok }));
+      reply(ok ? 200 : 400, { ok });
     });
     return;
   }
@@ -135,10 +259,14 @@ server.on('upgrade', (req, socket) => {
   const key = req.headers['sec-websocket-key'];
   if (!key) { socket.destroy(); return; }
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  // a page that was open across an update may have no cookie yet: it gets one here
+  const fresh = cookieOf(req) ? null : newCookie();
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n' +
-    `Sec-WebSocket-Accept: ${accept}\r\n\r\n`);
+    (fresh ? `Set-Cookie: ${fresh.header}\r\n` : '') + `Sec-WebSocket-Accept: ${accept}\r\n\r\n`);
   socket.setNoDelay(true);
-  onClient(wrap(socket));
+  const c = wrap(socket);
+  c.cookie = fresh ? fresh.v : cookieOf(req);
+  onClient(c);
 });
 
 function wrap(socket) {
@@ -234,7 +362,7 @@ setInterval(() => {
   }
 }, 10000);
 
-/* ---------- rooms: code -> { host, hostKey, hostAway, guests: Map(id -> client) } ---------- */
+/* ---------- rooms: code -> { host, hostKey, hostAway, guests: Map(id -> client), seen } ---------- */
 const rooms = new Map();
 let nextId = 1;
 // A player who joins with the key their device keeps gets the same id every time, so after dropping out
@@ -265,13 +393,14 @@ function onClient(c) {
         const old = r0.host;
         if (old && old !== c) { old.room = null; old.role = null; try { old.close(); } catch (e) {} }
         r0.host = c; r0.hostAway = 0;
+        if (r0.seen && c.cookie) r0.seen.by = hash(c.cookie);
         c.room = code; c.role = 'host';
         c.send({ t: 'hosting', code });
         for (const g of r0.guests.values()) { c.send({ t: 'guest', id: g.id }); g.send({ t: 'hostback' }); }
         return;
       }
       if (!code || r0) { c.send({ t: 'taken' }); return; }
-      rooms.set(code, { host: c, hostKey: key, hostAway: 0, guests: new Map() });
+      rooms.set(code, { host: c, hostKey: key, hostAway: 0, guests: new Map(), seen: c.virtual ? null : newSeen(c) });
       c.room = code; c.role = 'host';
       c.send({ t: 'hosting', code });
       if (c.onHosting) c.onHosting(code);
@@ -285,12 +414,14 @@ function onClient(c) {
       }
       if (r.guests.size >= MAX_GUESTS + 8) { c.send({ t: 'full' }); return; }   // a few spectators beyond the seats
       r.guests.set(c.id, c);
+      sawGuest(r.seen, c.id);
       c.room = String(m.code); c.role = 'guest';
       c.send({ t: 'joined', id: c.id });
       if (r.host) r.host.send({ t: 'guest', id: c.id });
       else c.send({ t: 'hostaway' });
     } else if (m.t === 'd' && c.role === 'guest') {
       const r = rooms.get(c.room);
+      if (r) sawGuest(r.seen, c.id, m.d);
       if (r && r.host) r.host.send({ t: 'from', id: c.id, d: m.d });
     } else if (m.t === 'to' && c.role === 'host') {
       const r = rooms.get(c.room);

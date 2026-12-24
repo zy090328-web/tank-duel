@@ -1,5 +1,5 @@
 // Ethan’s Tank Duel - game server.
-// Serves the game page and runs online rooms. For each room created with POST /create, the server
+// Serves the game page and its menu pictures and runs online rooms. For each room created with POST /create, the server
 // starts its own copy of the game script (the same code a host tablet runs, with drawing switched
 // off) in a sandbox. That copy is the room's host; every player is a guest, so nobody's tablet or
 // connection holds the others up. Messages travel over WebSocket; the relay below also still lets
@@ -40,6 +40,23 @@ function page() {
 page();                                // compress now, not while rooms are running
 const takesGzip = h => String(h || '').split(',').some(x => /^\s*(gzip|\*)\s*(;|$)/i.test(x) && !/;\s*q=0(\.0*)?\s*$/i.test(x));
 const tagMatches = (h, etag) => String(h || '').split(',').some(x => { x = x.trim(); return x === '*' || x.replace(/^W\//, '') === etag.replace(/^W\//, ''); });
+
+// The menu's pictures. Only a plain name with a hash of its contents in it is ever looked up (no dots, escapes or
+// backslashes can get through), and only a real file inside assets/ is sent. A changed picture gets a new name, so
+// browsers may keep each one for good.
+const ASSET_DIR = path.join(__dirname, 'assets');
+const assets = new Map();              // path -> contents, read once
+function asset(url) {
+  if (!/^\/assets\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.[0-9a-f]{10}\.webp$/.test(url)) return null;
+  if (assets.has(url)) return assets.get(url);
+  try {
+    const file = fs.realpathSync(path.join(__dirname, url));
+    if (!file.startsWith(fs.realpathSync(ASSET_DIR) + path.sep) || !fs.statSync(file).isFile()) return null;
+    const body = fs.readFileSync(file);
+    assets.set(url, body);
+    return body;
+  } catch (e) { return null; }
+}
 
 /* ---------- leaderboard: the results of online matches between players with names ---------- */
 // Kept in a JSON file on a disk that survives deploys (a volume mounted at /data on Railway).
@@ -202,6 +219,12 @@ const server = http.createServer((req, res) => {
     if (gz) head['content-encoding'] = 'gzip';
     res.writeHead(200, { ...head, 'content-type': 'text/html; charset=utf-8', 'content-length': body.length });
     return res.end(body);
+  }
+  if (url.startsWith('/assets/') && (req.method === 'GET' || req.method === 'HEAD')) {
+    const body = asset(url);
+    if (!body) { res.writeHead(404, { 'cache-control': 'no-store' }); return res.end('not found'); }
+    res.writeHead(200, { 'content-type': 'image/webp', 'content-length': body.length, 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' });
+    return res.end(req.method === 'HEAD' ? undefined : body);
   }
   if (url === '/relay.json') {
     const head = { 'content-type': 'application/json', 'cache-control': 'no-store' };

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Classic: who plays? — Ethan's Tank Duel</title>
+<style>
+  /* ============================================================
+     Ethan's Tank Duel — Step 2 of 3: who plays?
+     Same language as the confirmed homepage (option C) and the
+     skins page: full-bleed rendered art, orange/amber emphasis,
+     bold uppercase titles, dark neon night. No scene art is
+     drawn in code; the four tiles are rendered images.
+     Native HTML/CSS/JS only, no external libraries.
+
+     Integration (overlay this layer on the game screen):
+     All controls dispatch bubbling CustomEvents on `document`:
+
+       tankduel:player-select  detail: { value, mode }
+         value: "2 players" | "you + 1 CPU" | "you + 2 CPU"
+                | "you + 3 CPU"
+         mode:  current mode name (URL ?mode=…, default "Classic")
+       tankduel:back           detail: { mode }
+       tankduel:skins          detail: { value, mode }  (current pick)
+       tankduel:sign-in        detail: { mode }
+       tankduel:sound-toggle   detail: { on }  (boolean, after toggle)
+       tankduel:weather-toggle detail: { on }  (boolean, after toggle)
+
+     Example:
+       document.addEventListener('tankduel:player-select', e => {
+         console.log(e.detail.value, e.detail.mode);
+       });
+
+     Mode name: open with ?mode=Deathmatch and the title becomes
+     "Deathmatch: who plays?". Default is Classic.
+
+     Tile art is packaged separately (not embedded): keep the
+     images/ folder next to this file — players-2.webp,
+     cpu-1.webp, cpu-2.webp, cpu-3.webp. The onerror fallback to
+     images/ only exists so the Muse preview (which serves
+     assets/ only) shows the same art; it never fires when the
+     images/ folder is present, and can be dropped on integration.
+     ============================================================ */
+
+  :root{
+    --bg:#04080f;
+    --ink:#f4f7fb;
+    --muted:#b9c6d8;
+    --orange:#ff8a1e;
+    --amber:#ffb02e;
+    --cyan:#39d5e8;
+    --panel:rgba(10,18,32,.72);
+    --line:rgba(150,180,215,.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    overflow:hidden;
+    height:100dvh;
+    /* phone host bottom bar clearance */
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+  .stage{
+    position:relative;height:100%;
+    display:flex;flex-direction:column;
+    background:
+      radial-gradient(60% 45% at 12% 0%,rgba(255,138,30,.13),transparent 70%),
+      radial-gradient(55% 50% at 92% 100%,rgba(57,213,232,.10),transparent 70%),
+      linear-gradient(180deg,#07101e 0%,#04080f 55%,#03060c 100%);
+  }
+  /* faint arena grid over the night */
+  .stage::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:
+      repeating-linear-gradient(90deg,rgba(120,160,205,.05) 0 1px,transparent 1px 72px),
+      repeating-linear-gradient(0deg,rgba(120,160,205,.05) 0 1px,transparent 1px 72px);
+  }
+  .stage>*{position:relative;z-index:1}
+
+  /* ---------- top bar ---------- */
+  header{
+    flex:0 0 auto;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px 22px 12px;
+    animation:fade .6s ease both;
+  }
+  h1{
+    font-size:clamp(26px,4.2vh,40px);line-height:1.02;font-weight:900;
+    text-transform:uppercase;letter-spacing:.01em;font-style:italic;
+    text-shadow:0 2px 18px rgba(0,0,0,.65);
+    white-space:nowrap;
+  }
+  h1 .mode{color:var(--orange)}
+  .subtitle{
+    margin-top:5px;font-size:15px;font-weight:600;color:var(--muted);
+    letter-spacing:.02em;white-space:nowrap;
+  }
+  .subtitle b{color:var(--amber);font-weight:800}
+  .signin{
+    flex:0 0 auto;min-height:48px;padding:0 26px;
+    font-size:16px;font-weight:800;letter-spacing:.04em;
+    background:var(--panel);border:1.5px solid var(--line);border-radius:6px;
+    transition:transform .15s ease,opacity .15s ease,border-color .15s ease;
+  }
+  .signin:hover{border-color:var(--orange);transform:translateY(-1px)}
+  .signin:active{transform:scale(.96)}
+
+  /* ---------- player tiles ---------- */
+  main{
+    flex:1 1 auto;min-height:0;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+    padding:4px 22px 14px;
+  }
+  .tile-wrap{position:relative;min-height:0;animation:rise .7s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(var(--i)*95ms)}
+  .tile{
+    position:absolute;inset:0;width:100%;height:100%;
+    display:block;text-align:left;overflow:hidden;
+    background:#0a1424;
+    clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%);
+    box-shadow:inset 0 0 0 1.5px rgba(150,180,215,.35);
+    transition:transform .18s ease;
+  }
+  .tile:active{transform:scale(.985)}
+  .tile img{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;object-position:var(--posx,50%) var(--pos,40%);
+    transform:scale(1.09) translateY(-1.2%);
+    animation:pan 22s ease-in-out infinite alternate;
+    animation-delay:calc(var(--i)*-6s);
+    opacity:.92;
+    transition:opacity .25s ease;
+  }
+  .tile:hover img,.tile.selected img{opacity:1}
+  .tile .shade{
+    position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(3,7,14,.28) 0%,transparent 26%,transparent 46%,rgba(3,7,14,.72) 74%,rgba(2,5,10,.94) 100%);
+  }
+  /* frame above the art + breathing glow (opacity only) */
+  .tile::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    border:1.5px solid rgba(150,180,215,.35);
+    transition:opacity .25s ease;
+  }
+  .tile.selected::after{border:3px solid var(--orange)}
+  .glow{
+    position:absolute;inset:0;pointer-events:none;opacity:0;
+    box-shadow:0 0 34px 4px rgba(255,138,30,.55),0 0 90px 10px rgba(255,138,30,.22);
+    transition:opacity .3s ease;
+  }
+  .tile-wrap.is-selected .glow{animation:breathe 2.6s ease-in-out infinite}
+  .index{
+    position:absolute;z-index:3;top:14px;left:16px;
+    font-size:14px;font-weight:800;letter-spacing:.22em;color:rgba(244,247,251,.85);
+    text-shadow:0 1px 8px rgba(0,0,0,.8);
+  }
+  .index::after{content:"";display:block;width:26px;height:3px;margin-top:6px;background:var(--orange);opacity:.9}
+  .badge{
+    position:absolute;z-index:3;top:12px;right:12px;width:40px;height:40px;border-radius:50%;
+    display:grid;place-items:center;
+    background:var(--orange);color:#1a0e02;
+    box-shadow:0 4px 18px rgba(255,138,30,.55);
+    opacity:0;transform:scale(.4) rotate(-30deg);
+    transition:transform .28s cubic-bezier(.2,1.4,.4,1),opacity .2s ease;
+  }
+  .tile.selected .badge{opacity:1;transform:scale(1) rotate(0deg)}
+  .badge svg{width:22px;height:22px;display:block}
+  .meta{
+    position:absolute;z-index:3;left:0;right:0;bottom:0;
+    padding:18px 18px 20px;display:block;
+  }
+  .meta .name{
+    display:block;
+    font-size:clamp(22px,3.4vh,34px);line-height:1.04;font-weight:900;font-style:italic;
+    text-transform:uppercase;letter-spacing:.01em;
+    text-shadow:0 2px 14px rgba(0,0,0,.8);
+    transition:transform .25s ease;
+  }
+  .tile.selected .meta .name{color:var(--amber);transform:translateX(2px)}
+  .meta .desc{
+    display:block;margin-top:7px;
+    font-size:15px;line-height:1.3;font-weight:600;color:#d7e2ef;
+    text-shadow:0 1px 10px rgba(0,0,0,.85);
+  }
+  .meta .rule{
+    display:block;width:44px;height:4px;margin-bottom:12px;background:rgba(244,247,251,.35);
+    transition:transform .3s ease,opacity .3s ease;transform-origin:left center;
+  }
+  .tile.selected .meta .rule{background:var(--orange);transform:scaleX(1.7)}
+
+  /* ---------- bottom bar ---------- */
+  footer{
+    flex:0 0 auto;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:0 22px 16px;
+    animation:fade .6s ease .25s both;
+  }
+  .foot-left,.foot-right{display:flex;align-items:center;gap:12px}
+  .navbtn{
+    min-height:52px;padding:0 30px;
+    font-size:17px;font-weight:800;letter-spacing:.03em;
+    background:var(--panel);border:1.5px solid var(--line);border-radius:6px;
+    transition:transform .15s ease,border-color .15s ease;
+  }
+  .navbtn:hover{border-color:var(--orange);transform:translateY(-1px)}
+  .navbtn:active{transform:scale(.96)}
+  .navbtn.skins{border-color:rgba(255,138,30,.65);color:var(--amber)}
+  .toggle{
+    min-height:48px;padding:0 16px 0 13px;
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.02em;
+    background:rgba(10,18,32,.55);border:1.5px solid rgba(150,180,215,.22);border-radius:999px;
+    transition:transform .15s ease,opacity .15s ease;
+  }
+  .toggle:active{transform:scale(.95)}
+  .toggle .dot{
+    width:10px;height:10px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 10px rgba(255,176,46,.9);
+    transition:opacity .2s ease,transform .2s ease;
+  }
+  .toggle[aria-pressed="false"]{opacity:.62}
+  .toggle[aria-pressed="false"] .dot{background:#7d8ea3;box-shadow:none;transform:scale(.75)}
+  .mark{width:28px;height:auto;display:block;flex:0 0 auto;opacity:.95;margin-left:4px}
+
+  @keyframes rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes pan{from{transform:scale(1.09) translateY(-1.4%)}to{transform:scale(1.13) translateY(1.4%)}}
+  @keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
+
+  /* phone landscape (844×390): compact bars, tiles keep the height */
+  @media (max-height:500px){
+    header{padding:9px 16px 7px}
+    h1{font-size:25px}
+    .subtitle{font-size:14px;margin-top:3px}
+    .signin{min-height:44px;padding:0 20px;font-size:15px}
+    main{gap:9px;padding:2px 16px 9px}
+    .meta{padding:12px 14px 13px}
+    .meta .name{font-size:21px}
+    .meta .desc{font-size:14px;margin-top:5px}
+    .meta .rule{margin-bottom:8px}
+    .badge{width:34px;height:34px;top:9px;right:9px}
+    .badge svg{width:19px;height:19px}
+    .index{top:10px;left:12px}
+    footer{padding:0 16px 10px}
+    .navbtn{min-height:46px;padding:0 24px;font-size:16px}
+    .toggle{min-height:44px;font-size:14px;padding:0 13px 0 11px}
+    .mark{width:25px}
+  }
+
+  /* portrait phones: 2×2 tiles, everything still on one screen */
+  @media (max-width:640px) and (orientation:portrait){
+    header{padding:14px 16px 10px}
+    h1{font-size:24px;white-space:normal}
+    .subtitle{font-size:14px;white-space:normal}
+    .signin{min-height:44px;padding:0 18px;font-size:15px}
+    main{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;padding:2px 16px 12px}
+    .meta{padding:12px 14px 14px}
+    .meta .name{font-size:21px}
+    .meta .desc{font-size:14px}
+    footer{flex-wrap:wrap;padding:0 16px 14px}
+    .navbtn{min-height:48px;padding:0 22px;font-size:16px}
+    .toggle{min-height:44px;font-size:14px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+    .tile img{transform:scale(1.05)}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <header>
+    <div>
+      <h1><span class="mode" id="modeName">Classic</span>: who plays?</h1>
+      <p class="subtitle"><b>Step 2 of 3:</b> who is playing on this screen?</p>
+    </div>
+    <button class="signin" id="signInBtn" type="button">Sign in</button>
+  </header>
+
+  <main id="tiles" role="radiogroup" aria-label="Who is playing on this screen?">
+    <div class="tile-wrap is-selected" style="--i:0">
+      <span class="glow" aria-hidden="true"></span>
+      <button class="tile selected" type="button" role="radio" aria-checked="true"
+              data-value="2 players" style="--pos:40%">
+        <img src="images/players-2.webp" alt="" onerror="this.onerror=null;this.src='images/players-2.webp'" />
+        <span class="shade" aria-hidden="true"></span>
+        <span class="index" aria-hidden="true">01</span>
+        <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5L19.5 6.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="meta">
+          <span class="rule" aria-hidden="true"></span>
+          <span class="name">2 players</span>
+          <span class="desc">One at each end of this screen</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="tile-wrap" style="--i:1">
+      <span class="glow" aria-hidden="true"></span>
+      <button class="tile" type="button" role="radio" aria-checked="false"
+              data-value="you + 1 CPU" style="--pos:42%;--posx:60%">
+        <img src="images/cpu-1.webp" alt="" onerror="this.onerror=null;this.src='images/cpu-1.webp'" />
+        <span class="shade" aria-hidden="true"></span>
+        <span class="index" aria-hidden="true">02</span>
+        <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5L19.5 6.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="meta">
+          <span class="rule" aria-hidden="true"></span>
+          <span class="name">You + 1 CPU</span>
+          <span class="desc">You against 1 computer tank</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="tile-wrap" style="--i:2">
+      <span class="glow" aria-hidden="true"></span>
+      <button class="tile" type="button" role="radio" aria-checked="false"
+              data-value="you + 2 CPU" style="--pos:46%;--posx:58%">
+        <img src="images/cpu-2.webp" alt="" onerror="this.onerror=null;this.src='images/cpu-2.webp'" />
+        <span class="shade" aria-hidden="true"></span>
+        <span class="index" aria-hidden="true">03</span>
+        <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5L19.5 6.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="meta">
+          <span class="rule" aria-hidden="true"></span>
+          <span class="name">You + 2 CPU</span>
+          <span class="desc">You against 2 computer tanks</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="tile-wrap" style="--i:3">
+      <span class="glow" aria-hidden="true"></span>
+      <button class="tile" type="button" role="radio" aria-checked="false"
+              data-value="you + 3 CPU" style="--pos:46%;--posx:55%">
+        <img src="images/cpu-3.webp" alt="" onerror="this.onerror=null;this.src='images/cpu-3.webp'" />
+        <span class="shade" aria-hidden="true"></span>
+        <span class="index" aria-hidden="true">04</span>
+        <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5L19.5 6.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="meta">
+          <span class="rule" aria-hidden="true"></span>
+          <span class="name">You + 3 CPU</span>
+          <span class="desc">You against 3 computer tanks</span>
+        </span>
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot-left">
+      <button class="navbtn" id="backBtn" type="button">&lt; Back</button>
+      <button class="navbtn skins" id="skinsBtn" type="button">Skins</button>
+    </div>
+    <div class="foot-right">
+      <button class="toggle" id="soundBtn" type="button" aria-pressed="true">
+        <span class="dot" aria-hidden="true"></span><span class="toggle-label">sound on</span>
+      </button>
+      <button class="toggle" id="weatherBtn" type="button" aria-pressed="true">
+        <span class="dot" aria-hidden="true"></span><span class="toggle-label">weather on</span>
+      </button>
+      <svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="385.0 655.0 1180.0 835.0" aria-hidden="true"><path fill="#ffffff" d="M970.5 699.6L864.5 1142.1L970.5 1475.8ZM979.5 699.6L1085.5 1142.1L979.5 1475.8ZM950.8 730.1L855.0 1130.2L777.3 1119.6ZM999.2 730.1L1095.0 1130.2L1172.7 1119.6ZM937.9 717.5L759.7 1117.3L620.1 1098.3ZM1012.1 717.5L1190.3 1117.3L1329.9 1098.3ZM949.0 668.2L596.9 1090.3L385.0 955.0ZM1001.0 668.2L1353.1 1090.3L1565.0 955.0Z"/></svg>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Mode name from ?mode=… (default Classic), e.g. ?mode=Deathmatch */
+  var params = new URLSearchParams(window.location.search);
+  var mode = (params.get("mode") || "").trim().slice(0, 40) || "Classic";
+  document.getElementById("modeName").textContent = mode;
+  document.title = mode + ": who plays? — Ethan's Tank Duel";
+
+  function emit(name, detail){
+    document.dispatchEvent(new CustomEvent(name, { detail: detail, bubbles: true }));
+  }
+
+  /* ---- player selection ---- */
+  var tiles = Array.prototype.slice.call(document.querySelectorAll(".tile"));
+  var current = tiles[0];
+
+  function select(tile, announce){
+    if (tile === current && announce) { /* re-tap still reports the pick */ }
+    tiles.forEach(function(t){
+      var on = t === tile;
+      t.classList.toggle("selected", on);
+      t.setAttribute("aria-checked", on ? "true" : "false");
+      t.parentElement.classList.toggle("is-selected", on);
+    });
+    current = tile;
+    if (announce) emit("tankduel:player-select", { value: tile.dataset.value, mode: mode });
+  }
+
+  tiles.forEach(function(tile, i){
+    tile.addEventListener("click", function(){ select(tile, true); });
+    tile.addEventListener("keydown", function(e){
+      var next = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = tiles[(i + 1) % tiles.length];
+      if (e.key === "ArrowLeft"  || e.key === "ArrowUp")   next = tiles[(i - 1 + tiles.length) % tiles.length];
+      if (next){ e.preventDefault(); select(next, true); next.focus(); }
+    });
+  });
+
+  /* ---- chrome buttons ---- */
+  document.getElementById("backBtn").addEventListener("click", function(){
+    emit("tankduel:back", { mode: mode });
+  });
+  document.getElementById("skinsBtn").addEventListener("click", function(){
+    emit("tankduel:skins", { value: current.dataset.value, mode: mode });
+  });
+  document.getElementById("signInBtn").addEventListener("click", function(){
+    emit("tankduel:sign-in", { mode: mode });
+  });
+
+  /* ---- sound / weather toggles ---- */
+  function wireToggle(id, label, eventName){
+    var btn = document.getElementById(id);
+    var text = btn.querySelector(".toggle-label");
+    btn.addEventListener("click", function(){
+      var on = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      text.textContent = label + (on ? " on" : " off");
+      emit(eventName, { on: on });
+    });
+  }
+  wireToggle("soundBtn", "sound", "tankduel:sound-toggle");
+  wireToggle("weatherBtn", "weather", "tankduel:weather-toggle");
+})();
+</script>
+</body>
+</html>

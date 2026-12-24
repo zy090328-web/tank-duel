@@ -105,6 +105,166 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #account .row { display: block; width: 100%; min-height: 48px; padding: 0; text-align: left; border-top: 1px solid rgba(230, 237, 248, 0.16); }
 #account .row.bad { color: #ff8a9d; }
 #account button:focus-visible, #account input:focus-visible, #accountbtn:focus-visible { outline: 3px solid var(--blue-pen); outline-offset: 2px; }
+/* the menu on a wide screen: a page over the canvas (see menuPage in the script). The four pages share the bars, buttons,
+   type and orange of the first one. Hidden is display: none, so it can never catch a tap meant for the game. */
+#menu {
+  --m-ink: #f2f6ff; --m-soft: #c9d6ea; --m-orange: #ff7a1a; --m-amber: #ffb340; --m-cyan: #7ce7ff; --m-line: rgba(140, 195, 230, 0.3); --m-pick: var(--m-amber); --gap: clamp(6px, 0.8vw, 10px);
+  --m-display: "Arial Narrow", "Roboto Condensed", "Helvetica Neue Condensed", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  position: fixed; z-index: 3; inset: 0; box-sizing: border-box; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: var(--gap); overflow: hidden;
+  padding: max(clamp(6px, 1.3vw, 16px), env(safe-area-inset-top, 0px)) max(clamp(6px, 1.3vw, 16px), env(safe-area-inset-right, 0px)) max(clamp(6px, 1.3vw, 16px), env(safe-area-inset-bottom, 0px)) max(clamp(6px, 1.3vw, 16px), env(safe-area-inset-left, 0px));
+  color: var(--m-ink); font: 15px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  background: radial-gradient(55% 85% at -8% 108%, rgba(190, 64, 10, 0.26), transparent 62%), radial-gradient(50% 80% at 108% -6%, rgba(150, 40, 14, 0.2), transparent 60%), radial-gradient(70% 60% at 50% 0%, rgba(24, 60, 110, 0.28), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(110, 200, 240, 0.045) 0 1px, transparent 1px 54px), repeating-linear-gradient(90deg, rgba(110, 200, 240, 0.045) 0 1px, transparent 1px 54px), linear-gradient(180deg, #050a16, #02040a 70%);
+}
+#menu[hidden], #menu [hidden] { display: none; }
+#menu *, #menu *::before, #menu *::after { box-sizing: border-box; }
+#menu button { position: relative; min-width: 0; margin: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: 0; text-align: left; cursor: pointer; touch-action: inherit; -webkit-tap-highlight-color: transparent; }
+#menu button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; z-index: 3; }
+#menu h1, #menu h2, #menu p { margin: 0; } #menu em { font-style: normal; color: var(--m-amber); }
+#menu .gap { flex: 1; }
+#menu .bar { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 1px 10px; border: 1px solid rgba(150, 175, 205, 0.28);
+  background: radial-gradient(circle at 6px 6px, rgba(190, 215, 240, 0.14) 2.6px, transparent 3.4px) 0 0 / 14px 12px, radial-gradient(circle at 13px 12px, rgba(190, 215, 240, 0.1) 2.6px, transparent 3.4px) 0 0 / 14px 12px, linear-gradient(180deg, #131c2b, #070c16 55%, #0b1220); }
+#menu .bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; opacity: 0.75; background: linear-gradient(90deg, transparent, rgba(255, 122, 26, 0.45) 18%, var(--m-orange) 50%, rgba(255, 122, 26, 0.45) 82%, transparent); }
+#menu footer.bar::after { top: -1px; bottom: auto; }
+#menu h1 { font: 800 clamp(19px, 2.6vw, 32px)/1 var(--m-display); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.65); }
+#menu .step { display: flex; align-items: center; gap: 9px; min-width: 0; color: var(--m-soft); }
+#menu .step:empty { display: none; }
+#menu .step::before { content: ""; flex: none; width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--m-orange); background: rgba(255, 122, 26, 0.35); }
+#menu nav { display: flex; gap: 8px; min-width: 0; }
+#menu .nav-btn, #menu .toggle { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 0 18px; white-space: nowrap; border: 1px solid var(--m-line); background: rgba(4, 8, 16, 0.82); }
+#menu .nav-btn { font: 700 16px/1 var(--m-display); letter-spacing: 0.09em; text-transform: uppercase; }
+#menu .nav-btn.amber { border-color: rgba(255, 179, 64, 0.6); color: var(--m-amber); }
+#menu .nav-btn.signin { display: block; flex: 0 1 auto; min-width: 58px; max-width: 168px; overflow: hidden; text-overflow: ellipsis; color: #fff; border-color: rgba(255, 122, 26, 0.8); background: linear-gradient(180deg, #c74e08, #8f3204); }
+#menu .nav-btn.signin:not(.in) { flex: none; }
+#menu .nav-btn.signin.in { text-transform: none; letter-spacing: 0.02em; border-color: var(--green-pen); background: rgba(4, 8, 16, 0.82); }
+#menu .nav-btn.signin[hidden] { display: none; }
+#menu .nav-btn:disabled { opacity: 0.45; }
+#menu .toggle { font-weight: 600; letter-spacing: 0.02em; color: var(--m-soft); }
+#menu .toggle .dot { flex: none; width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--m-cyan); background: var(--m-cyan); }
+#menu .toggle[aria-pressed="false"] { color: #93a3bd; } #menu .toggle[aria-pressed="false"] .dot { background: transparent; opacity: 0.6; }
+#menu .logo { display: flex; } #menu .logo svg { width: 28px; opacity: 0.92; }
+#menu .badge { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 2px solid rgba(255, 179, 64, 0.85); border-radius: 50%; color: var(--m-amber); background: radial-gradient(circle at 50% 30%, rgba(70, 44, 16, 0.92), rgba(10, 12, 20, 0.94) 78%); box-shadow: 0 0 0 3px rgba(3, 6, 13, 0.55), 0 4px 14px rgba(0, 0, 0, 0.55); }
+#menu .badge svg { width: 58%; height: 58%; }
+#menu .check .badge { width: 36px; height: 36px; border-color: transparent; color: #1c0e02; background: var(--m-pick); }
+
+/* pictures with a name at the bottom: the modes and the players */
+#menu .modes { display: grid; min-height: 0; gap: var(--gap); grid-template-columns: 1.55fr 1fr 1fr 1fr 1.72fr; }
+#menu .rail { display: grid; min-width: 0; min-height: 0; gap: clamp(4px, 0.7vh, 8px); grid-template-rows: repeat(6, minmax(0, 1fr)); }
+#menu .players { display: grid; min-height: 0; gap: calc(var(--gap) + 2px); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#menu .tile, #menu .play, #menu .strip { display: block; min-height: 44px; overflow: hidden; border: 1px solid var(--m-line); background: #060b16; animation: m-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+#menu .scene { position: absolute; inset: -4% -3%; animation: m-pan 14s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -1.7s); }
+#menu .scene img, #menu .side img, #menu .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#menu .meta { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; padding: 52px 10px 16px; text-align: center; background: linear-gradient(to top, rgba(2, 5, 11, 0.96), rgba(2, 5, 11, 0.85) 55%, transparent); }
+#menu .meta .badge { width: 58px; height: 58px; margin-bottom: 10px; }
+#menu .name { font: 800 clamp(20px, 2vw, 27px)/1.05 var(--m-display); letter-spacing: 0.05em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7); }
+#menu .modes .tile .name { font-size: clamp(14px, 1.65vw, 27px); letter-spacing: 0.02em; }
+#menu .desc { margin-top: 5px; text-wrap: balance; color: var(--m-soft); }
+#menu .selected.tile, #menu .selected.strip, #menu .selected.card { border-color: var(--m-orange); box-shadow: inset 0 0 0 2px var(--m-orange), inset 0 0 26px rgba(255, 122, 26, 0.5), 0 0 14px rgba(255, 122, 26, 0.45); }
+#menu .selected.tile::after, #menu .selected.strip::after { content: ""; position: absolute; inset: 0; box-shadow: inherit; pointer-events: none; }
+#menu .selected .name { color: var(--m-amber); }
+#menu .selected > .meta .badge, #menu .selected > .row .badge, #menu .play .badge { color: #fff; border-color: var(--m-amber); background: radial-gradient(circle at 50% 32%, #ff9a3d, #b34a05 78%); }
+#menu .play { border-color: rgba(255, 90, 40, 0.85); box-shadow: inset 0 0 0 1px rgba(255, 90, 40, 0.35), 0 0 18px rgba(255, 90, 40, 0.28); }
+#menu .play .meta { padding: 64px 12px 20px; background: linear-gradient(to top, rgba(14, 4, 2, 0.97), rgba(14, 4, 2, 0.88) 55%, transparent); }
+#menu .play-title { display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 clamp(23px, 3.7vw, 52px)/1 var(--m-display); letter-spacing: 0.05em; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7); }
+#menu .arrow { display: grid; flex: none; place-items: center; width: 38px; height: 38px; padding-bottom: 4px; border: 2px solid var(--m-orange); font-size: 26px; letter-spacing: 0; color: var(--m-amber); background: rgba(20, 8, 2, 0.65); }
+#menu .play-mode { margin-top: 12px; font: 700 clamp(15px, 1.9vw, 24px)/1.1 var(--m-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--m-amber); }
+#menu .strip .row { position: absolute; inset: 0; display: flex; align-items: center; gap: 12px; padding: 4px 10px; background: linear-gradient(90deg, rgba(2, 5, 11, 0.97), rgba(2, 5, 11, 0.9) 60%, rgba(2, 5, 11, 0.6)); }
+#menu .strip .text { display: flex; flex-direction: column; min-width: 0; }
+#menu .strip .name { font-size: clamp(16px, 1.8vw, 24px); }
+#menu .strip .desc { margin-top: 2px; line-height: 1.2; }
+#menu .player .meta { align-items: flex-start; padding: 60px 16px 20px; text-align: left; }
+#menu .player .meta::before { content: ""; width: 42px; height: 3px; margin-bottom: 12px; background: rgba(150, 175, 205, 0.55); }
+#menu .player.selected .meta::before { width: 72px; background: var(--m-orange); }
+#menu .index { position: absolute; top: 12px; left: 14px; padding-bottom: 6px; font-weight: 700; letter-spacing: 0.16em; border-bottom: 2px solid var(--m-orange); }
+#menu .player .check, #menu .art .check { position: absolute; top: 10px; right: 10px; } #menu .player:not(.selected) .check { display: none; }
+
+/* the rules: a picture with START on the left, a row for each rule on the right; the party rules */
+#menu.page-rules { grid-template: minmax(0, 1fr) / 3fr 7fr; }
+#menu .setup { position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--m-line); background: #060b16; }
+#menu .setup-in { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: linear-gradient(180deg, rgba(3, 6, 13, 0.9), rgba(3, 6, 13, 0.62) 34%, rgba(3, 6, 13, 0.2) 52%, rgba(3, 6, 13, 0.92) 82%); }
+#menu .setup .bar { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; padding: 0; border: 0; background: none; }
+#menu .setup .bar::after, #menu .setup .bar .gap { display: none; }
+#menu .bar h1 { flex: none; } #menu .setup nav { order: -1; justify-content: flex-end; } #menu .setup nav:has(> .signin[hidden]) { display: none; }
+#menu .setup h1 { font-size: clamp(22px, 3.3vw, 40px); line-height: 1.05; letter-spacing: 0.03em; white-space: normal; text-wrap: balance; }
+#menu .setup .step { display: block; flex: 0 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; font-size: 16px; } #menu .setup .step::before { display: none; }
+#menu .foot { display: grid; flex: none; gap: 8px; } #menu .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #menu .pair > * { padding: 0 6px; }
+#menu .start { min-height: 72px; text-align: center; font: 900 clamp(24px, 3vw, 36px)/1 var(--m-display); letter-spacing: 0.14em; color: #fff; text-shadow: 0 2px 3px rgba(90, 20, 0, 0.75); border: 1px solid #ffb066; background: linear-gradient(180deg, #ff8f24, #e2500e); box-shadow: 0 0 22px rgba(255, 122, 26, 0.4); }
+#menu .rules { display: grid; grid-auto-rows: minmax(48px, 1fr); min-width: 0; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 0 10px; border: 1px solid var(--m-line); background: rgba(4, 8, 16, 0.7); }
+#menu .rule { display: grid; grid-template-columns: minmax(92px, 22%) minmax(0, 1fr); align-items: center; gap: 10px; animation: m-rise 0.35s ease backwards; animation-delay: calc(var(--i, 0) * 25ms); }
+#menu .rule + .rule { border-top: 1px solid rgba(148, 184, 255, 0.16); }
+#menu .rule-name { font: 700 clamp(15px, 1.7vw, 20px)/1.15 var(--m-display); letter-spacing: 0.03em; }
+#menu .opts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; height: 100%; max-height: 92px; padding: 8px 0; }
+#menu .opt { min-height: 44px; padding: 0 4px; text-align: center; font-size: clamp(14px, 1.5vw, 18px); font-weight: 600; line-height: 1.15; color: var(--m-soft); border: 1px solid var(--m-line); background: #0a1120; }
+#menu .opt.pick { border-style: dashed; color: var(--m-amber); }
+#menu .opt.selected { font-weight: 800; color: #1c0e02; border: 1px solid #ffb066; background: linear-gradient(180deg, #ff9a35, var(--m-orange)); }
+#menu .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(110px, 1fr); gap: var(--gap); min-height: 0; overflow-y: auto; touch-action: pan-y; }
+#menu .card { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 12px 16px; border: 1px solid var(--m-line); background: linear-gradient(160deg, #111c2f, #070c16 70%); animation: m-rise 0.35s ease backwards; animation-delay: calc(var(--i, 0) * 25ms); }
+
+/* the heroes: one in the middle, the ones beside it at the edges */
+#menu .tabs { display: flex; gap: 6px; }
+#menu .tab { display: flex; flex-direction: column; justify-content: center; min-width: 104px; min-height: 44px; padding: 0 12px; line-height: 1.15; white-space: nowrap; color: var(--m-soft); border: 1px solid var(--m-line); background: rgba(4, 8, 16, 0.82); }
+#menu .tab .who { font: 800 16px/1.1 var(--m-display); letter-spacing: 0.05em; text-transform: uppercase; color: var(--m-ink); } #menu .tab .pick { font-size: 14px; }
+#menu .tab.selected { border-color: var(--m-pick); box-shadow: inset 0 0 0 1px var(--m-pick); } #menu .tab.selected .who { color: var(--m-pick); }
+#menu.other { --m-pick: var(--m-cyan); }
+#menu .garage { position: relative; min-height: 0; touch-action: pan-y; }
+#menu .side { position: absolute; top: 50%; width: 26%; height: min(88%, 560px); overflow: hidden; transform: translateY(-50%); border: 1px solid var(--m-line); background: #0a1220; }
+#menu .side.prev { left: -5%; } #menu .side.next { right: -5%; }
+#menu .side img { opacity: 0.45; }
+#menu .side .num, #menu .side .name { position: absolute; bottom: 14px; } #menu .side .num { bottom: 46px; letter-spacing: 0.16em; }
+#menu .side.prev span { left: 24%; } #menu .side.next span { right: 24%; } #menu .side .name { font-size: clamp(16px, 1.9vw, 24px); }
+#menu .hero { position: absolute; left: 50%; top: 50%; display: flex; width: min(880px, 66vw); height: min(98%, 600px); overflow: hidden; transform: translate(-50%, -50%); border: 2px solid var(--m-orange); background: #090f1b; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65), 0 0 34px rgba(255, 106, 0, 0.35); }
+#menu.other .hero { border-color: var(--m-cyan); box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65), 0 0 34px rgba(124, 231, 255, 0.25); }
+#menu .info { display: flex; flex: 0 0 46%; flex-direction: column; gap: clamp(6px, 1.7vh, 16px); min-width: 0; padding: clamp(10px, 3vh, 28px) clamp(14px, 2.2vw, 28px); border-right: 1px solid rgba(255, 154, 31, 0.35); background: linear-gradient(160deg, #111c2f, #070c16 70%); }
+#menu .line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#menu .num { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: var(--m-soft); }
+#menu .chip { padding: 4px 10px; font: 800 14px/1.1 var(--m-display); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; color: #140b00; background: var(--m-pick); }
+#menu h2 { font: 900 clamp(26px, 4.2vw, 54px)/1 var(--m-display); letter-spacing: 0.02em; text-transform: uppercase; }
+#menu .atk { font-size: clamp(15px, 1.7vw, 20px); } #menu .atk b, #menu .skill { color: var(--m-amber); }
+#menu .skills { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-top: clamp(6px, 1.8vh, 16px); border-top: 1px dashed rgba(150, 180, 215, 0.3); }
+#menu .tag { font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--m-soft); }
+#menu .skill { font: 900 clamp(20px, 2.6vw, 32px)/1 var(--m-display); letter-spacing: 0.04em; } #menu .cool { font-size: clamp(15px, 1.7vw, 19px); font-weight: 700; }
+#menu .cd { display: flex; gap: 3px; } #menu .cd i { flex: 1; height: 9px; transform: skewX(-18deg); background: rgba(150, 180, 215, 0.18); } #menu .cd i.on { background: linear-gradient(180deg, #ffb340, #ff7a1a); }
+#menu .detail { display: grid; gap: 6px; min-height: 0; margin-top: auto; overflow-y: auto; touch-action: pan-y; font-size: clamp(14px, 1.45vw, 17px); line-height: 1.45; } #menu .vs { font-weight: 700; color: #ff9385; }
+#menu .art { position: relative; flex: 1; min-width: 0; overflow: hidden; background: #0a1220; } #menu .art img { object-position: 50% 42%; }
+#menu .big { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; overflow: hidden; white-space: nowrap; text-transform: uppercase; font: 900 clamp(22px, 4vw, 48px)/1 var(--m-display); color: transparent; -webkit-text-stroke: 1.5px rgba(255, 176, 58, 0.85); background: linear-gradient(transparent, rgba(4, 8, 15, 0.9)); }
+#menu .rolling .art img, #menu .rolling .art .check { opacity: 0.15; }
+#menu .turn { position: absolute; top: 50%; width: 56px; height: 56px; transform: translateY(-50%); } #menu .turn.prev { left: 8px; } #menu .turn.next { right: 8px; } #menu .turn .badge { width: 56px; height: 56px; } #menu .turn svg { width: 44%; height: 44%; }
+#menu .segs { display: flex; flex: 1; gap: 3px; min-width: 0; } #menu .seg { flex: 1; height: 44px; } #menu .seg::before { content: ""; position: absolute; left: 0; right: 0; top: 19px; height: 6px; transform: skewX(-18deg); background: rgba(150, 180, 215, 0.28); }
+#menu .seg.selected::before { top: 17px; height: 10px; background: var(--m-pick); }
+#menu .count { font-weight: 800; letter-spacing: 0.08em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+@media (hover: hover) {
+  #menu .nav-btn:not(.signin):hover, #menu .toggle:hover, #menu .opt:not(.selected):hover, #menu .tile:not(.selected):hover, #menu .strip:not(.selected):hover, #menu .card:not(.selected):hover { border-color: var(--m-amber); }
+}
+/* a phone held wide */
+@media (max-height: 500px) {
+  #menu { --gap: 4px; padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); font-size: 14px; line-height: 1.2; }
+  #menu .bar { gap: 9px; min-height: 46px; padding: 0 6px; } #menu .rail { gap: 2px; } #menu nav { gap: 6px; }
+  #menu .nav-btn, #menu .toggle { padding: 0 11px; font-size: 14px; letter-spacing: 0.05em; } #menu .toggle { gap: 7px; letter-spacing: 0; }
+  #menu .modes { grid-template-columns: minmax(0, 1.18fr) repeat(3, minmax(0, 1fr)) minmax(0, 2.25fr); }
+  #menu .meta { padding: 30px 7px 9px; } #menu .meta .badge { width: 40px; height: 40px; margin-bottom: 6px; } #menu .modes .tile .name { font-size: clamp(13px, 1.75vw, 16px); } #menu .desc { margin-top: 3px; }
+  #menu .play .meta { padding: 34px 6px 10px; } #menu .play-title { gap: 0; text-align: center; } #menu .play .arrow { display: none; } #menu .play-mode { margin-top: 6px; letter-spacing: 0.08em; }
+  #menu .strip { min-height: 0; } #menu .strip .row { gap: 7px; padding: 2px 6px; } #menu .strip .badge { width: 30px; height: 30px; } #menu .strip .name { font-size: 15px; } #menu .strip .desc { margin-top: 1px; font-size: 13px; line-height: 1.1; letter-spacing: -0.01em; }
+  #menu .player .meta { padding: 34px 11px 11px; } #menu .player .meta::before { margin-bottom: 8px; } #menu .player .name { font-size: clamp(17px, 2.4vw, 20px); }
+  #menu .index { top: 8px; left: 11px; padding-bottom: 3px; }
+  #menu .setup-in { gap: 6px; padding: 8px; } #menu .setup .bar, #menu .foot, #menu .pair { gap: 6px; } #menu .setup h1 { font-size: 21px; } #menu .setup .step { font-size: 14px; } #menu .start { min-height: 52px; font-size: 25px; }
+  #menu .rule { gap: 8px; grid-template-columns: 98px minmax(0, 1fr); } #menu .opts { gap: 6px; padding: 3px 0; }
+  #menu .cards { grid-auto-rows: minmax(96px, 1fr); } #menu .card { gap: 2px; padding: 6px 12px; } #menu .card .name { font-size: 17px; }
+  #menu .tab { min-width: 0; padding: 0 9px; } #menu .tab .who { font-size: 14px; } #menu.page-skins h1 { font-size: 17px; }
+  #menu .hero { width: min(700px, 78vw); height: 100%; } #menu .info { position: relative; flex-basis: 60%; gap: 6px; padding: 9px 14px; } #menu .line { position: absolute; top: 9px; right: 14px; } #menu .line .num { display: none; }
+  #menu h2 { font-size: 26px; } #menu .skills { padding-top: 6px; } #menu .cd i { height: 6px; } #menu .detail { gap: 3px; line-height: 1.32; } #menu .big { font-size: 24px; }
+  #menu .side .num, #menu .side .name { display: none; } #menu .turn, #menu .turn .badge { width: 46px; height: 46px; }
+  #menu .seg::before { height: 5px; }
+}
+@media (max-height: 500px) and (max-width: 780px) {
+  #menu h1 { font-size: 16px; letter-spacing: 0.04em; } #menu .step { font-size: 13px; } #menu .nav-btn, #menu .toggle { padding: 0 8px; }
+  #menu .strip .badge { display: none; } #menu .strip .name { font-size: 14px; } #menu .strip .desc { font-size: 12px; line-height: 1.05; } #menu .modes .tile .name { font-size: 12px; } #menu .play-title { font-size: 19px; } #menu .tile .desc, #menu .play .desc { font-size: 13px; }
+  #menu .foot .toggle { gap: 4px; padding: 0 2px; font-size: 13px; } #menu .setup-in { padding: 6px; } #menu .rule { grid-template-columns: 76px minmax(0, 1fr); gap: 6px; } #menu .opts { gap: 4px; } #menu .opt { padding: 0 2px; font-size: 13px; }
+  #menu .tab { flex: 0 1 auto; padding: 0 6px; overflow: hidden; font-size: 13px; } #menu .tabs { min-width: 0; } #menu.page-skins h1 { display: none; } #menu .info { flex-basis: 66%; gap: 5px; padding: 8px 10px; } #menu .line { right: 10px; } #menu .hero { width: 82vw; } #menu .detail { font-size: 13px; line-height: 1.28; }
+}
+@keyframes m-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes m-pan { from { transform: translate3d(-1.1%, 0.4%, 0) scale(1.02); } to { transform: translate3d(1.1%, -0.8%, 0) scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { #menu *, #menu *::before, #menu *::after { animation: none; } }
 noscript { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; }
 </style>
 </head>
@@ -117,6 +277,7 @@ noscript { position: absolute; inset: 0; display: grid; place-items: center; pad
 </div>
 <button id="accountbtn" type="button" hidden>Sign in</button>
 <div id="account" hidden></div>
+<div id="menu" role="region" aria-label="Game menu" hidden></div>
 <noscript>This game needs JavaScript turned on.</noscript>
 <script>
 (() => {
@@ -1221,7 +1382,7 @@ try { weatherOn = localStorage.getItem('tankduel-weather') !== '0'; } catch (e) 
 function setWeatherOn(v) { weatherOn = !!v; try { localStorage.setItem('tankduel-weather', v ? '1' : '0'); } catch (e) {} }
 let myName = '', nameOpen = false, nameSentAt = 0;
 let account = null, accountsOn = false;                    // who is signed in; whether this server has accounts at all
-const accountBox = document.getElementById('account'), accountBtn = document.getElementById('accountbtn'), PAGE_BOXES = '#namebox, #account, #accountbtn';
+const accountBox = document.getElementById('account'), accountBtn = document.getElementById('accountbtn'), PAGE_BOXES = '#namebox, #account, #accountbtn, #menu';
 try { myName = String(localStorage.getItem('tankduel-name') || '').replace(/[<>]/g, '').trim().slice(0, 12); } catch (e) {}
 const nameBox = document.getElementById('namebox'), nameInput = document.getElementById('nameinput'), nameOk = document.getElementById('nameok');
 function openName() {
@@ -6828,6 +6989,7 @@ const goalChip = () => settings.game === 'dm' ? `First to ${target()} kills` : s
 // The menu goes one step at a time: pick a mode, then who plays, then check the rules and START.
 // Online, the waiting room opens the same mode and rules pages from two buttons.
 let menuStep = 'mode', lobbyPane = '';
+const menuHead = () => menuStep === 'mode' ? 'Ethan’s Tank Duel' : menuStep === 'who' ? `${GAME_NAME[settings.game]}: who plays?` : menuStep === 'mut' ? 'Party rules' : `${GAME_NAME[settings.game]} · ${whoShort()}`;
 const GAME_SHORT = {
   classic: 'Last tank standing wins the round', teams: 'Two sides; team-mates can\'t hit you', dm: 'Tanks come back; every kill scores',
   hill: 'Hold the circle in the middle', base: 'Towers and minions: take their base', zombie: 'Run from the zombie, or become one',
@@ -10227,9 +10389,8 @@ function drawOverlay(p, seat) {
   const mid = single ? AY + AH * 0.3 : top + h * 0.45;
   const me = tanks[seat];
   if (state === 'title') {
-    const head = menuStep === 'mode' ? 'Ethan’s Tank Duel' : menuStep === 'who' ? `${GAME_NAME[settings.game]}: who plays?` : menuStep === 'mut' ? 'Party rules' : `${GAME_NAME[settings.game]} · ${whoShort()}`;
     const mt = menuTop();
-    label(head, cx, mt + U * 0.42, U * (menuStep === 'mode' ? 0.58 : 0.56), col, menuStep === 'mode' ? FONT_T : FONT_D, 1, 'center', menuStep === 'mode' ? U * 5.6 : AW - U * 0.4);
+    label(menuHead(), cx, mt + U * 0.42, U * (menuStep === 'mode' ? 0.58 : 0.56), col, menuStep === 'mode' ? FONT_T : FONT_D, 1, 'center', menuStep === 'mode' ? U * 5.6 : AW - U * 0.4);
     label(menuHintText(false), cx, mt + U * 0.95, U * 0.27, COL.graphite, FONT_B, 1, 'center', AW - U * 0.5);
     drawItems(menuItems(), col);
   } else if (state === 'countdown') {
@@ -10616,12 +10777,12 @@ function blendOut() {
 }
 function frame(now) {
   if (wantKey() !== layoutKey) resize();
-  showAccountButton();
+  showAccountButton(); syncMenu();
   if (!last) last = now;
   const fdt = Math.min(0.1, (now - last) / 1000); last = now; watchFrames(fdt); stepRoll(fdt);
   if (hitstop > 0) hitstop -= fdt; else acc += fdt;       // a hit-stop holds the game still for a moment
   while (acc >= C.STEP) { keepPrev(); update(C.STEP); acc -= C.STEP; }
-  if (!HEADLESS) { blendIn(acc / C.STEP); try { render(); } finally { blendOut(); } }
+  if (!HEADLESS && !menuUp) { blendIn(acc / C.STEP); try { render(); } finally { blendOut(); } }
   requestAnimationFrame(frame);
 }
 
@@ -10720,6 +10881,7 @@ addEventListener('keydown', e => {
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'enter'].includes(k)) e.preventDefault();
   if (e.repeat || nameOpen || accountBox.hidden === false) return;
   audioInit();
+  if (menuUp && menuKey(k)) return;
   keys.add(k);
   if (state === 'title') {
     if (k === 'escape') { menuStep = menuStep === 'mut' ? 'rules' : menuStep === 'rules' ? 'who' : 'mode'; menuFocus = ''; return; }
@@ -10833,7 +10995,7 @@ function saveAccountSkin() {
 }
 function showAccountButton() {
   if (!accountsOn) return;
-  const show = (state === 'title' || state === 'online') && accountBox.hidden && !nameOpen, text = account ? account.name : 'Sign in';
+  const show = (state === 'title' || state === 'online') && accountBox.hidden && !nameOpen && !menuPage(), text = account ? account.name : 'Sign in';
   if (accountBtn.hidden === show) accountBtn.hidden = !show;
   if (accountBtn.textContent !== text) { accountBtn.textContent = text; accountBtn.classList.toggle('in', !!account); accountBtn.setAttribute('aria-label', account ? 'Account: ' + text : 'Sign in or create an account'); }
 }
@@ -10958,6 +11120,269 @@ if (!HEADLESS && accountBox && accountBtn && typeof fetch === 'function') {
   accountCall('me').then(o => { if (!('user' in o)) return; accountsOn = true; setAccount(o.user); }, () => {});   // no such server: no button
 }
 
+/* ---------- the menu on a wide screen: an HTML page over the canvas ---------- */
+// It only shows things and passes taps on: what there is to choose, and what is chosen, comes from menuItems / netItems
+// (the same lists the canvas menu draws), and a tap goes to applyMenu. The canvas menu is still there for a screen held
+// upright, for everything online, and with ?oldmenu=1 in the address.
+// The pictures are in assets/menu; each name has a hash of the contents in it (tests/menu_html.py checks them).
+const OLD_MENU = /[?&]oldmenu=1(&|$)/.test(location.search || '');
+const menuBox = document.getElementById('menu');
+const MENU_PICS = { 'mode-classic': '9db7067ff8', 'mode-dm': 'd8afc46a6f', 'mode-online': '5783ef1227', 'mode-teams': '9b3ed5dc81',
+  'who-0': 'c936bef0a3', 'who-1': 'a9a63fff48', 'who-2': '667a280e4e', 'who-3': '2b7d631967',
+  'hero-blackhole': 'a00e2648fc', 'hero-blade': '2c97236e3c', 'hero-blink': '2e8e0d4b1e', 'hero-burner': '0b85db2db1', 'hero-classic': '80fde0523f', 'hero-cyber': 'd744fd50e0',
+  'hero-decoy': 'd5cde955ce', 'hero-engineer': '23702f2ced', 'hero-frost': '457b0bd5de', 'hero-heavy': 'a807031867', 'hero-hook': '8799ce2471', 'hero-mirror': '864957dcc9',
+  'hero-mortar': 'c8ab291ce1', 'hero-railgun': 'e9679b326f', 'hero-recon': '68adab92de', 'hero-retro': 'e800c068ac', 'hero-rewind': '89863430b8', 'hero-smoker': '0182f55b0a',
+  'hero-splitter': '0d035aab0d', 'hero-stealth': '1c5e91c303', 'hero-striker': 'ab35eca4b3', 'hero-titan': '48c939960e', 'hero-trapper': '4ca15905a3', 'hero-turret': '7e10bf011b' };
+const picUrl = k => `assets/menu/${k}.${MENU_PICS[k]}.webp`;
+// each mode: its picture and which part of it to show. The first three get tall tiles, the others a strip each.
+const MODE_PIC = { classic: ['mode-classic', '56% 36%'], dm: ['mode-dm', '54% 30%'], teams: ['mode-teams', '50% 44%'], hill: ['mode-classic', '50% 54%'], zombie: ['mode-dm', '16% 50%'],
+  potato: ['mode-online', '34% 47%'], gun: ['mode-dm', '75% 15%'], soccer: ['mode-teams', '50% 56%'], base: ['mode-classic', '82% 25%'] };
+const MODE_TILES = ['classic', 'dm', 'teams'], WHO_POS = ['50% 40%', '60% 42%', '58% 46%', '55% 46%'];
+const MENU_ICONS = {
+  online: '<circle cx="24" cy="24" r="16"/><ellipse cx="24" cy="24" rx="7.5" ry="16"/><path d="M8 24h32M11 14h26M11 34h26"/>',
+  classic: '<path d="M8 34L6 16l11 8 7-13 7 13 11-8-2 18Z"/><path d="M9 40h30"/>',
+  dm: '<circle cx="24" cy="24" r="13"/><path d="M24 4v10M24 34v10M4 24h10M34 24h10"/><circle cx="24" cy="24" r="2.6" fill="currentColor" stroke="none"/>',
+  teams: '<path d="M24 5l14 5v13c0 10-6.5 16-14 20C16.5 39 10 33 10 23V10Z"/><path d="M24 13v22M16 20h16"/>',
+  hill: '<path d="M14 42V8"/><path d="M14 9l20 6-20 7z" fill="currentColor" stroke="none"/><ellipse cx="24" cy="41" rx="15" ry="4" stroke-dasharray="4 4"/>',
+  zombie: '<circle cx="24" cy="24" r="16"/><path d="M15 17l6 6M21 17l-6 6M27 17l6 6M33 17l-6 6"/><path d="M16 33l4-4 4 4 4-4 4 4"/>',
+  potato: '<circle cx="21" cy="29" r="13"/><path d="M29 18q6-8 13-7M42 4v7M38.5 7.5h7"/>',
+  gun: '<path d="M7 40h11V29h11V18h12"/><path d="M30 11h11M36 11v6"/>',
+  soccer: '<circle cx="24" cy="24" r="16"/><polygon points="24,17 30,21.5 27.7,28.5 20.3,28.5 18,21.5"/><path d="M24 17V8M30 21.5l8-2.5M27.7 28.5l5 7M20.3 28.5l-5 7M18 21.5L10 19"/>',
+  base: '<path d="M13 42V14h6V8h10v6h6v28Z"/><path d="M20 42V30a4 4 0 0 1 8 0v12"/>',
+  tick: '<path d="M9 25l10 10 20-22" stroke-width="6"/>', prev: '<path d="M30 8L14 24l16 16" stroke-width="6"/>', next: '<path d="M18 8l16 16-16 16" stroke-width="6"/>'
+};
+const LOGO = 'M970.5 699.6L864.5 1142.1L970.5 1475.8ZM979.5 699.6L1085.5 1142.1L979.5 1475.8ZM950.8 730.1L855.0 1130.2L777.3 1119.6ZM999.2 730.1L1095.0 1130.2L1172.7 1119.6ZM937.9 717.5L759.7 1117.3L620.1 1098.3ZM1012.1 717.5L1190.3 1117.3L1329.9 1098.3ZM949.0 668.2L596.9 1090.3L385.0 955.0ZM1001.0 668.2L1353.1 1090.3L1565.0 955.0Z';
+// Which page shows now; '' = the canvas has the screen.
+const menuPage = () => HEADLESS || OLD_MENU || sw <= sh ? '' : state === 'title' ? menuStep : state === 'skins' && skinBack === 'title' ? 'skins' : '';
+let menuUp = false, menuPageNow = null, menuSig = '', menuByKey = false, menuInert = false, menuFocusBack = null;
+let menuPaint = () => {}, menuMain = () => null;           // fill in the page that is built; the button Enter presses when none has the focus
+let heroDir = 0;
+
+const menuList = () => menuPage() === 'skins' ? netItems() : menuItems();
+const setText = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+const setAttr = (n, k, v) => { if (n.getAttribute(k) !== v) n.setAttribute(k, v); };
+const icon = k => { const n = el('span', { className: 'badge', 'aria-hidden': 'true' }); n.innerHTML = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${MENU_ICONS[k]}</svg>`; return n; };
+const pic = (k, pos) => { const n = el('img', { src: picUrl(k), alt: '', draggable: false }); n.style.objectPosition = pos; return n; };
+const span = (className, ...kids) => el('span', { className }, ...kids);
+// what a tap does; the page is brought up to date at once rather than a frame later
+function menuDo(fn) { audioInit(); fn(); syncMenu(); }
+const tap = (kind, v) => menuDo(() => { const it = menuList().find(o => o.kind === kind && (v === undefined || o.v === v)); if (it) applyMenu(it); });
+const menuBtn = (className, on, ...kids) => el('button', { type: 'button', className, on }, ...kids);
+const navBtn = (kind, text, more = '') => menuBtn('nav-btn ' + more, () => tap(kind), text);
+
+// the bars at the top and bottom are the same on every page
+function menuTopBar(kids) {
+  const h1 = el('h1'), step = el('p', { className: 'step', role: 'status' });
+  const sign = menuBtn('nav-btn signin', () => menuDo(() => { sfx.tick(); openAccount(); }));
+  const bar = el('header', { className: 'bar' }, h1, step, el('span', { className: 'gap' }), el('nav', { 'aria-label': 'Menu' }, ...(kids || []), sign));
+  return { bar, h1, step, paint() {
+    // a name in two colours: what stands before the first ':' or '·', else the last two words
+    const t = menuPage() === 'skins' ? 'Tank Skins & Classes' : menuHead(), m = /^(.*?)( ·|:)(.*)$/.exec(t);
+    if (h1.dataset.t !== t) {
+      h1.dataset.t = t;
+      if (m) h1.replaceChildren(el('em', null, m[1]), m[2] + m[3]);
+      else { const w = t.split(' '), k = Math.max(1, w.length - 2); h1.replaceChildren(w.slice(0, k).join(' ') + ' ', el('em', null, w.slice(k).join(' '))); }
+    }
+    setText(step, menuPage() === 'skins' ? '' : menuHintText(false));
+    sign.hidden = !accountsOn; setText(sign, account ? account.name : 'Sign in'); sign.classList.toggle('in', !!account);
+    setAttr(sign, 'aria-label', account ? 'Account: ' + account.name : 'Sign in or create an account');
+  } };
+}
+function menuToggles() {
+  const one = (get, set, name) => {
+    const text = el('span'), b = menuBtn('toggle', () => menuDo(() => { set(!get()); sfx.tick(); }), span('dot'), text);
+    return { b, paint() { const on = get(); setAttr(b, 'aria-pressed', String(on)); setText(text, `${name} ${on ? 'on' : 'off'}`); } };
+  };
+  const s = one(() => !muted, v => setMuted(!v), 'sound'), w = one(() => weatherOn, setWeatherOn, 'weather');
+  return { nodes: [s.b, w.b], paint() { s.paint(); w.paint(); } };
+}
+const menuLogo = () => { const n = span('logo'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<svg viewBox="385 655 1180 835"><path fill="#fff" d="${LOGO}"/></svg>`; return n; };
+const picked = (n, on, attr = 'aria-checked') => { setAttr(n, attr, String(!!on)); n.classList.toggle('selected', !!on); };
+
+const MENU_PAGES = {
+  // step 1: the modes, and playing online
+  mode() {
+    const items = menuItems(), top = menuTopBar([navBtn('skins', 'Skins'), navBtn('board', 'Leaderboard')]), tg = menuToggles();
+    const online = items.find(it => it.kind === 'online'), modes = items.filter(it => it.kind === 'game'), swap = span('swap');
+    const scene = m => span('scene', pic(...m));
+    const play = menuBtn('play', () => tap('online'), scene(['mode-online', '50% 42%']), span('meta', icon('online'), span('play-title', online.text, span('arrow', '›')), span('play-mode', swap), span('desc', online.sub)));
+    const tile = it => {
+      const big = MODE_TILES.includes(it.v), n = big
+        ? menuBtn('tile', () => tap('game', it.v), scene(MODE_PIC[it.v]), span('meta', icon(it.v), span('name', it.text), span('desc', it.sub)))
+        : menuBtn('strip', () => tap('game', it.v), scene(MODE_PIC[it.v]), span('row', icon(it.v), span('text', span('name', it.text), span('desc', it.sub))));
+      n.dataset.v = it.v; return n;
+    };
+    const tiles = modes.filter(it => MODE_TILES.includes(it.v)).map(tile), strips = modes.filter(it => !MODE_TILES.includes(it.v)).map(tile);
+    [play, ...tiles, ...strips].forEach((n, i) => n.style.setProperty('--i', i));
+    menuPaint = () => { top.paint(); tg.paint(); setText(swap, GAME_NAME[settings.game]); for (const n of [...tiles, ...strips]) picked(n, n.dataset.v === settings.game, 'aria-pressed'); };
+    menuMain = () => menuBox.querySelector('.selected');
+    return [top.bar, el('div', { className: 'modes' }, play, ...tiles, el('div', { className: 'rail' }, ...strips)), el('footer', { className: 'bar' }, ...tg.nodes, el('span', { className: 'gap' }), menuLogo())];
+  },
+  // step 2: who plays on this screen
+  who() {
+    const top = menuTopBar(), tg = menuToggles();
+    const tiles = menuItems().filter(it => it.kind === 'cpu').map((it, i) => {
+      const n = menuBtn('tile player', () => tap('cpu', it.v), span('scene', pic('who-' + it.v, WHO_POS[i])), span('index', '0' + (i + 1)), span('check', icon('tick')), span('meta', span('name', it.text), span('desc')));
+      n.dataset.v = it.v; n.setAttribute('role', 'radio'); n.style.setProperty('--i', i); return n;
+    });
+    menuPaint = () => { top.paint(); tg.paint(); const now = menuItems(); for (const n of tiles) { const it = now.find(o => o.kind === 'cpu' && o.v === +n.dataset.v); picked(n, it.on); setText(n.querySelector('.desc'), it.sub); } };
+    menuMain = () => menuBox.querySelector('.selected');
+    return [top.bar, el('div', { className: 'players', role: 'radiogroup', 'aria-label': 'Who is playing on this screen?' }, ...tiles),
+      el('footer', { className: 'bar' }, navBtn('step', '‹ Back'), navBtn('skins', 'Skins', 'amber'), el('span', { className: 'gap' }), ...tg.nodes, menuLogo())];
+  },
+  // step 3: a row for each rule this mode has, and START
+  rules() {
+    const top = menuTopBar(), tg = menuToggles(), rows = [], opts = [];
+    for (const it of menuItems()) {
+      if (it.kind === 'label') { rows.push(el('div', { className: 'opts', role: 'radiogroup', 'aria-label': it.text })); rows[rows.length - 1].dataset.label = it.text; continue; }
+      if (!SETTING_KINDS.includes(it.kind) && it.kind !== 'mutpick') continue;
+      const n = menuBtn('opt' + (it.kind === 'mutpick' ? ' pick' : ''), () => tap(it.kind, it.v), it.text);
+      n.setAttribute('role', 'radio'); n.dataset.kind = it.kind; opts.push([n, it.kind, it.v]); rows[rows.length - 1].append(n);
+    }
+    const go = menuBtn('start', () => tap('start'));
+    menuPaint = () => {
+      top.paint(); tg.paint(); const now = menuItems();
+      for (const [n, kind, v] of opts) { const it = now.find(o => o.kind === kind && o.v === v); picked(n, it.on); setText(n, it.text); }
+      setText(go, now.find(it => it.kind === 'start').text);
+    };
+    menuMain = () => go;
+    return [el('section', { className: 'setup' }, span('scene', pic('mode-teams', '50% 42%')), el('div', { className: 'setup-in' }, top.bar,
+        el('div', { className: 'foot' }, el('div', { className: 'pair' }, ...tg.nodes), el('div', { className: 'pair' }, navBtn('step', '‹ Back'), navBtn('skins', 'Skins', 'amber')), go))),
+      el('div', { className: 'rules' }, ...rows.map((r, i) => { const n = el('div', { className: 'rule' }, span('rule-name', r.dataset.label), r); n.style.setProperty('--i', i); return n; }))];
+  },
+  // the party rules, from the rules page
+  mut() {
+    const top = menuTopBar(), tg = menuToggles();
+    const cards = menuItems().filter(it => it.kind === 'mut').map((it, i) => {
+      const n = menuBtn('card', () => tap('mut', it.v), span('name', it.text), span('desc', it.sub));
+      n.dataset.v = it.v; n.setAttribute('role', 'radio'); n.style.setProperty('--i', i); return n;
+    });
+    menuPaint = () => { top.paint(); tg.paint(); for (const n of cards) picked(n, n.dataset.v === settings.mut); };
+    menuMain = () => menuBox.querySelector('.card.selected') || cards[0];
+    return [top.bar, el('div', { className: 'cards', role: 'radiogroup', 'aria-label': 'Party rules' }, ...cards),
+      el('footer', { className: 'bar' }, navBtn('step', '‹ Back'), el('span', { className: 'gap' }), ...tg.nodes, menuLogo())];
+  },
+  // the heroes, one at a time; only the picture of this one and the two beside it are loaded
+  skins() {
+    const slots = netItems().filter(it => it.kind === 'skinslot'), N = SKINS.length, no = i => String(i + 1).padStart(2, '0');
+    const tabs = slots.map(it => { const n = menuBtn('tab', () => tap('skinslot', it.v), span('who', it.text), span('pick')); n.setAttribute('role', 'tab'); return n; });
+    const top = menuTopBar(), tg = menuToggles();
+    top.bar.querySelector('nav').prepend(el('div', { className: 'tabs', role: 'tablist', 'aria-label': 'Whose tank' }, ...tabs));
+    const pickHero = i => { const cur = SKIN_IDS.indexOf(slotSkin()); heroDir = i === cur ? 0 : i > cur ? 1 : -1; menuDo(() => applyMenu({ kind: 'skinpick', v: SKIN_IDS[(i + N) % N] })); };
+    const move = d => pickHero(SKIN_IDS.indexOf(slotSkin()) + d);
+    menuBox.move = move;
+    const side = (cls, d) => { const img = el('img', { alt: '', draggable: false }), name = span('name'), idx = span('num'), n = menuBtn('side ' + cls, () => move(d), img, idx, name); return { n, img, name, idx, d }; };
+    const sides = [side('prev', -1), side('next', 1)];
+    const num = span('num'), chip = span('chip'), name = el('h2'), atk = span('', ''), skill = el('b', { className: 'skill' }), cool = span('cool'), bar = span('cd', ...Array.from({ length: 12 }, () => el('i')));
+    const zh = el('p', { lang: 'zh' }), vs = el('p', { className: 'vs', lang: 'zh' }), art = el('img', { alt: '', draggable: false }), big = span('big');
+    bar.setAttribute('aria-hidden', 'true'); big.setAttribute('aria-hidden', 'true');
+    const card = el('section', { className: 'hero', 'aria-live': 'polite' },
+      el('div', { className: 'info' }, span('line', num, chip), name, el('p', { className: 'atk' }, el('b', null, 'ATK: '), atk), el('p', { className: 'skills' }, span('tag', 'Skill'), skill, cool), bar, el('div', { className: 'detail' }, zh, vs)),
+      el('div', { className: 'art' }, art, span('check', icon('tick')), big));
+    const segs = SKINS.map((s, i) => { const n = menuBtn('seg', () => pickHero(i)); n.title = s.name; n.setAttribute('aria-label', `${i + 1}. ${s.name}`); return n; });
+    const count = span('count'), dice = navBtn('sroll', 'Random', 'amber');
+    const stage = el('div', { className: 'garage' }, sides[0].n, sides[1].n, card,
+      ...[['prev', -1, 'Previous hero'], ['next', 1, 'Next hero']].map(([c, d, t]) => { const n = menuBtn('turn ' + c, () => move(d), icon(c)); n.setAttribute('aria-label', t); return n; }));
+    // a sideways swipe turns to the next one; the tap a browser may make of it does not count
+    let from = null, swiped = 0;
+    stage.addEventListener('pointerdown', e => { from = { x: e.clientX, y: e.clientY }; });
+    stage.addEventListener('pointercancel', () => { from = null; });
+    stage.addEventListener('pointerup', e => {
+      if (!from) return;
+      const dx = e.clientX - from.x, dy = e.clientY - from.y; from = null;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) { swiped = performance.now(); move(dx < 0 ? 1 : -1); }
+    });
+    stage.addEventListener('click', e => { if (performance.now() - swiped < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+    let shown = '';
+    menuPaint = () => {
+      top.paint(); tg.paint();
+      const rolls = rolling(), id = rolls ? SKIN_IDS[skinRoll.idx] : slotSkin(), i = SKIN_IDS.indexOf(id), s = SKINS[i], z = SKIN_ZH[id];
+      slots.forEach((it, k) => { picked(tabs[k], skinSlot === it.v, 'aria-selected'); setText(tabs[k].lastChild, skinMeta(k === 0 ? mySkin : settings.cpu ? cpuSkins[k - 1] : p2Skin).name); });
+      menuBox.classList.toggle('other', skinSlot > 0);
+      card.classList.toggle('rolling', rolls);
+      setText(num, `${no(i)} / ${N}`); setText(count, `${no(i)} / ${N}`); setText(chip, rolls ? 'Rolling…' : slots[skinSlot].text === 'You' ? 'Your pick' : slots[skinSlot].text + ' pick'); setText(name, s.name);
+      setText(atk, s.atk); setText(skill, s.skill); setText(cool, `(${s.scool}s)`); setText(big, s.skill);
+      [...bar.children].forEach((n, k) => n.classList.toggle('on', k < Math.round(s.scool)));
+      setText(zh, z && !rolls ? z.d : ''); setText(vs, z && !rolls ? `克制 ${z.good}　·　怕 ${z.bad}` : '');
+      segs.forEach((n, k) => { picked(n, k === i, 'aria-current'); });
+      dice.disabled = rolls;
+      if (rolls || shown === id) return;                    // the wheel runs over all of them: no pictures until it stops
+      if (shown && heroDir && !REDUCED && card.animate) card.animate([{ transform: `translate(calc(-50% + ${44 * heroDir}px), -50%)`, opacity: 0.25 }, { transform: 'translate(-50%, -50%)', opacity: 1 }], { duration: 300, easing: 'ease-out' });
+      shown = id; heroDir = 0;
+      art.src = picUrl('hero-' + id); art.alt = s.name + ' tank';
+      for (const o of sides) { const j = (i + o.d + N) % N; o.img.src = picUrl('hero-' + SKIN_IDS[j]); setText(o.name, SKINS[j].name); setText(o.idx, no(j)); setAttr(o.n, 'aria-label', `${o.d < 0 ? 'Previous' : 'Next'} hero: ${SKINS[j].name}`); }
+    };
+    const back = navBtn('sback', '‹ Back');
+    menuMain = () => back;
+    return [top.bar, stage, el('footer', { className: 'bar' }, back, dice, el('span', { className: 'segs' }, ...segs), count, ...tg.nodes)];
+  }
+};
+// Show, hide or bring up to date, whatever changed it: a tap, a key, the screen being turned, the end of a match.
+// Hidden is display: none at once, so nothing is left over the game to catch a touch.
+function syncMenu() {
+  if (HEADLESS || OLD_MENU) return;
+  const page = menuPage(), up = !!page;
+  if (up !== menuUp) { menuUp = up; menuBox.hidden = !up; }
+  if (!up) { if (menuPageNow !== null) { menuPageNow = null; menuSig = ''; menuBox.replaceChildren(); } return; }
+  // the account sheet is on top: the menu under it takes no keys, and gets the focus back afterwards
+  const inert = accountBox.hidden === false;
+  if (inert !== menuInert) {
+    if (inert) menuFocusBack = menuBox.contains(document.activeElement) ? document.activeElement : menuFocusBack;
+    menuInert = menuBox.inert = inert;
+    if (!inert && menuByKey && menuFocusBack && menuFocusBack.isConnected) menuFocusBack.focus({ preventScroll: true });
+    if (!inert) menuFocusBack = null;
+  }
+  // which rules there are depends on the mode, which slots on who plays
+  const kind = page + (page === 'rules' ? settings.game : page === 'skins' ? settings.cpu : '');
+  const sig = JSON.stringify([kind, settings, account && account.name, accountsOn, muted, weatherOn, menuFocus, resumeMatch, mySkin, p2Skin, cpuSkins, skinSlot, rolling() ? skinRoll.idx : -1]);
+  if (sig === menuSig) return;
+  menuSig = sig;
+  if (kind !== menuPageNow) {
+    menuPageNow = kind; heroDir = 0;
+    const nodes = MENU_PAGES[page]();
+    menuBox.className = 'page-' + page;
+    menuBox.replaceChildren(...nodes);
+    menuPaint();
+    if (menuByKey && !menuInert) { const n = menuMain(); if (n) n.focus({ preventScroll: true }); }
+  } else menuPaint();
+}
+// The keyboard on the menu. A button that has the focus is pressed by the browser itself, once; that key goes no further, so
+// it cannot start a match as well. With the focus nowhere, Enter and Space press the page's main button (what is
+// chosen, or START). The arrows move the focus, or turn to the next hero. True = the key is used up.
+const menuFocusables = () => [...menuBox.querySelectorAll('button')].filter(n => !n.disabled && !n.classList.contains('seg') && n.offsetParent);
+function menuMoveFocus(k) {
+  const from = document.activeElement, main = menuMain(), all = menuFocusables();
+  if (!menuBox.contains(from)) { if (main) main.focus({ preventScroll: true }); return; }
+  const a = from.getBoundingClientRect(), dx = k === 'arrowright' ? 1 : k === 'arrowleft' ? -1 : 0, dy = k === 'arrowdown' ? 1 : k === 'arrowup' ? -1 : 0;
+  let best = null, least = Infinity;
+  for (const n of all) {
+    const b = n.getBoundingClientRect();
+    // how far on it is in that direction, and how far off to the side (nothing if they overlap)
+    const on = dx ? (dx > 0 ? b.left - a.right : a.left - b.right) : (dy > 0 ? b.top - a.bottom : a.top - b.bottom);
+    if (n === from || on < -4) continue;
+    const off = dx ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right);
+    const mid = dx ? Math.abs(b.top + b.bottom - a.top - a.bottom) : Math.abs(b.left + b.right - a.left - a.right), score = Math.max(0, on) + off * 4 + mid * 0.05;
+    if (score < least) { least = score; best = n; }
+  }
+  if (best) best.focus();
+}
+function menuKey(k) {
+  menuByKey = true;
+  if (k === 'enter' || k === ' ') { const n = menuMain(); if (n) n.click(); return true; }
+  if (k === 'tab') return true;                              // moves the focus, as on any page
+  if (k.startsWith('arrow')) { if (menuPage() === 'skins' && (k === 'arrowleft' || k === 'arrowright')) menuBox.move(k === 'arrowleft' ? -1 : 1); else menuMoveFocus(k); return true; }
+  return false;
+}
+if (!HEADLESS) {
+  menuBox.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.stopPropagation(); menuByKey = true;
+    if (e.repeat) e.preventDefault();                        // held down: once is enough
+  });
+  menuBox.addEventListener('pointerdown', () => { menuByKey = false; audioInit(); });
+  for (const type of ['gesturestart', 'contextmenu', 'dblclick', 'selectstart', 'dragstart']) menuBox.addEventListener(type, e => e.preventDefault());
+}
+
 // hooks for testing from the console
 window.__tank = {
   C, MAPS, SKINS, classOf, tanks, players, settings: () => settings, setSettings: s => { settings = validSettings(s) || settings; },
@@ -10990,7 +11415,7 @@ window.__tank = {
   gatPad, mineAlpha, trapAlpha, get gatT() { return gatT; }, set gatT(v) { gatT = v; }, GATLING_MAPS,
   get myKey() { return myKey; }, get awaySince() { return awaySince; }, get lastGame() { return lastGame; }, guestReconnect, get peer() { return peer; }, get myId() { return myId; },
   get pot() { return pot; }, get ball() { return ball; }, get goalBy() { return goalBy; }, get goalCell() { return goalCell; }, SOCCERMAPS, gunWeapon, gunLadder, potatoBoom, scoreGoal,
-  get account() { return account; }, openAccount, closeAccount,
+  get account() { return account; }, openAccount, closeAccount, get menuUp() { return menuUp; }, menuPage,
   lobbyFrames, paneItems, ruleRows, applyMut, openBoard, reportResult, get boardData() { return boardData; }, get mutNow() { return mutNow; }, MUTS, get menuStep() { return menuStep; }, set menuStep(v) { menuStep = v; }, get lobbyPane() { return lobbyPane; }, get water() { return water; }, get grass() { return grass; }, seenBy, concealed, viewer,
   BIG_MAPS, MAP_POOLS, LOCAL_MAP_POOLS, mapChoice, VIEW_CELLS, camOn, updateCamera, drawMinimap, get cam() { return cam; }, get tankLit() { return tankLit; }, set tankLit(v) { tankLit = v; }, get fireballs() { return fireballs; }, get debris() { return debris; }, get hitstop() { return hitstop; }, watchFrames, get AX() { return AX; }, get AY() { return AY; }, get PX() { return P; },
   get ice() { return ice; }, get mud() { return mud; }, get boosts() { return boosts; }, get sandbags() { return sandbags; }, get bridges() { return bridges; }, get gates() { return gates; }, get beacons() { return beacons; },

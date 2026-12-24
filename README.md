@@ -6,6 +6,8 @@ A tank game for touch-screen tablets and phones: a night-dark arena, raised wall
 
 The title menu goes one step at a time (mode → who plays → rules → START). On a tablet held wide it is laid out wide; a two-player match on one tablet then turns to the two ends of the tablet, while a match against the computer and online play stay wide.
 
+On a screen held wide the title menu and the skins page are an HTML page laid over the canvas (designs in `design/muse`). It only shows what the game's own menu lists (`menuItems`, `netItems`) and passes taps to the same `applyMenu`; a screen held upright, everything online and the leaderboard keep the menu drawn on the canvas, and `?oldmenu=1` in the address keeps it everywhere. With a keyboard: the arrows move from button to button (left and right turn the heroes on the skins page), Tab too, and Enter or Space presses the one button that has the focus, or, with none, the choice already made. Its pictures are in `assets/menu`, each with the first ten digits of its SHA-256 in the name, so that browsers may keep them for good: a changed picture needs a new name there and in `MENU_PICS`. Only the hero on show and the two beside it are loaded.
+
 - **One tablet, two players:** each player holds one end of the tablet.
 - **One player against the computer:** on the title screen pick `1 + 1 CPU` … `1 + 3 CPU`.
 - **Online, 2–5 tanks on their own devices:** one player taps ONLINE → Create a game and gets a 4-digit code; the others tap ONLINE → Join a game and type it. The creator picks the settings, can add computer tanks (`+ CPU`), and presses START. Each player can set a name; it is shown on the scoreboard.
@@ -46,7 +48,7 @@ Options for every mode: four ammo rules, power-ups (laser, homing and guided mis
 
 **Look and sound**: one dark theme. Walls are drawn as raised blocks (breakable ones as cracked glass, cells shut by sudden death hatched in red); tanks, shots, pickups and blasts give off light, drawn from small cached sprites that add up, so nothing is blurred per frame. The two typefaces (Latin subsets of Poppins and Inter, SIL Open Font License) are inside `index.html` as data, so the page loads nothing from another site and looks the same where Google Fonts cannot be reached. Sound is a small synth with no files: every note has a soft start, and everything passes through one compressor and a short echo.
 
-The game itself is `index.html`. `server.js` serves it and runs online rooms: each room is a copy of the same game script running on the server with drawing switched off, so every player is an equal guest (one network round trip each). Players' own tanks move at once on their device and are corrected toward the server.
+The game itself is `index.html`. `server.js` serves it and the menu's pictures and runs online rooms: each room is a copy of the same game script running on the server with drawing switched off, so every player is an equal guest (one network round trip each). Players' own tanks move at once on their device and are corrected toward the server.
 
 **Bad connections**: a browser reaches this server over TCP, where one lost packet holds up everything behind it. So each player's page opens three connections and gets every snapshot on all of them; the first copy to arrive is used. Each carries only what changed, and one that stops confirming gets nothing more until it recovers, so nothing piles up. The room log shows each connection's round trip and how many snapshots were held back. `tests/lines.py` covers it.
 
@@ -55,5 +57,7 @@ The game itself is `index.html`. `server.js` serves it and runs online rooms: ea
 Served from anywhere else (no `server.js`), online play falls back to [PeerJS](https://peerjs.com/) with one tablet hosting.
 
 Deploy: Railway builds `server.js` on push. `deploy/setup-server.sh` sets it up on a plain Ubuntu server instead.
+
+`tests/menu_html.py` tests the menu for wide screens (starts its own server). The older tests tap the canvas menu, so run them through `tests/old_menu.py`, which opens every page with `?oldmenu=1` and starts the servers they need (`python3 tests/old_menu.py -j3`, or with the names of a few).
 
 `tests/`: Playwright tests for game modes, computer tanks, teams and names (`modes.py`, needs the server on port 8790), Infection, replays and the mode cards (`infect_replay.py`), Tank Soccer, Hot Potato and Gun Game (`new_modes.py`), dropping out and coming back (`rejoin.py`), the gatling and hidden mines (`gatling_mines.py`), deflectors, portals and barrels (`gadgets.py`), random maps (`random_maps.py`), sound levels (`sound.py`), map checks (`maps_check.py`), base mode (`base.py`), party rules (`party.py`), the leaderboard (`board.py`, starts its own server), accounts (`accounts.py`, starts its own server), the bomb (`bomb.py`), coming back protected (`respawn.py`), grass and water (`terrain.py`), server-run rooms (`dedicated.py`, `dedicated_end.py`), tablet-hosted rooms (`run_test.py`, with `mockpeer.js` standing in for PeerJS), landscape controls (`land.py`), and latency/smoothness under simulated lag (`compare.py`, `smooth.py`, using the server's `TEST_LAG_MS` / `TEST_SPIKE`).

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Ethan's Tank Duel - splash B deep hangar</title>
+<!--
+  Working base for the splash screen of Ethan's Tank Duel.
+
+  FIXED  : logo shape, jet sound, tap / skip / keyboard logic, TankSplash API.
+  DESIGN : the CSS block and the scene() function. Redesign these freely.
+  DEMO   : only for previewing, never goes into the game.
+
+  Timeline, in seconds after the tap (the sound is built around it):
+    0.00  logo is a faint, folded shape at the far end of the hangar, jet barely audible
+    0.00 - 1.50  it flies slowly out of the depth towards us, still folded
+    1.50 / 1.73 / 1.95  inner, middle, outer wings start to open
+    2.10  loudest moment: all wings are fully open
+    3.50  second, shorter burst: the logo leaves
+    4.10  splash is removed, the menu can be used
+-->
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#03060d;overflow:hidden}
+  /* DEMO */
+  .demo-menu{position:fixed;inset:0;display:grid;place-items:center;background:#0b1626;color:#7f93b3;font:600 20px system-ui,sans-serif}
+  .demo-replay{position:fixed;right:16px;bottom:16px;min-height:48px;padding:0 20px;border:1px solid #ff7a1a;border-radius:4px;background:#0b1220;color:#ffb340;font:700 16px system-ui,sans-serif;cursor:pointer}
+
+  /* SPLASH START (css) */
+  /* FIXED: full-screen layer on top of the game */
+  /* 100vh, not inset:0: every size inside uses vh, which on phones is taller than the visible area while the address bar shows */
+  #splash{position:fixed;inset:0 0 auto 0;height:100vh!important;z-index:1000;overflow:hidden;display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;color:#f2f6ff;
+    cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;text-align:center;
+    font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  #splash:focus{outline:none}
+  /* DESIGN: B deep hangar */
+  #splash{--w:min(56vw,82vh,760px);--top:43%}
+  #splash .s-bg,#splash .s-shade{position:absolute;inset:0;pointer-events:none}
+  #splash .s-bg{background-color:#03060d;background-size:cover;will-change:transform,opacity}
+  #splash .s-stage{position:absolute;left:50%;top:var(--top);width:var(--w);aspect-ratio:1180/835;transform:translate(-50%,-50%);pointer-events:none;z-index:4}
+  #splash .s-stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform,opacity}
+  #splash .s-logo polygon{transform-box:view-box;transform-origin:590px 5px}
+  #splash .s-foot{position:absolute;left:0;right:0;top:calc(var(--top) + var(--w)*.354 + 2.1vh);height:64px;pointer-events:none;z-index:5}
+  #splash .s-foot>*{position:absolute;left:0;right:0;top:0;text-transform:uppercase;white-space:nowrap}
+  #splash .s-name{font-weight:900;font-size:clamp(24px,min(4.4vw,8vh),52px);letter-spacing:.12em;text-indent:.12em;opacity:0;color:#f5f8ff;text-shadow:0 2px 18px rgba(0,0,0,.75);will-change:transform,opacity}
+  #splash .s-name b{color:#ffb340}
+  #splash .s-rule{top:-14px;left:50%;right:auto;width:min(430px,58vw);height:2px;opacity:0;transform:translateX(-50%) scaleX(0);
+    background:linear-gradient(90deg,transparent,#ff7a1a 22%,#ffb340 50%,#ff7a1a 78%,transparent);will-change:transform,opacity}
+  #splash .s-tap{top:12px;font-weight:700;font-size:clamp(16px,min(2vw,4.6vh),23px);letter-spacing:.24em;text-indent:.24em;color:#ffb340;
+    text-shadow:0 0 16px rgba(255,122,26,.45),0 2px 10px rgba(0,0,0,.8);animation:sTap 2.1s ease-in-out infinite;will-change:transform,opacity}
+  @keyframes sTap{0%,100%{opacity:.55;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+  @media (max-aspect-ratio:3/4){
+    #splash{--w:min(88vw,60vh,620px);--top:41%}
+    #splash .s-name{font-size:clamp(24px,7vw,40px);letter-spacing:.09em;text-indent:.09em}
+    #splash .s-rule{width:72vw}
+  }
+  @media (max-height:500px){
+    #splash{--w:min(52vw,80vh,760px);--top:42%}
+    #splash .s-name{font-size:clamp(23px,7.6vh,40px)}
+    #splash .s-tap{top:7px}
+    #splash .s-rule{top:-9px}
+  }
+
+
+  /* B deep hangar: layered parallax background.
+     Vanishing point at 50% / 55.2% (landscape), where the folded logo first
+     appears; layers scale around it, near more than far. */
+  #splash .s-world{position:absolute;inset:0;pointer-events:none;will-change:transform}
+  #splash .s-layer{position:absolute;inset:0;pointer-events:none;background-size:cover;background-position:center;
+    transform-origin:50% 55.2%;will-change:transform,opacity}
+  #splash .s-far{z-index:0;background-color:#03060d;background-image:url(images/hangar-far.webp)}
+  #splash .s-farlit{z-index:1;background-image:url(images/hangar-far-lit.webp);transform:scale(1.05);opacity:0}
+  #splash .s-mid{z-index:2;background-image:url(images/hangar-mid.webp)}
+  #splash .s-midlit{z-index:3;background-image:url(images/hangar-mid-lit.webp);transform:scale(1.22);opacity:0}
+  #splash .s-near{z-index:4;background-image:url(images/hangar-near.webp)}
+  #splash .s-shade{z-index:5;background:
+    radial-gradient(ellipse 78% 64% at 50% 46%,transparent 0 52%,rgba(2,6,13,.38) 84%,rgba(1,3,8,.72) 100%),
+    linear-gradient(to top,rgba(0,0,0,.34),transparent 40%)}
+  /* lamp glows along both rows. Positions are image coordinates (--ix/--iy,
+     measured on the background plate) mapped through the same cover scaling
+     and center crop the background uses, so they stay on the lamps at any
+     screen ratio: imgW/imgH are the displayed image size under cover. */
+  #splash .s-lamps{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;
+    transform-origin:50% 55.2%;will-change:transform,opacity;
+    --imgw:max(100vw,calc(100vh*2.1025));--imgh:max(100vh,calc(100vw/2.1025))}
+  #splash .s-lamps i{position:absolute;opacity:.12;transform:translate(-50%,-15%) scale(.75);
+    transform-origin:50% 15%;will-change:transform,opacity;aspect-ratio:5/13;
+    left:calc((100vw - var(--imgw))*.5 + var(--ix)*var(--imgw));
+    top:calc((100vh - var(--imgh))*.5 + var(--iy)*var(--imgh));
+    width:calc(var(--iw)*var(--imgw));
+    background:
+      radial-gradient(ellipse 36% 15% at 50% 15%,rgba(255,220,164,.92),rgba(255,132,42,.45) 48%,transparent 72%),
+      linear-gradient(to bottom,transparent 12%,rgba(255,142,52,.55) 30%,rgba(255,120,40,.14) 80%,transparent);
+    background-size:100% 100%,14% 100%;background-position:center,center;background-repeat:no-repeat}
+  #splash .s-lamps i:nth-child(1){--ix:.171;--iy:.661;--iw:.029}
+  #splash .s-lamps i:nth-child(2){--ix:.829;--iy:.661;--iw:.029}
+  #splash .s-lamps i:nth-child(3){--ix:.279;--iy:.643;--iw:.024}
+  #splash .s-lamps i:nth-child(4){--ix:.721;--iy:.643;--iw:.024}
+  #splash .s-lamps i:nth-child(5){--ix:.335;--iy:.635;--iw:.019}
+  #splash .s-lamps i:nth-child(6){--ix:.665;--iy:.635;--iw:.019}
+  #splash .s-lamps i:nth-child(7){--ix:.370;--iy:.631;--iw:.016}
+  #splash .s-lamps i:nth-child(8){--ix:.630;--iy:.631;--iw:.016}
+  #splash .s-lamps i:nth-child(9){--ix:.392;--iy:.628;--iw:.013}
+  #splash .s-lamps i:nth-child(10){--ix:.608;--iy:.628;--iw:.013}
+  #splash .s-lamps i:nth-child(11){--ix:.407;--iy:.626;--iw:.011}
+  #splash .s-lamps i:nth-child(12){--ix:.593;--iy:.626;--iw:.011}
+  /* warm flash behind the logo at the 2.1s climax */
+  #splash .s-flash{position:absolute;left:50%;top:var(--top);z-index:7;pointer-events:none;opacity:0;
+    width:calc(var(--w)*1.7);height:calc(var(--w)*1.15);transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(255,176,84,.8) 0,rgba(255,116,32,.38) 40%,transparent 76%);
+    will-change:opacity}
+  #splash .s-stage{z-index:8}
+  #splash .s-stage svg{z-index:2;transform:translateY(10px) scale(.96);opacity:.78;
+    filter:drop-shadow(0 20px 18px rgba(0,0,0,.68)) drop-shadow(0 0 10px rgba(185,214,245,.2))}
+  /* cold point of light in the fog before the logo resolves */
+  #splash .s-point{position:absolute;left:50%;top:50%;z-index:1;width:36%;aspect-ratio:1;border-radius:50%;
+    pointer-events:none;opacity:.8;transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(235,248,255,.95) 0,rgba(150,210,240,.45) 34%,transparent 68%);
+    animation:sPoint 2.6s ease-in-out infinite;will-change:transform,opacity}
+  @keyframes sPoint{0%,100%{opacity:.55}50%{opacity:.9}}
+  /* faint orange exhaust while approaching, and the exit flame */
+  #splash .s-flame,#splash .s-flame2{position:absolute;left:50%;top:86%;z-index:1;width:17%;height:40%;
+    pointer-events:none;transform:translate(-50%,0);transform-origin:50% 8%;will-change:transform,opacity;
+    background:radial-gradient(ellipse 50% 42% at 50% 16%,rgba(255,226,170,.95) 0,rgba(255,150,52,.72) 36%,rgba(255,96,24,.34) 58%,transparent 74%)}
+  #splash .s-flame{opacity:.18}
+  #splash .s-flame2{opacity:0;width:20%;height:62%;top:82%}
+  /* thick steel plate: white face, narrow bright edge, dark side, layer shadows */
+  #splash .s-logo polygon{stroke:rgba(248,251,255,.5);stroke-width:2}
+  #splash .s-logo .v1,#splash .s-logo .v2,#splash .s-logo .v3{fill:url(#sMetalB)}
+  #splash .s-logo .spine{fill:#ffffff}
+  #splash .s-logo .s-side{fill:#131e2c;stroke:none}
+  #splash .s-logo .v3.r:not(.s-side){filter:drop-shadow(-6px 8px 6px rgba(2,6,12,.55))}
+  #splash .s-logo .v3.l:not(.s-side){filter:drop-shadow(6px 8px 6px rgba(2,6,12,.55))}
+  #splash .s-logo .v2.r:not(.s-side){filter:drop-shadow(-4px 6px 5px rgba(2,6,12,.5))}
+  #splash .s-logo .v2.l:not(.s-side){filter:drop-shadow(4px 6px 5px rgba(2,6,12,.5))}
+  #splash .s-foot{z-index:9}
+  @media (max-aspect-ratio:3/4){
+    #splash .s-layer,#splash .s-lamps{transform-origin:50% 53.2%}
+    #splash .s-far{background-image:url(images/hangar-far-p.webp)}
+    #splash .s-farlit{background-image:url(images/hangar-far-lit-p.webp)}
+    #splash .s-mid{background-image:url(images/hangar-mid-p.webp)}
+    #splash .s-midlit{background-image:url(images/hangar-mid-lit-p.webp)}
+    #splash .s-near{display:none}
+    /* portrait plate reframed: taller layer, bottom anchored, so the cold
+       light point at image y .577 lands at 53.2% of the screen, exactly
+       where the folded logo starts; guide lines converge there too */
+    #splash .s-layer{top:-10.6vh;height:110.6vh;transform-origin:50% 57.7%}
+    #splash .s-lamps{--imgw:calc(110.6vh*.5625);--imgh:110.6vh}
+    #splash .s-lamps i{top:calc(-10.6vh + var(--iy)*var(--imgh))}
+    #splash .s-lamps i:nth-child(1){--ix:.089;--iy:.622;--iw:.072}
+    #splash .s-lamps i:nth-child(2){--ix:.911;--iy:.622;--iw:.072}
+    #splash .s-lamps i:nth-child(3){--ix:.200;--iy:.613;--iw:.060}
+    #splash .s-lamps i:nth-child(4){--ix:.800;--iy:.613;--iw:.060}
+    #splash .s-lamps i:nth-child(5){--ix:.270;--iy:.609;--iw:.047}
+    #splash .s-lamps i:nth-child(6){--ix:.730;--iy:.609;--iw:.047}
+    #splash .s-lamps i:nth-child(7){--ix:.310;--iy:.607;--iw:.040}
+    #splash .s-lamps i:nth-child(8){--ix:.690;--iy:.607;--iw:.040}
+    #splash .s-lamps i:nth-child(9){--ix:.340;--iy:.604;--iw:.033}
+    #splash .s-lamps i:nth-child(10){--ix:.660;--iy:.604;--iw:.033}
+    #splash .s-lamps i:nth-child(11){--ix:.365;--iy:.602;--iw:.028}
+    #splash .s-lamps i:nth-child(12){--ix:.635;--iy:.602;--iw:.028}
+    #splash .s-tap{top:16vh}
+  }
+
+  /* SPLASH END (css) */
+</style>
+</head>
+<body>
+<!-- DEMO --><div class="demo-menu">HOME MENU</div><button class="demo-replay" type="button">Replay</button>
+
+<script>
+/* SPLASH START (js) */
+(function(){
+  "use strict";
+  /* ---------- FIXED: logo. Do not move any point. r = right half, l = left half ---------- */
+  var LOGO='<polygon class="v3 r" points="616.0,13.2 968.1,435.3 1180.0,300.0"/>'+
+    '<polygon class="v3 l" points="564.0,13.2 211.9,435.3 0.0,300.0"/>'+
+    '<polygon class="v2 r" points="627.1,62.5 805.3,462.3 944.9,443.3"/>'+
+    '<polygon class="v2 l" points="552.9,62.5 374.7,462.3 235.1,443.3"/>'+
+    '<polygon class="v1 r" points="614.2,75.1 710.0,475.2 787.7,464.6"/>'+
+    '<polygon class="v1 l" points="565.8,75.1 470.0,475.2 392.3,464.6"/>'+
+    '<polygon class="spine r" points="594.5,44.6 700.5,487.1 594.5,820.8"/>'+
+    '<polygon class="spine l" points="585.5,44.6 479.5,487.1 585.5,820.8"/>';
+  var LEAD=1, FULL=2.1, FLY=3.5, END=4.1;
+  var el=null, snd=null, opt={}, timer=0, t0=0, anims=[], phase='';
+
+  /* ---------- DESIGN: markup. Keep .s-logo with LOGO inside, .s-name and .s-tap ---------- */
+  var HTML='<span class="s-world">'+
+    '<span class="s-layer s-far"></span><span class="s-layer s-farlit"></span>'+
+    '<span class="s-layer s-mid"></span><span class="s-layer s-midlit"></span>'+
+    '<span class="s-layer s-near"></span><span class="s-shade"></span>'+
+    '<span class="s-lamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>'+
+    '<span class="s-flash"></span>'+
+    '<span class="s-stage"><span class="s-point"></span><span class="s-flame"></span><span class="s-flame2"></span>'+
+    '<svg viewBox="0 0 1180 835" aria-hidden="true"><defs><linearGradient id=\"sMetalB\" gradientUnits=\"userSpaceOnUse\" x1=\"590\" y1=\"0\" x2=\"590\" y2=\"835\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\".42\" stop-color=\"#f2f7fc\"/><stop offset=\".76\" stop-color=\"#cfdeec\"/><stop offset=\"1\" stop-color=\"#eef5fb\"/></linearGradient></defs><g class="s-logo">'+LOGO+'</g></svg></span>'+
+    '<span class="s-foot"><span class="s-rule"></span><span class="s-name">Ethan\u2019s <b>Tank Duel</b></span><span class="s-tap">Tap to start</span></span></span>';
+
+  /* ---------- DESIGN: before the tap ---------- */
+  function idle(){
+    /* dark side of each steel wing: a clone offset 10 units down, behind its face.
+       It carries the same classes, so scene() rotates it with the face. */
+    var logo=el.querySelector('.s-logo');
+    logo.querySelectorAll('.v1,.v2,.v3').forEach(function(n){
+      var g=document.createElementNS('http://www.w3.org/2000/svg','g');
+      g.setAttribute('transform','translate(0 10)');
+      var c=n.cloneNode();c.setAttribute('class',n.getAttribute('class')+' s-side');
+      g.appendChild(c);logo.insertBefore(g,n);
+    });
+    el.querySelectorAll('.v1,.v2,.v3').forEach(function(n){n.style.opacity=0});
+    el.querySelector('.s-logo').style.opacity=.3;
+    el.querySelector('.s-stage').style.transform=depth(16);
+  }
+  /* ---------- DESIGN: after the tap. A(selector, keyframes, start, duration, easing), in seconds ---------- */
+  /* DESIGN: the approach. Real perspective: size = 1 / distance, so it creeps first and swells at the end */
+  function depth(z){var k=1/z;return 'translate(-50%,-50%) translateY('+(13*(1-k)).toFixed(2)+'vh) scale('+k.toFixed(4)+')'}
+  function scene(){
+    function L(q,f,t,d,e){A(q,f,t+LEAD,d,e)}        // L = A, but one second later (after the approach)
+    var fly=[],i,u;
+    for(i=0;i<=24;i++){u=i/24;fly.push({transform:depth(1+15*Math.pow(1-u,2.1))})}
+    A('.s-stage',fly,0,1.95);
+    A('.s-tap',[{opacity:1},{opacity:0}],0,.16);
+    A('.s-logo',[{opacity:.3},{opacity:.55,offset:.5},{opacity:1}],0,1.6);
+    /* parallax: layers scale around the vanishing point while the logo approaches,
+       near layer most, far layer barely; all fade out over the exit (3.5-4.1) */
+    function layer(sel,smax){
+      var f=[],j,v;
+      for(j=0;j<=12;j++){v=j/12;
+        f.push({transform:'scale('+(1+(smax-1)*Math.pow(v,2.4)).toFixed(4)+')',opacity:1,offset:+(v*1.95/4.1).toFixed(4)});}
+      f.push({transform:'scale('+smax+')',opacity:1,offset:3.5/4.1});
+      f.push({transform:'scale('+(smax*1.025).toFixed(4)+')',opacity:0,offset:1});
+      A(sel,f,0,4.1);
+    }
+    layer('.s-far',1.05);
+    layer('.s-mid',1.22);
+    layer('.s-near',1.5);
+    layer('.s-lamps',1.05);
+    A('.s-shade',[{opacity:1},{opacity:0}],3.5,.6);
+    /* cold point in the fog resolves into the logo; faint exhaust until the wings open */
+    A('.s-point',[
+      {transform:'translate(-50%,-50%) scale(1)',opacity:.85},
+      {opacity:.7,offset:.55},
+      {transform:'translate(-50%,-50%) scale(.55)',opacity:0}],0,1.55);
+    A('.s-flame',[
+      {transform:'translate(-50%,0) scale(.65,.8)',opacity:.32,easing:'cubic-bezier(.3,.7,.3,1)'},
+      {transform:'translate(-50%,0) scale(1,1.15)',opacity:.62,offset:.55,easing:'cubic-bezier(.3,.7,.3,1)'},
+      {transform:'translate(-50%,0) scale(.85,.9)',opacity:.5,offset:.82,easing:'linear'},
+      {transform:'translate(-50%,0) scale(.7,.6)',opacity:0,offset:1}],0,2.0);
+    /* lamp pairs light up far to near as the logo flies past them */
+    [0,1,2,3,4,5].forEach(function(p){
+      A('.s-lamps i:nth-child('+(2*p+1)+'),.s-lamps i:nth-child('+(2*p+2)+')',[
+        {transform:'translate(-50%,-15%) scale(.75)',opacity:.12},
+        {transform:'translate(-50%,-15%) scale(1.25)',opacity:.88,offset:.35},
+        {transform:'translate(-50%,-15%) scale(1)',opacity:.36}],.28+(5-p)*.21,.55,'cubic-bezier(.25,.7,.3,1)');
+    });
+    /* 2.1 climax: warm flash behind the logo, whole hangar lit, one short shake.
+       Peak at 2.10, gone by 2.50. */
+    A('.s-flash',[{opacity:0},{opacity:.62,offset:.2},{opacity:0}],2.0,.5);
+    A('.s-farlit,.s-midlit',[{opacity:0},{opacity:.92,offset:.2},{opacity:0}],2.0,.5);
+    A('.s-world',[
+      {transform:'translate(0,0)'},
+      {transform:'translate(3px,-2px)',offset:.18},
+      {transform:'translate(-3px,1px)',offset:.38},
+      {transform:'translate(2px,2px)',offset:.58},
+      {transform:'translate(-1px,-1px)',offset:.78},
+      {transform:'translate(0,0)'}],2.08,.26);
+    /* heavy plate: small approach, a 2px settle after the last lock, dead still hold,
+       then at 3.5 it dips and accelerates up out of the screen, wings still open */
+    L('.s-stage svg',[
+      {transform:'translateY(10px) scale(.96)',opacity:.78,easing:'cubic-bezier(.65,0,.2,1)'},
+      {transform:'translateY(0) scale(1)',opacity:1,offset:.36,easing:'cubic-bezier(.3,.7,.3,1)'},
+      {transform:'translateY(2px) scale(.998)',opacity:1,offset:.4,easing:'cubic-bezier(.3,.7,.3,1)'},
+      {transform:'translateY(0) scale(1)',opacity:1,offset:.45,easing:'linear'},
+      {transform:'translateY(0) scale(1)',opacity:1,offset:.82,easing:'cubic-bezier(.3,.7,.3,1)'},
+      {transform:'translateY(14px) scale(.995)',opacity:1,offset:.86,easing:'cubic-bezier(.55,0,.9,.45)'},
+      {transform:'translateY(-125vh) scale(1.05)',opacity:1,offset:1}],0,3.05);
+    /* exit flame: ignites on the dip, trails the logo up and out */
+    A('.s-flame2',[
+      {transform:'translate(-50%,0) scale(.8,.7)',opacity:0,easing:'linear'},
+      {transform:'translate(-50%,14px) scale(.95,1.2)',opacity:.6,offset:.1,easing:'cubic-bezier(.3,.7,.3,1)'},
+      {transform:'translate(-50%,10px) scale(1.05,1.8)',opacity:1,offset:.24,easing:'cubic-bezier(.55,0,.9,.45)'},
+      {transform:'translate(-50%,-54vh) scale(1,2.2)',opacity:.95,offset:.72,easing:'linear'},
+      {transform:'translate(-50%,-108vh) scale(.9,2.5)',opacity:0,offset:1}],3.5,.6);
+    /* steel wings swing out at 1.50 / 1.73 / 1.95 and lock with a 1-degree overshoot,
+       inner first, outer last at 2.10; they stay open for the exit */
+    [['.v1',14,.5,.92],['.v2',27,.73,1.05],['.v3',42,.95,1.1]].forEach(function(w){
+      [['.r',1],['.l',-1]].forEach(function(s){
+        var start=w[2],dur=3.05-start;
+        L(w[0]+s[0],[
+          {transform:'rotate('+(w[1]*s[1])+'deg)',opacity:0,offset:0,easing:'cubic-bezier(.3,.75,.22,1)'},
+          {transform:'rotate('+(-1*s[1])+'deg)',opacity:1,offset:(w[3]-.04-start)/dur,easing:'cubic-bezier(.3,.7,.3,1)'},
+          {transform:'rotate(0deg)',opacity:1,offset:(w[3]-start)/dur,easing:'linear'},
+          {transform:'rotate(0deg)',opacity:1,offset:1}],start,dur);
+      });
+    });
+    /* title is stamped in during the hold */
+    L('.s-name',[
+      {transform:'translateY(9px) scale(1.05)',opacity:0,easing:'cubic-bezier(.7,0,.2,1)'},
+      {transform:'translateY(0) scale(1)',opacity:1,offset:.13,easing:'linear'},
+      {transform:'translateY(0) scale(1)',opacity:1,offset:.7,easing:'cubic-bezier(.5,0,.8,.4)'},
+      {transform:'translateY(-10px) scale(.99)',opacity:0,offset:1}],1.2,1.85);
+    L('.s-rule',[
+      {transform:'translateX(-50%) scaleX(0)',opacity:0,easing:'cubic-bezier(.7,0,.2,1)'},
+      {transform:'translateX(-50%) scaleX(1)',opacity:1,offset:.15,easing:'linear'},
+      {transform:'translateX(-50%) scaleX(1)',opacity:1,offset:.7,easing:'linear'},
+      {transform:'translateX(-50%) scaleX(.6)',opacity:0,offset:1}],1.26,1.79);
+  }
+  /* ---------- DESIGN: device asks for reduced motion: open logo and title, no movement ---------- */
+  function still(){
+    el.querySelectorAll('polygon').forEach(function(n){n.style.opacity=1});
+    el.querySelector('.s-logo').style.opacity=1;
+    el.querySelector('.s-stage').style.transform='';
+    var svg=el.querySelector('.s-stage svg');svg.style.transform='none';svg.style.opacity=1;
+    el.querySelectorAll('.s-far,.s-mid,.s-near,.s-shade').forEach(function(n){n.style.opacity=1});
+    el.querySelectorAll('.s-farlit,.s-midlit,.s-flash,.s-flame,.s-flame2,.s-point').forEach(function(n){n.style.opacity=0;n.style.animation='none'});
+    el.querySelectorAll('.s-lamps i').forEach(function(n){n.style.opacity=.3});
+    var name=el.querySelector('.s-name');name.style.opacity=1;name.style.transform='none';
+    var rule=el.querySelector('.s-rule');rule.style.opacity=1;rule.style.transform='translateX(-50%) scaleX(1)';
+    el.querySelector('.s-tap').style.display='none';
+  }
+
+  /* ---------- FIXED from here on ---------- */
+  function A(sel,frames,start,dur,ease){
+    el.querySelectorAll(sel).forEach(function(n){anims.push(n.animate(frames,{delay:start*1000,duration:dur*1000,easing:ease||'linear',fill:'both'}))});
+  }
+  function jet(c,dest,t,lead){                  // comes straight at us out of the distance, then a short burst
+    var n=c.sampleRate*(3.6+lead)|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0),l=0,i,w,src=[];
+    for(i=0;i<n;i++){w=Math.random()*2-1;l=.97*l+.03*w;d[i]=w*.35+l*2.2}
+    var mix=c.createGain(),lim=c.createDynamicsCompressor(),out=c.createGain();
+    lim.threshold.value=-10;lim.ratio.value=12;out.gain.value=1;mix.connect(lim);lim.connect(out);out.connect(dest);
+    function ramp(p,far,a){                       // far = value at the very start of the approach
+      p.setValueAtTime(lead?far:a[0][1],t);
+      for(var k=lead?0:1;k<a.length;k++)p.exponentialRampToValueAtTime(a[k][1],t+lead+a[k][0])}
+    function part(s,cut,g){var f=c.createBiquadFilter(),v=c.createGain();f.type='lowpass';ramp(f.frequency,cut[0],cut[1]);ramp(v.gain,g[0],g[1]);s.connect(f);f.connect(v);v.connect(mix);s.start(t);s.stop(t+lead+3.5);src.push(s)}
+    function noise(cut,g){var s=c.createBufferSource();s.buffer=b;part(s,cut,g)}
+    noise([180,[[0,420],[.7,900],[1.1,4200],[1.6,1100],[2.4,500],[2.62,3000],[3.4,300]]],[.012,[[0,.07],[.5,.17],[.9,.45],[1.1,.95],[1.5,.4],[2.4,.09],[2.62,.5],[3.4,.001]]]);
+    noise([60,[[0,90],[3.4,70]]],[.02,[[0,.12],[.9,.36],[1.25,1.3],[2.2,.3],[2.65,.8],[3.4,.001]]]);
+    var o=c.createOscillator();o.type='sawtooth';ramp(o.frequency,1500,[[0,1650],[.9,1800],[1.35,1000],[3,820]]);
+    part(o,[1200,[[0,2600],[3,2600]]],[.001,[[0,.006],[.8,.035],[1.05,.07],[1.5,.02],[2.6,.001]]]);
+    return {stop:function(){var q=c.currentTime;out.gain.setValueAtTime(out.gain.value,q);out.gain.linearRampToValueAtTime(0,q+.1);src.forEach(function(s){try{s.stop(q+.12)}catch(e){}})}};
+  }
+  function sound(lead){
+    if(opt.muted&&opt.muted())return;
+    try{
+      var a=opt.audio&&opt.audio(),c=a?a.ctx:new (window.AudioContext||window.webkitAudioContext)();
+      if(c.state!=='running'&&c.resume)c.resume();
+      snd=jet(c,a?a.out:c.destination,c.currentTime+.02,lead);
+      if(!a)snd.own=c;
+    }catch(e){snd=null}
+  }
+  function play(){
+    if(phase!=='wait')return;
+    phase='play';t0=performance.now();
+    var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    timer=setTimeout(close,calm?1100:END*1000);
+    sound(calm?0:LEAD);
+    try{calm?still():scene()}catch(e){close()}
+  }
+  function close(){
+    if(!el)return;
+    var n=el,s=snd,quick=phase!=='play'||performance.now()-t0<END*1000-60;
+    clearTimeout(timer);el=null;snd=null;phase='';
+    removeEventListener('keydown',key,true);
+    if(s&&quick)s.stop();
+    if(s&&s.own)setTimeout(function(){s.own.close&&s.own.close()},quick?300:900);
+    if(quick){n.style.transition='opacity .14s';n.style.opacity=0}
+    setTimeout(function(){n.remove();anims=[];done()},quick?160:0);   // the skipping tap cannot reach the menu
+  }
+  function done(){document.dispatchEvent(new CustomEvent('tankduel:splash-done'));if(opt.onDone)opt.onDone()}
+  function tap(e){e.preventDefault();e.stopPropagation();if(phase==='wait')play();else if(phase==='play')close()}
+  function key(e){
+    if(e.repeat||['Enter',' ','Escape'].indexOf(e.key)<0)return;
+    e.preventDefault();e.stopPropagation();if(e.key==='Escape')close();else tap(e);
+  }
+  function show(o){
+    opt=o||{};
+    try{
+      if(el){clearTimeout(timer);el.remove();if(snd)snd.stop();snd=null}
+      el=document.createElement('button');el.id='splash';el.type='button';el.setAttribute('aria-label','Tap to start');el.innerHTML=HTML;
+      anims=[];phase='wait';idle();document.body.appendChild(el);
+      el.addEventListener('click',tap);
+      ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation()})});
+      addEventListener('keydown',key,true);
+    }catch(err){if(el)el.remove();el=null;done()}   // never leave the player stuck
+  }
+  window.TankSplash={show:show,close:close,_jet:jet};   // show({ audio:()=>({ctx,out}), muted:()=>boolean, onDone:()=>{} })
+})();
+/* SPLASH END (js) */
+
+/* DEMO */
+document.querySelector('.demo-replay').onclick=function(){TankSplash.show()};
+TankSplash.show();
+</script>
+</body>
+</html>

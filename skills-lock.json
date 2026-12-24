@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "game-ui-frontend": {
+      "commit": "e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3",
+      "computedHash": "a306c0bb097a45e0e33128f033ce17caf0709b66c9bfe5660c98ceb87f00a5c9",
+      "installMode": "copy",
+      "skillPath": "plugins/game-studio/skills/game-ui-frontend/SKILL.md",
+      "source": "openai/plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

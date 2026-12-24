@@ -332,7 +332,7 @@ function wrap(socket) {
       }
       if (op !== 0x1) continue;                                        // only whole text frames are used
       let msg; try { msg = JSON.parse(body.toString('utf8')); } catch (e) { continue; }
-      if (msg && typeof msg === 'object' && c.onmsg) c.onmsg(msg);
+      if (msg && typeof msg === 'object' && c.onmsg) try { c.onmsg(msg); } catch (e) { console.error('bad message:', e.message); c.close(); }
     }
   });
   const gone = () => { if (!c.closed) { c.closed = true; if (c.onclose) c.onclose(); } };
@@ -358,7 +358,9 @@ setInterval(() => {
   for (const c of clients) {
     if (c.virtual || c.closed) continue;
     c.ping();
-    if (c.rtt && c.role !== 'line') c.send({ t: 'net', rtt: Math.round(Math.min(c.rtt, ...(c.extra || []).map(l => l.rtt || Infinity))) });
+    const best = x => Math.round(Math.min(x.rtt || 9999, ...(x.extra || []).map(l => l.rtt || Infinity)));
+    const r = c.role === 'host' && rooms.get(c.room);
+    if (c.rtt && c.role !== 'line') c.send({ t: 'net', rtt: best(c), g: r ? Object.fromEntries([...r.guests].map(([id, g]) => [id, best(g)])) : undefined });
   }
 }, 2000);
 setInterval(() => {
@@ -366,8 +368,8 @@ setInterval(() => {
     if (!r.guests.size) continue;
     const room = [...hosted].find(h => h.code === code);
     const ps = [...r.guests.values()].map(g => `${g.id.slice(-4)} ${Math.round(g.rtt || 0)}/${Math.round(g.rttMax || 0)}ms q${g.socket ? g.socket.writableLength : 0}`
-      + (g.extra && g.seq ? ` lines ${[g, ...g.extra].map(l => `${Math.round(l.rtt || 0)}/${Math.round(l.rttMax || 0)}ms held ${l.held || 0}`).join(', ')}` : ''));
-    console.log(`room ${code}${room ? ` server-run tick gap max ${Math.round(room.maxGap || 0)}ms` : ' tablet-hosted'} | ${ps.join(' | ')}`);
+      + (g.extra && g.seq ? ` lines ${[g, ...g.extra].map(l => `${Math.round(l.rtt || 0)}/${Math.round(l.rttMax || 0)}ms held ${l.held || 0}`).join(', ')}` : '') + (g.stat ? ` [${g.stat}]` : ''));
+    console.log(`room ${code}${room ? ` server-run tick gap max ${Math.round(room.maxGap || 0)}ms` : ` tablet-hosted ${r.host ? Math.round(r.host.rtt || 0) + 'ms' : 'away'}`} | ${ps.join(' | ')}`);
     for (const g of r.guests.values()) for (const l of [g, ...(g.extra || [])]) { l.rttMax = 0; l.held = 0; }
     if (room) room.maxGap = 0;
   }
@@ -417,6 +419,33 @@ function gotAck(l, n) {
     l.best = l.best ? Math.min(r, l.best + 0.05) : r;       // the line at its quickest, following slow changes
   }
 }
+// A tablet that hosts sends its snapshots the same way: on several lines, only what changed, each confirmed.
+// What changed may only touch keys that are there, and a whole snapshot has to come now and then, so nothing grows.
+function applyDiff(a, d) {
+  if (!isObj(d)) return d;
+  if (Array.isArray(d)) return d[0];
+  if (!isObj(a)) return a;
+  const out = Array.isArray(a) ? a.slice() : Object.assign({}, a);
+  for (const k of Object.keys(d)) if (k !== '__proto__' && Object.hasOwn(a, k)) out[k] = applyDiff(a[k], d[k]);
+  return out;
+}
+function fromHost(r, l, m) {
+  if (Array.isArray(m.d)) l.sinceWhole = 0;
+  else if (!l.inBase || ++l.sinceWhole > 400) { l.close(); return; }
+  l.inBase = applyDiff(l.inBase, m.d);
+  l.send({ t: 'a', n: m.n });
+  const snap = l.inBase;
+  if (!isObj(snap) || Array.isArray(snap) || r.got.includes(snap.ts)) return;     // another line was quicker
+  r.got.push(snap.ts); if (r.got.length > 90) r.got.shift();
+  for (const [id, g] of r.guests) if (!Array.isArray(m.to) || m.to.includes(id)) sendSnap(g, snap);
+}
+// a guest's message for the host; inputs go on every line the host has, and it uses the first copy
+function toHost(r, msg) {
+  const h = r.host;
+  h.send(msg);
+  if (h.multi && msg.d && Array.isArray(msg.d.i)) for (const l of h.extra) if (!l.closed && !(l.socket && l.socket.writableLength > 4096)) l.send(msg);
+}
+const canMulti = c => { c.multi = true; c.extra = []; c.tok = crypto.randomBytes(12).toString('hex'); openLine(c); tokens.set(c.tok, c); };
 const openLine = c => { c.seq = 0; c.out = []; c.base = null; c.best = 0; };
 // an input from a guest; copies that come later on another line, or older ones a stuck line lets go of, are dropped
 function freshInput(g, d) {
@@ -428,7 +457,7 @@ function freshInput(g, d) {
 
 /* ---------- rooms: code -> { host, hostKey, hostAway, guests: Map(id -> client), seen } ---------- */
 const rooms = new Map();
-const tokens = new Map();              // token -> the guest whose page may open more lines with it
+const tokens = new Map();              // token -> the player whose page may open more lines with it
 let nextId = 1;
 // A player who joins with the key their device keeps gets the same id every time, so after dropping out
 // (browser in the background, network gone) they come back as themselves. A tablet host that drops out
@@ -459,15 +488,17 @@ function onClient(c) {
         if (old && old !== c) { old.room = null; old.role = null; try { old.close(); } catch (e) {} }
         r0.host = c; r0.hostAway = 0;
         if (r0.seen && c.cookie) r0.seen.by = hash(c.cookie);
-        c.room = code; c.role = 'host';
-        c.send({ t: 'hosting', code });
+        c.room = code; c.role = 'host'; r0.got = [];
+        if (m.x === 1) canMulti(c);
+        c.send({ t: 'hosting', code, tok: c.tok, lines: c.multi ? MAX_LINES : undefined });
         for (const g of r0.guests.values()) { c.send({ t: 'guest', id: g.id }); g.send({ t: 'hostback' }); }
         return;
       }
       if (!code || r0) { c.send({ t: 'taken' }); return; }
-      rooms.set(code, { host: c, hostKey: key, hostAway: 0, guests: new Map(), seen: c.virtual ? null : newSeen(c) });
+      rooms.set(code, { host: c, hostKey: key, hostAway: 0, guests: new Map(), got: [], seen: c.virtual ? null : newSeen(c) });
       c.room = code; c.role = 'host';
-      c.send({ t: 'hosting', code });
+      if (m.x === 1 && !c.virtual) canMulti(c);
+      c.send({ t: 'hosting', code, tok: c.tok, lines: c.multi ? MAX_LINES : undefined });
       if (c.onHosting) c.onHosting(code);
     } else if (m.t === 'join' && !c.room) {
       const r = rooms.get(String(m.code));
@@ -481,7 +512,7 @@ function onClient(c) {
       r.guests.set(c.id, c);
       sawGuest(r.seen, c.id);
       c.room = String(m.code); c.role = 'guest';
-      if (m.x === 1) { c.multi = true; c.extra = []; c.tok = crypto.randomBytes(12).toString('hex'); openLine(c); tokens.set(c.tok, c); }
+      if (m.x === 1) canMulti(c);
       c.send({ t: 'joined', id: c.id, tok: c.tok, lines: c.multi ? MAX_LINES : undefined });
       if (r.host) r.host.send({ t: 'guest', id: c.id });
       else c.send({ t: 'hostaway' });
@@ -490,15 +521,21 @@ function onClient(c) {
       const g = tokens.get(String(m.tok));
       if (!g || g.closed || g.extra.length >= MAX_LINES - 1) { c.close(); return; }
       c.role = 'line'; c.main = g; openLine(c); g.extra.push(c);
-    } else if (m.t === 'a' && (c.role === 'line' || c.role === 'guest')) gotAck(c, m.n);
+    } else if (m.t === 'a' && (c.role === 'line' || c.role === 'guest' || c.role === 'host')) gotAck(c, m.n);
     else if (m.t === 'd' && c.role === 'line') {
       const g = c.main, r = g.room && rooms.get(g.room);
-      if (r && r.host && r.guests.get(g.id) === g && m.d && Array.isArray(m.d.i) && freshInput(g, m.d)) r.host.send({ t: 'from', id: g.id, d: m.d });
+      if (r && r.host && r.guests.get(g.id) === g && m.d && Array.isArray(m.d.i) && freshInput(g, m.d)) toHost(r, { t: 'from', id: g.id, d: m.d });
     } else if (m.t === 'd' && c.role === 'guest') {
       const r = rooms.get(c.room);
       if (!freshInput(c, m.d)) return;
       if (r) sawGuest(r.seen, c.id, m.d);
-      if (r && r.host) r.host.send({ t: 'from', id: c.id, d: m.d });
+      if (r && r.host) toHost(r, { t: 'from', id: c.id, d: m.d });
+    } else if (m.t === 'hs' && (c.role === 'host' || c.role === 'line')) {
+      const h = c.main || c, r = h.multi && rooms.get(h.room);
+      if (r && r.host === h) fromHost(r, c, m);
+    } else if (m.t === 'stat' && c.role === 'guest') {
+      const n = v => Math.max(0, Math.min(99999, Math.round(+v) || 0));       // how the game feels to this player, for the log
+      c.stat = `${m.d ? 'direct' : 'by server'} ${n(m.r)}ms gap ${n(m.g)}ms`;
     } else if (m.t === 'to' && c.role === 'host') {
       const r = rooms.get(c.room);
       if (!r) return;

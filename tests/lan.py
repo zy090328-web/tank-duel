@@ -19,7 +19,7 @@ async def main():
     H = await page('host'); G1 = await page('g1'); G2 = await page('g2'); G3 = await page('g3-noRTC', True)
     await H.evaluate('__tank.net.goOnline()'); await H.wait_for_timeout(500)
     items = await H.evaluate('__tank.net.netItems().map(i => i.kind)')
-    check(items[:3] == ['host', 'lan', 'join'], f'online screen offers {items}')
+    check(items[:2] == ['host', 'join'], f'online screen offers {items}')
     await H.screenshot(path='/home/claude/tests/lan_online.png')
     await H.evaluate('__tank.net.hostGame()'); await H.wait_for_timeout(1000)
     code = await H.evaluate('__tank.net.code')

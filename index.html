@@ -5355,6 +5355,18 @@ function applyDiff(a, d) {
   for (const k of Object.keys(d)) if (k !== '__proto__') out[k] = applyDiff(out[k], d[k]);
   return out;
 }
+// the other way round, for a tablet that hosts: what changed from one snapshot to the next (the same as the server's)
+const isObj = v => v !== null && typeof v === 'object';
+function snapDiff(a, b) {
+  if (!isObj(b)) return a === b ? undefined : b;
+  const arr = Array.isArray(b);
+  if (!isObj(a) || Array.isArray(a) !== arr) return [b];
+  const kb = Object.keys(b), has = Object.prototype.hasOwnProperty;
+  if (arr ? a.length !== b.length : Object.keys(a).length !== kb.length || kb.some(k => !has.call(a, k))) return [b];
+  let out;
+  for (const k of kb) { const d = snapDiff(a[k], b[k]); if (d !== undefined) (out || (out = {}))[k] = d; }
+  return out;
+}
 class RelayPeer extends Emitter {
   constructor(id, opts) {
     super();
@@ -5362,7 +5374,8 @@ class RelayPeer extends Emitter {
     this.key = ((id && typeof id === 'object' ? id : opts) || {}).rkey || '';       // (a guest passes its options first)
     this.conns = new Map(); this.opened = false; this.dead = false;
     const ws = this.ws = this._socket();
-    this.lines = []; this.base = null; this.got = [];
+    this.lines = []; this.base = null; this.got = []; this.guestRtt = {};
+    this.ready = true; this.send = str => { if (ws.readyState === 1) ws.send(str); }; this.sock = ws;
     ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } this._msg(m); };
     ws.onclose = () => {
       const wasOpen = this.opened, gone = this.dead;
@@ -5384,12 +5397,14 @@ class RelayPeer extends Emitter {
     const open = () => {
       if (this.dead || this.lines.length >= this.maxLines - 1) return;
       let ws; try { ws = this._socket(); } catch (e) { return; }
-      const line = { base: null, close: () => ws.close(), send: str => { if (ws.readyState === 1 && ws.bufferedAmount < 4096) ws.send(str); }, ready: false };
+      const line = { base: null, sock: ws, close: () => ws.close(), send: str => { if (ws.readyState === 1 && ws.bufferedAmount < 4096) ws.send(str); }, ready: false };
       this.lines.push(line);
       ws.onmessage = ev => {
         let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
         if (m.t === 'hello') { ws.send(JSON.stringify({ t: 'line', tok: this.tok })); line.ready = true; }
         else if (m.t === 's') this._snap(line, m, str => ws.send(str));
+        else if (m.t === 'a') this._acked(line, m.n);
+        else if (m.t === 'from') this._msg(m);
       };
       ws.onclose = () => { this.lines = this.lines.filter(l => l !== line); if (!this.dead) setTimeout(open, 3000); };
     };
@@ -5403,6 +5418,27 @@ class RelayPeer extends Emitter {
     this.got.push(ts); if (this.got.length > 90) this.got.shift();
     if (host && host.open) host.emit('data', { s: line.base });
   }
+  // a tablet that hosts: a snapshot for the guests in `to` (all if null) that have no direct link
+  hostSnap(snap, to) {
+    if (!this.tok) { if (to) for (const id of to) this._send({ t: 'to', id, d: { s: snap } }); else this.broadcast({ s: snap }); return; }
+    this._moreLines();
+    const now = performance.now();
+    for (const l of [this, ...this.lines]) {
+      if (!l.ready || l.sock.readyState !== 1) continue;
+      if (!l.out) { l.out = []; l.seq = 0; l.sent = null; l.best = 0; }
+      const wait = l.out.length ? now - l.out[0].at : 0;
+      if (l.out.length >= 60 || l.sock.bufferedAmount > 16384 || wait > Math.max(250, (l.best || 300) * 1.4 + 80)) continue;    // stuck: nothing new until it recovers
+      l.seq++; l.out.push({ n: l.seq, at: now });
+      const d = l.sent && l.seq % 300 ? snapDiff(l.sent, snap) : [snap];
+      l.sent = snap;
+      l.sock.send(JSON.stringify({ t: 'hs', n: l.seq, d: d === undefined ? {} : d, to: to || undefined }));
+    }
+  }
+  _acked(l, n) {
+    if (!l.out) return;
+    const now = performance.now();
+    while (l.out.length && l.out[0].n <= n) { const r = now - l.out.shift().at; l.best = l.best ? Math.min(r, l.best + 0.05) : r; }
+  }
   input(d) {
     const str = JSON.stringify({ t: 'd', d });
     if (this.ws.readyState === 1 && this.ws.bufferedAmount < 4096) this.ws.send(str);
@@ -5412,10 +5448,11 @@ class RelayPeer extends Emitter {
     const host = this.conns.get('host');
     switch (m.t) {
       case 'hello':
-        if (this.want) this._send({ t: 'host', code: this.want, key: this.key });
+        if (this.want) this._send({ t: 'host', code: this.want, key: this.key, x: HEADLESS ? undefined : 1 });
         else { this.opened = true; this.emit('open', m.id); }
         break;
-      case 'hosting': this.opened = true; this.emit('open', PEER_PREFIX + m.code); break;
+      case 'a': this._acked(this, m.n); break;
+      case 'hosting': this.opened = true; this.tok = m.tok || ''; this.maxLines = clamp(m.lines | 0, 1, 4); this.emit('open', PEER_PREFIX + m.code); break;
       case 'taken': this.emit('error', { type: 'unavailable-id' }); break;
       case 'guest': {
         const c = new RelayConn(this, m.id);
@@ -5433,7 +5470,7 @@ class RelayPeer extends Emitter {
       case 'nogame': case 'full': this.emit('error', { type: 'peer-unavailable' }); break;
       case 'd': if (host && host.open) host.emit('data', m.d); break;
       case 'hostleft': if (host) { this.conns.delete('host'); host._close(); } break;
-      case 'net': netRttMs = +m.rtt || 0; break;      // round trip measured by the server, network only
+      case 'net': netRttMs = +m.rtt || 0; if (isObj(m.g)) this.guestRtt = m.g; break;      // round trip measured by the server, network only
     }
   }
   connect(id) {
@@ -5459,6 +5496,8 @@ function goOnline() { state = 'online'; stateT = 0; netMsg = ''; loadTransport()
 
 function forgetGame() { lastGame = null; try { localStorage.removeItem('tankduel-last'); } catch (e) {} }
 function netLeave() {
+  startWhenLinked = false;
+  if (move) { const m = move; move = null; try { if (m.old) m.old.destroy(); } catch (e) {} }
   rejoinAt = 0; awaySince = 0; hostAwayMsg = false;
   try { if (mode === 'guest' && hostConn && hostConn.open) hostConn.send({ c: 'bye' }); } catch (e) {}     // leaving on purpose: the host frees the seat now
   try { for (const g of guests.values()) { g.conn.close(); if (g.pc) g.pc.close(); } } catch (e) {}
@@ -5571,6 +5610,8 @@ function hostData(id, d) {
   if (!Array.isArray(d.i)) return;
   g.lastAt = performance.now();
   if (g.away && (g.conn.open || linkOpen(g.u))) g.away = 0;
+  // the same input comes over several lines: only the first copy counts (a much older time: the page was loaded again)
+  if (typeof d.p === 'number' && isFinite(d.p)) { if (d.p <= g.lastP && d.p > g.lastP - 5000) return; g.lastP = d.p; }
   if (typeof d.p === 'number' && isFinite(d.p)) g.echo = Math.round(d.p * 10) / 10;
   g.inp = [num(d.i[0], -1, 1), num(d.i[1], -1, 1), num(d.i[2], 0, 1)];
   const f = Math.floor(num(d.i[3], 0, 1e9));
@@ -5632,12 +5673,18 @@ function hostStep(dt) {
   if (netAcc > rate) netAcc = 0;
   if (!guests.size) return;
   const g = buildSnap();
-  const direct = [...guests.values()].filter(x => linkOpen(x.u));
-  if (peer && peer.broadcast && !direct.length) { peer.broadcast({ s: g }); return; }
-  const str = direct.length ? JSON.stringify({ s: g }) : null;
-  for (const x of guests.values()) {
-    try { if (linkOpen(x.u)) x.u.send(str); else if (x.conn.open) x.conn.send({ s: g }); } catch (e) {}
+  if (HEADLESS || !usingRelay) { if (peer && peer.broadcast) peer.broadcast({ s: g }); else for (const x of guests.values()) try { if (x.conn.open) x.conn.send({ s: g }); } catch (e) {} return; }
+  let str = null; const rest = [];
+  for (const [id, x] of guests) {
+    if (linkOpen(x.u) && x.u.bufferedAmount < 65536) try { x.u.send(str || (str = JSON.stringify({ s: g }))); } catch (e) {}
+    if (!guestDirect(x)) {
+      if (x.conn.open) rest.push(id);
+      // no direct link, or it went quiet: try again, less and less often
+      if (HAS_RTC && x.conn.open && !x.away && x.tries < 12 && now - Math.max(x.triedAt || 0, x.directAt || 0) > Math.min(LINK_WAIT + x.tries * 1500, 20000)) hostDirect(id, x);
+    }
   }
+  if (rest.length && peer) peer.hostSnap(g, rest.length === guests.size ? null : rest);
+  if (startWhenLinked) { if (!hostInLobby()) startWhenLinked = false; else hostGo(); }
 }
 const r1 = v => Math.round(v * 10) / 10;
 function buildSnap() {
@@ -5759,7 +5806,10 @@ document.addEventListener('visibilitychange', () => {
 function onHostData(d) {
       if (!d || typeof d !== 'object') return;
       if (d.sig) { guestSignal(d.sig); return; }
+      if (typeof d.mv === 'string' && /^[0-9]{4}$/.test(d.mv)) { if (!dedicatedGame && d.mv !== netCode) joinGame(d.mv); return; }    // the host takes everyone to a quicker room
       if (!d.s || typeof d.s !== 'object') return;
+      for (let i = snaps.length - 1; i >= 0 && snaps[i].ts >= d.s.ts; i--) if (snaps[i].ts === d.s.ts) return;      // came the other way already
+      if (lastArrival) gapMax = Math.max(gapMax, performance.now() - lastArrival);
       lastArrival = performance.now(); awaySince = 0; hostAwayMsg = false;
       const ts = typeof d.s.ts === 'number' && isFinite(d.s.ts) ? d.s.ts : lastArrival;
       // place each snapshot on the host's own timeline, so bunched or late arrivals don't jerk the picture
@@ -5792,33 +5842,88 @@ function onHostData(d) {
    answer inside mainland China with ones that answer elsewhere. When no link forms, everything
    keeps going through the server as before. */
 const HAS_RTC = typeof RTCPeerConnection !== 'undefined';
-const ICE = { iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.qq.com:3478', 'stun:stun.chat.bilibili.com:3478'] },
+const ICE = { iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.hitv.com:3478', 'stun:stun.chat.bilibili.com:3478'] },
                            { urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
 let gpc = null, gU = null, gR = null, gPending = [];   // guest's side of the link
 const linkOpen = ch => !!ch && ch.readyState === 'open';
-// in a game hosted by this tablet, a player with no direct link plays through the server and back: say so before starting
-function slowGuest() {
+// a link can go dead long before the browser says so (a phone changing network): it only counts while things arrive on it
+const LINK_QUIET = 900;
+const guestDirect = g => linkOpen(g.u) && performance.now() - (g.directAt || 0) < LINK_QUIET;      // host: this guest
+const hostDirectOk = () => linkOpen(gU) && linkOpen(gR) && performance.now() - gDirectAt < LINK_QUIET;   // guest
+let gDirectAt = 0, gapMax = 0, statAt = 0;
+const LINK_WAIT = 7000;           // how long a first try at a direct link gets
+const notDirect = () => [...guests.values()].filter(g => !g.away && !guestDirect(g));
+function linkNote() {
   if (mode !== 'host' || !usingRelay || HEADLESS) return '';
-  const now = performance.now(), n = [...guests.values()].filter(g => !g.away && !linkOpen(g.u) && now - g.since > 8000).length;
-  return n ? `${n === 1 ? 'A player is' : n + ' players are'} not on this Wi-Fi and will lag. Leave → Create a game.` : '';
+  if (move) return 'Switching everyone to the faster route…';
+  const no = notDirect(), now = performance.now();
+  if (!no.length) return startWhenLinked ? 'Starting…' : '';
+  return no.some(g => now - g.since < LINK_WAIT) ? 'Finding the fastest link to each player…' : '';
+}
+// START in a room this tablet hosts. Everyone linked straight to it: play here. Otherwise compare the slowest player's way
+// through the server to this tablet with playing on the server itself, and take the room there if that is clearly quicker.
+let startWhenLinked = false, move = null;
+function hostGo() {
+  if (move) return;
+  if (!usingRelay || HEADLESS || !hostInLobby()) { hostStart(); return; }
+  const no = notDirect(), now = performance.now();
+  if (HAS_RTC && no.some(g => now - g.since < LINK_WAIT)) { startWhenLinked = true; return; }     // hostStep comes back to it
+  startWhenLinked = false;
+  const rtt = peer && peer.guestRtt || {}, of = id => +rtt[id] || 300, mine = netRttMs || 300;
+  const slow = [...guests].filter(([, g]) => no.includes(g)).map(([id]) => of(id));
+  if (slow.length && Math.max(mine, ...[...guests.keys()].map(of)) < 0.75 * (Math.max(...slow) + mine)) moveToServer();
+  else hostStart();
+}
+async function moveToServer() {
+  const m = move = { old: null, people: 1 + [...guests.values()].filter(g => !g.away).length, bots: lobbyBots, go: !pickTeams(), code: '', at: 0 };
+  try {
+    const r = await fetch('create', { method: 'POST' }), j = await r.json();
+    if (!r.ok || !/^[0-9]{4}$/.test(j.code || '')) throw new Error('no code');
+    m.code = j.code;
+  } catch (e) { if (move === m) { move = null; if (hostInLobby()) hostStart(); } return; }
+  if (move !== m || !hostInLobby() || !peer) { if (move === m) move = null; return; }
+  // the old room stays until this tablet leads the new one; then its guests are told where to go
+  m.old = peer; peer = null; move = null;
+  for (const g of guests.values()) if (g.pc) setTimeout(() => { try { g.pc.close(); } catch (e) {} }, 4000);
+  guests.clear();
+  joinGame(m.code);
+  move = m;
+}
+function moveStep() {
+  const m = move, now = performance.now();
+  if (!m || !m.old || state !== 'guestWait') return;
+  if (!m.at) {
+    if (!isLeader) return;
+    m.at = now;
+    if (m.bots) sendCmd('bots', m.bots);
+    m.old.broadcast({ mv: m.code });
+    return;
+  }
+  const here = lobbySeats().filter(id => !isBotId(id)).length;
+  if (now - m.at < 1200 || (here < m.people && now - m.at < 9000)) return;
+  move = null;
+  try { m.old.destroy(); } catch (e) {}
+  if (m.go && here >= m.people) sendCmd('start');
 }
 function hostDirect(id, g) {
   if (!usingRelay || HEADLESS || !HAS_RTC) return;
   let pc;
+  if (g.pc) try { g.pc.close(); } catch (e) {}
+  g.u = null; g.triedAt = performance.now(); const k = g.tries = (g.tries || 0) + 1;       // k: which try a reply belongs to
   try { pc = new RTCPeerConnection(ICE); } catch (e) { return; }
   g.pc = pc; g.pending = [];
   const u = pc.createDataChannel('u', { ordered: false, maxRetransmits: 0 });   // snapshots: newest wins, never wait
   const r = pc.createDataChannel('r');                                           // the guest's input and requests
-  u.onopen = () => { g.u = u; };
+  u.onopen = () => { if (g.pc === pc) { g.u = u; g.directAt = performance.now(); } };
   u.onclose = () => { if (g.u === u) g.u = null; if (!g.conn.open && guests.get(id) === g && !g.away) { g.away = performance.now(); g.inp = [0, 0, 0]; } };   // away, not gone
-  r.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } hostData(id, m); };
-  pc.onicecandidate = e => { if (e.candidate) try { g.conn.send({ sig: { c: e.candidate.toJSON() } }); } catch (x) {} };
+  r.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (guests.get(id) !== g) return; g.directAt = performance.now(); hostData(id, m); };
+  pc.onicecandidate = e => { if (e.candidate) try { g.conn.send({ sig: { c: e.candidate.toJSON(), k } }); } catch (x) {} };
   pc.createOffer().then(o => pc.setLocalDescription(o))
-    .then(() => g.conn.send({ sig: { d: pc.localDescription.toJSON() } })).catch(() => {});
+    .then(() => g.conn.send({ sig: { d: pc.localDescription.toJSON(), k } })).catch(() => {});
 }
 function hostSignal(g, sig) {
   const pc = g.pc;
-  if (!pc) return;
+  if (!pc || (sig.k !== undefined && sig.k !== g.tries)) return;
   if (sig.d && sig.d.type === 'answer') {
     pc.setRemoteDescription(sig.d).then(() => { for (const c of g.pending) pc.addIceCandidate(c).catch(() => {}); g.pending = []; }).catch(() => {});
   } else if (sig.c) {
@@ -5829,13 +5934,14 @@ function guestSignal(sig) {
   if (!HAS_RTC) return;
   if (sig.d && sig.d.type === 'offer') {
     closeGuestLink();
+    const k = sig.k, live = () => gpc === pc;
     try { gpc = new RTCPeerConnection(ICE); } catch (e) { gpc = null; return; }
-    const pc = gpc;
+    var pc = gpc;
     pc.ondatachannel = ev => {
       const ch = ev.channel;
       if (ch.label === 'u') {
-        ch.onopen = () => { gU = ch; jitter = 5; clockInit = false; };   // a new, faster path: measure afresh
-        ch.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch (e) { return; } onHostData(d); };
+        ch.onopen = () => { if (!live()) return; gU = ch; gDirectAt = performance.now(); jitter = 5; clockInit = false; };   // a new, faster path: measure afresh
+        ch.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch (e) { return; } if (!live()) return; gDirectAt = performance.now(); onHostData(d); };
         ch.onclose = () => {
           if (gU !== ch) return;
           gU = null;
@@ -5846,10 +5952,10 @@ function guestSignal(sig) {
         gR = ch;
       }
     };
-    pc.onicecandidate = e => { if (e.candidate && hostConn) try { hostConn.send({ sig: { c: e.candidate.toJSON() } }); } catch (x) {} };
+    pc.onicecandidate = e => { if (e.candidate && hostConn) try { hostConn.send({ sig: { c: e.candidate.toJSON(), k } }); } catch (x) {} };
     pc.setRemoteDescription(sig.d)
       .then(() => pc.createAnswer()).then(a => pc.setLocalDescription(a))
-      .then(() => { hostConn.send({ sig: { d: pc.localDescription.toJSON() } }); for (const c of gPending) pc.addIceCandidate(c).catch(() => {}); gPending = []; })
+      .then(() => { hostConn.send({ sig: { d: pc.localDescription.toJSON(), k } }); for (const c of gPending) pc.addIceCandidate(c).catch(() => {}); gPending = []; })
       .catch(() => {});
   } else if (sig.c) {
     if (gpc && gpc.remoteDescription) gpc.addIceCandidate(sig.c).catch(() => {}); else gPending.push(sig.c);
@@ -5861,7 +5967,8 @@ function closeGuestLink() {
 }
 // send to the host the direct way if there is one, otherwise through the server
 function toHost(msg) {
-  if (linkOpen(gR)) { try { gR.send(JSON.stringify(msg)); return; } catch (e) {} }
+  // a silent link still gets the inputs (that is how it shows it is back), but they go through the server too
+  if (linkOpen(gR) && (msg.i || hostDirectOk() || !(hostConn && hostConn.open))) { try { gR.send(JSON.stringify(msg)); if (hostDirectOk()) return; } catch (e) {} }
   if (hostConn && hostConn.open) try { hostConn.send(msg); } catch (e) {}
 }
 function sendCmd(c, v) {
@@ -5926,6 +6033,10 @@ function guestStep(dt) {
   for (const t of tanks) t.recoil = Math.max(0, t.recoil - dt * 8);
   if (connTimer && performance.now() - connTimer > 15000) { netLost('Could not connect to game ' + netCode + '.' + (usingRelay ? ' Check the internet connection and try again.' : ' Both tablets need to be on the same Wi-Fi.')); return; }
   sendInput(false);
+  if (move) moveStep();
+  if (usingRelay && peer && peer._send && performance.now() - statAt > 5000) {     // for the server's log: how this game feels here
+    statAt = performance.now(); peer._send({ t: 'stat', d: hostDirectOk() ? 1 : 0, r: rttMs, g: gapMax }); gapMax = 0;
+  }
   if (localShots && performance.now() - lastLocalShot > 1500) localShots = 0;   // the host never confirmed it
   // nothing from the host for a while: our line may be dead (try again), or the host's tablet asleep (wait for it, up to three minutes)
   if (rejoinAt && performance.now() >= rejoinAt) { guestReconnect(); return; }
@@ -6992,7 +7103,7 @@ function applyMenu(it) {
   else if (it.kind === 'mut') { settings.mut = it.v; saveSettings(); sfx.tick(); }
   else if (it.kind === 'bots') { lobbyBots = clamp(seats.filter(isBotId).length + it.v, 0, MAX_PLAYERS - 1); reseat(); sfx.tick(); }
   else if (it.kind === 'team') { toggleTeam(it.v); sfx.tick(); }
-  else if (it.kind === 'start') { if (mode === 'host') hostStart(); else beginFromMenu(); }
+  else if (it.kind === 'start') { if (mode === 'host') hostGo(); else beginFromMenu(); }
   else if (it.kind === 'online') { sfx.tick(); goOnline(); }
   else if (it.kind === 'rematch') { if (mode === 'host') hostStart(); else startMatch(); }
   else if (it.kind === 'menu' || it.kind === 'back') goMenu();
@@ -7004,9 +7115,25 @@ function applyMenu(it) {
   else if (it.kind === 'key') typeKey(it.v);
   else if (it.kind === 'rejoin' && rejoinable()) { sfx.tick(); joinGame(lastGame.code); }
 }
-// on the game's own server a new room runs on the server; elsewhere this device hosts
+// how far away the server is, by asking it something small a few times
+async function farFromServer() {
+  let best = 1e9;
+  netMsg = 'Finding the fastest way to play…';
+  for (let i = 0; i < 3; i++) {
+    const t = performance.now(), ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 1500);
+    try { await (await fetch('relay.json', { cache: 'no-store', signal: ctl.signal })).text(); best = Math.min(best, performance.now() - t); } catch (e) {}
+    clearTimeout(timer);
+    if (best < 110) break;
+  }
+  netMsg = '';
+  return best >= 110;
+}
+// on the game's own server a new room runs there, or on this device if that is far away; elsewhere this device hosts
 async function startHosting() {
-  if ((await loadTransport()) && usingRelay) createGame(); else hostGame();
+  if (!(await loadTransport()) || !usingRelay) { hostGame(); return; }
+  // far from the server, the friends are probably nearer to this device than to it: host here and link straight to them
+  // (START takes the room to the server after all if that does not work out)
+  if (HAS_RTC && await farFromServer()) { if (state === 'online') hostGame(); } else if (state === 'online') createGame();
 }
 function typeKey(k) {
   if (k === 'del') { typedCode = typedCode.slice(0, -1); sfx.tick(); }
@@ -9626,9 +9753,9 @@ function drawStrip(p, seat) {
 const short = (str, n) => str.length > n ? str.slice(0, n - 1) + '…' : str;
 // online: the game code, this device's part in it, and how long its messages take
 function netInfo() {
-  const nDirect = mode === 'host' ? [...guests.values()].filter(x => linkOpen(x.u)).length : 0;
+  const nDirect = mode === 'host' ? [...guests.values()].filter(guestDirect).length : 0;
   const role = mode === 'host' ? 'hosting' + (usingRelay && guests.size ? ` · direct ${nDirect}/${guests.size}` : '')
-    : mode === 'guest' ? 'joined' + (linkOpen(gU) ? ' · direct' : '') : '';
+    : mode === 'guest' ? 'joined' + (hostDirectOk() ? ' · direct' : '') : '';
   const ping = mode === 'guest' && rttMs ? `${Math.round(rttMs)} ms` + (netRttMs ? ` (net ${netRttMs})` : '') : '';
   return [netCode ? `game ${netCode}` : '', role, ping];
 }
@@ -9760,9 +9887,8 @@ function netItems() {
   const btn = (kind, text, yy, w, v) => items.push({ kind, text, v, x: mcx() - U * w / 2, y: y(yy) - U * 0.37, w: U * w, h: U * 0.74 });
   if (state === 'online') {
     if (usingRelay) {
-      btn('host', 'Create a game', 4.2, 6);
-      btn('lan', 'Same Wi-Fi game', 5.2, 6);
-      btn('join', 'Join a game', 6.2, 6);
+      btn('host', 'Create a game', 4.5, 6);
+      btn('join', 'Join a game', 5.6, 6);
     } else {
       btn('host', 'Host a game', 4.4, 5);
       btn('join', 'Join a game', 5.5, 5);
@@ -9847,7 +9973,7 @@ function drawNetScreen() {
     line('Each player uses their own tablet or phone.', 2.3, 0.3);
     line(usingRelay ? 'Players can be anywhere with internet.' : 'All tablets on the same Wi-Fi.', 2.75, 0.3);
     if (!rejoinable()) line(usingRelay ? 'One creates a game; the others join with its code.' : 'One hosts; the others join with its code.', 3.2, 0.3);
-    line(usingRelay ? 'Same Wi-Fi game: for players in one place. Anyone elsewhere? Create a game.' : '2 to 5 players', usingRelay ? 6.95 : 6.3, usingRelay ? 0.24 : 0.3, ink, FONT_B, 0.7);
+    line(usingRelay ? 'Same Wi-Fi or far apart: the game finds the fastest link by itself.' : '2 to 5 players', usingRelay ? 6.95 : 6.3, usingRelay ? 0.24 : 0.3, ink, FONT_B, 0.7);
     if (netMsg) line(netMsg, 7.35, 0.26, ink, FONT_B, 0.85);
     if (IS_TOUCH && LH > LW) line('Tip: turn the device sideways for the best controls.', 8.8, 0.27, accent, FONT_B);
   } else if (state === 'joinCode') {
@@ -9869,8 +9995,7 @@ function drawNetScreen() {
   } else if (lobby && lobbyCtl()) {
     withFrame(fr && fr.L, () => {
       line('Game ' + (netCode || '…'), 0.75, 0.8, accent, FONT_D);
-      const slow = slowGuest();
-      line(netMsg || slow || 'Others: Play online → Join a game → type this code.', 1.42, 0.25, slow && !netMsg ? accent : ink, FONT_B, slow ? 1 : 0.8);
+      line(netMsg || linkNote() || 'Others: Play online → Join a game → type this code.', 1.42, 0.25, ink, FONT_B, 0.8);
       seatRows();
       line(GAME_TEXT[settings.game], fr ? 5.55 : 8.85, 0.25, ink, FONT_B, 0.85);
     });
@@ -10615,7 +10740,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (state === 'online') { if (k === 'h') startHosting(); else if (k === 'j') { state = 'joinCode'; typedCode = ''; } return; }
-  if (state === 'hostWait') { if (k === 'enter' || k === ' ') hostStart(); return; }
+  if (state === 'hostWait') { if (k === 'enter' || k === ' ') hostGo(); return; }
   if (state === 'guestWait' && isLeader) { if (k === 'enter' || k === ' ') sendCmd('start'); return; }
   if (state === 'skins') {
     if (k === 'tab' && skinBack === 'title') { e.preventDefault(); const n = settings.cpu ? settings.cpu + 1 : 2; skinRoll = null; skinSlot = (skinSlot + 1) % n; sfx.tick(); return; }
@@ -10847,7 +10972,7 @@ window.__tank = {
   get scores() { return scores; }, get bullets() { return bullets; }, get missiles() { return missiles; }, get pickups() { return pickups; },
   get beams() { return beams; }, get mines() { return mines; }, get traps() { return traps; }, get mortars() { return mortars; }, get barricades() { return barricades; }, hit, bulletCount, POWER_TYPES, get walls() { return walls; }, get spawn() { return spawn; }, get winner() { return winner; },
   get layout() { return { LW, LH, P, AX, AY, AW, AH, S, JR, FR, JX0, FX0, CY0, rotated }; },
-  net: { hostGame, joinGame, createGame, startHosting, sendCmd, get isLeader() { return isLeader; }, get dedicated() { return dedicatedGame; }, hostStart, hostLobby, goOnline, netItems, buildSnap, typeKey,
+  net: { hostGo, get moving() { return !!move; }, hostGame, joinGame, createGame, startHosting, sendCmd, get isLeader() { return isLeader; }, get dedicated() { return dedicatedGame; }, hostStart, hostLobby, goOnline, netItems, buildSnap, typeKey,
     get mode() { return mode; }, get seats() { return seats; }, get code() { return netCode; }, get msg() { return netMsg; },
     get mySeat() { return mySeat; }, get rtt() { return rttMs; }, get direct() { return mode === 'host' ? [...guests.values()].filter(x => linkOpen(x.u)).length : linkOpen(gU) ? 1 : 0; }, get netRtt() { return netRttMs; }, get interp() { return interpMs; }, get viewFlip() { return viewFlip; }, get guests() { return guests; }, get snaps() { return snaps; }, get NP() { return NP; } },
   get tanksNow() { return tanks; },

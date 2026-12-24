@@ -8,7 +8,7 @@ The title menu goes one step at a time (mode → who plays → rules → START).
 
 - **One tablet, two players:** each player holds one end of the tablet.
 - **One player against the computer:** on the title screen pick `1 + 1 CPU` … `1 + 3 CPU`.
-- **Online, 2–5 tanks on their own devices:** one player taps ONLINE → Create a game (or Same Wi-Fi game, when everyone is in one place) and gets a 4-digit code; the others tap ONLINE → Join a game and type it. The creator picks the settings, can add computer tanks (`+ CPU`), and presses START. Each player can set a name; it is shown on the scoreboard.
+- **Online, 2–5 tanks on their own devices:** one player taps ONLINE → Create a game and gets a 4-digit code; the others tap ONLINE → Join a game and type it. The creator picks the settings, can add computer tanks (`+ CPU`), and presses START. Each player can set a name; it is shown on the scoreboard.
 
 **Game modes**
 
@@ -50,7 +50,7 @@ The game itself is `index.html`. `server.js` serves it and runs online rooms: ea
 
 **Bad connections**: a browser reaches this server over TCP, where one lost packet holds up everything behind it. So each player's page opens three connections and gets every snapshot on all of them; the first copy to arrive is used. Each carries only what changed, and one that stops confirming gets nothing more until it recovers, so nothing piles up. The room log shows each connection's round trip and how many snapshots were held back. `tests/lines.py` covers it.
 
-**Same Wi-Fi game** (on the game's server): one tablet hosts, and each guest opens a direct WebRTC link to it (offer/answer passed through the server). On one Wi-Fi the link stays on the local network; between different networks STUN servers that answer inside mainland China (Xiaomi, Tencent, Bilibili) plus Cloudflare/Google let the devices connect straight to each other. If a direct link can't form (some mobile networks block it), that guest keeps playing through the server.
+**Finding the fastest link**: Create a game measures how far the server is. Near it, the game runs on the server. Far from it (friends in China, server in the US), the creator's device hosts and offers every guest a direct WebRTC link, found with STUN servers that answer inside mainland China and elsewhere; the offer and answer pass through the server. A link that does not form is tried again, less and less often, and one that goes quiet for 0.9 s is not trusted: the server carries the game until it is back. If someone still has no direct link at START, and playing on the server would be clearly quicker than going through it to the host, the host takes everyone to a server-run room and starts there. The room log gives each player's route, ping and longest gap. `tests/auto_route.py` and `tests/lan.py` cover it.
 
 Served from anywhere else (no `server.js`), online play falls back to [PeerJS](https://peerjs.com/) with one tablet hosting.
 

@@ -10,7 +10,7 @@ def check(name, ok, more=''):
 UNIT = r'''
 const fs=require('fs'), S=fs.readFileSync('server.js','utf8'), H=fs.readFileSync('index.html','utf8');
 const grab=(s,a,b)=>{const i=s.indexOf(a);return s.slice(i,s.indexOf(b,i));};
-const f=new Function(grab(S,'const isObj','function sendSnap')+grab(H,'function applyDiff','class RelayPeer')+'return {diff,applyDiff};')();
+const f=new Function(grab(S,'const isObj','function sendSnap')+grab(H,'function applyDiff','// the other way round')+'return {diff,applyDiff};')();
 let seed=5; const R=n=>(seed=(seed*1103515245+12345)&0x7fffffff)%n;
 const val=d=>{const k=R(d>3?4:7);return k==0?null:k==1?R(3):k==2?'s'+R(3):k==3?!!R(2):k<6?Array.from({length:R(5)},()=>val(d+1)):Object.fromEntries(Array.from({length:R(4)},()=>['k'+R(5),val(d+1)]));};
 const mut=v=>R(4)==0?val(1):Array.isArray(v)?v.map(mut):v&&typeof v=='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,mut(x)])):v;

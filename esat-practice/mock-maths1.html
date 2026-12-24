@@ -51,6 +51,19 @@ ul{padding-left:1.2em;margin:0}li{margin:6px 0}
 .opt input{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;margin:0;border:1.6px solid #8a8a8e;border-radius:50%;background:#fff;cursor:inherit}
 .opt input:checked{border:5px solid #0a7aff}
 .opt.y{color:var(--ok);font-weight:600}.opt.n{color:var(--no)}.opt em{font-style:normal;font-size:14px}
+#exam #ins{margin:0 auto 0 8px;font-size:18px;gap:3px}
+/* Item Review: the page shown after the exam ends */
+#items{flex:1;overflow:auto;background:#f2f3f4;border-top:2px solid #fff;border-bottom:2px solid #fff;padding:0 32px 40px;color:#1e1e1e;font:16px/1.2 Arial,"Liberation Sans",Helvetica,sans-serif}
+.irh{display:flex;justify-content:space-between;align-items:flex-start;height:117px}.irh h1{font:700 28px/1 Arial,"Liberation Sans",Helvetica,sans-serif;color:#000;padding-top:10px;margin:0}
+#exam #all{width:120px;height:43px;margin:4px 8px 0 0;background:#317190;border-radius:5px;font:18.5px/1 "Times New Roman",Times,"Liberation Serif",serif}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #1d6486}#exam .tabs button{color:#1e1e1e;font-weight:700;height:34px;display:flex;justify-content:center;align-items:center;gap:5px;border-bottom:4px solid transparent;margin-bottom:-1px}
+#exam .tabs [aria-selected=true]{color:#226788;border-color:#317190}.tabs i{font:400 13px/14px Georgia,"Times New Roman",serif;width:17px;height:17px;border:1.5px solid;border-radius:50%}
+#tip{height:40px;margin:0;padding-top:12px;font-size:14px;color:#575757}
+#items table{width:100%;background:#fff;border-radius:7px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+#items th{height:56px;padding:20px 0 0 15px;border:0;border-bottom:2px solid #dfe0e1;font:700 12px/1 Arial,"Liberation Sans",sans-serif;letter-spacing:.09em;color:#575757;text-align:left}
+#items td{height:56px;padding:27px 0 0 15px;border:0;border-bottom:1px solid #c0c0c0;text-align:left;vertical-align:top;line-height:24px;color:#000}#items tr>:nth-child(1){width:11.5%}#items tr>:nth-child(2){width:23%}#items tr>:nth-child(3){width:25.3%}#items tr>:nth-child(4){width:26.3%}
+#items td b{display:block;width:fit-content;border-radius:12px;padding:0 12px;margin-left:0}#items .Incorrect{background:#f8e8e6;color:#aa1a02}#items .Unseen{background:#fbecba;color:#933e0a}#items .Correct{background:#e2f2e5;color:#186a2d}
+#exam #items td button{color:#226788;font-weight:700;display:block;line-height:24px;padding:8px 10px;margin:-13px 0 -8px -5px}#exam #items :focus-visible{outline:2px solid #317190;outline-offset:1px}
 /* maths in Times, as in the official test */
 .katex{font-size:1.14em;font-family:"Times New Roman",Times,"Liberation Serif",serif}.katex .mathnormal,.katex .mathbf{font-family:inherit}.katex .mathnormal{margin-right:0!important}.katex .up{font-style:normal}
 #why,.why{border-top:2px solid var(--line);margin-top:20px;padding-top:16px;max-width:720px;overflow-x:auto;overflow-y:hidden}
@@ -67,6 +80,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 .good{color:var(--ok)}.bad{color:var(--no)}
 .dim{color:var(--dim);font-size:15px}.blue .dim{color:#d9e7f7}
 @media(max-width:700px){.t{font-size:15px}#exam #scheme{width:120px}}@media(max-width:480px){.t{font-size:13px}.num,.sub,#exam #scheme{font-size:14px}#exam #scheme{width:112px;padding:0 14px 0 5px}.sub .ic{height:16px!important}#dg th,#dg td+td{padding-inline:8px}.foot svg.ic{display:none}#exam .foot button{font-size:16px;padding:0 8px}}
+@media(max-width:700px){#items{padding:0 10px 30px}.irh{height:80px}#exam .tabs button{font-size:13px;gap:3px}.tabs i{display:none}#exam #ins{font-size:14px}#items tr>:nth-child(2){display:none}#items th{font-size:10px;letter-spacing:0;padding-left:8px}#items td{padding-left:8px}#exam #items td button{padding:10px 0;margin-left:0}#exam #all{margin-right:0}#items tr>:nth-child(n){width:auto}}
 </style>
 </head>
 <body>
@@ -93,14 +107,15 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 
 <section id="exam" hidden>
   <div class="bar top"><b class="t">Engineering and Science Admissions Test (ESAT) Practice</b><div class="num"><button id="time" title="Hide or show the time"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l2 3"/></svg><span id="clock"></span></button><button id="posb" title="Hide or show the question number"><svg class="ic" viewBox="0 0 28 24" aria-hidden="true"><path d="M10 4h14M10 20h14M8 12h11"/><rect x="3" y="8" width="24" height="8" rx="4" stroke-width="1.6"/></svg><span id="pos"></span></button></div></div>
-  <div class="bar sub"><button id="explain"><svg class="ic" viewBox="0 0 28 24" aria-hidden="true"><path d="M11 15C7 12 8 5 14 5S21 12 17 15V18H11ZM13 22h2" stroke-width="1.8"/><path d="M2 5l3 1M1 11h4M2 17l3-1M26 5l-3 1M27 11h-4M26 17l-3-1"/></svg><span>E<u>x</u>plain Answer</span></button><button id="flag" aria-pressed="false"><svg class="ic" viewBox="0 0 26 24" aria-hidden="true"><path stroke-width="1.6" d="M3 21C4 12 9 8 15 7L17 2C20 2 21 4 20 7L23 20C20 21 18 20 18 17C15 16 14 17 12 19C9 19 6 20 3 21Z"/></svg><span><u>F</u>lag for Review</span></button><span class="cs"><select id="scheme" aria-label="Color Scheme"></select></span></div>
+  <div class="bar sub"><button id="explain"><svg class="ic" viewBox="0 0 28 24" aria-hidden="true"><path d="M11 15C7 12 8 5 14 5S21 12 17 15V18H11ZM13 22h2" stroke-width="1.8"/><path d="M2 5l3 1M1 11h4M2 17l3-1M26 5l-3 1M27 11h-4M26 17l-3-1"/></svg><span>E<u>x</u>plain Answer</span></button><button id="ins" hidden><svg class="ic" viewBox="0 0 26 24" aria-hidden="true"><path d="M18 8V2H2v20h11M5 6h10M4 11h4M4 15h5M4 19h5" stroke-width="1.8"/><path d="M9 9l4 1 11 9-4 4L10 13Z" stroke-width="1.8"/></svg><span>Inst<u>r</u>uctions</span></button><button id="flag" aria-pressed="false"><svg class="ic" viewBox="0 0 26 24" aria-hidden="true"><path stroke-width="1.6" d="M3 21C4 12 9 8 15 7L17 2C20 2 21 4 20 7L23 20C20 21 18 20 18 17C15 16 14 17 12 19C9 19 6 20 3 21Z"/></svg><span><u>F</u>lag for Review</span></button><span class="cs"><select id="scheme" aria-label="Color Scheme"></select></span></div>
   <div id="paper" tabindex="-1"></div>
-  <div class="bar foot"><button id="end"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h11M8 6l6 6-6 6M15 3h7v18h-7" stroke-width="3"/></svg><span><u>E</u>nd Exam</span></button><div><button id="prev"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 4l-8 8 8 8" stroke-width="3.6"/></svg><span><u>P</u>revious</span></button><button id="nav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-width="4" stroke-dasharray="4.4 3.06" stroke-linecap="butt"/><path d="M12 6l1.6 4.4L18 12l-4.400 1.600L12 18l-1.600-4.400L6 12l4.400-1.600Z" fill="currentColor" stroke="none"/></svg><span>Na<u>v</u>igator</span></button><button id="next"><span><u>N</u>ext</span><svg class="ic" viewBox="0 0 26 24" aria-hidden="true"><path d="M2 10h14M10 2l8 8-8 8" stroke-width="4"/><path d="M24 11c0 6-4 11-11 11" stroke="#e6e6e6" stroke-width="3"/></svg></button></div></div>
+  <div id="items" hidden></div>
+  <div class="bar foot"><button id="end"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h11M8 6l6 6-6 6M15 3h7v18h-7" stroke-width="3"/></svg><span id="endl"><u>E</u>nd Exam</span></button><div id="mv"><button id="prev"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 4l-8 8 8 8" stroke-width="3.6"/></svg><span><u>P</u>revious</span></button><button id="nav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-width="4" stroke-dasharray="4.4 3.06" stroke-linecap="butt"/><path d="M12 6l1.6 4.4L18 12l-4.400 1.600L12 18l-1.600-4.400L6 12l4.400-1.600Z" fill="currentColor" stroke="none"/></svg><span id="navl">Na<u>v</u>igator</span></button><button id="next"><span><u>N</u>ext</span><svg class="ic" viewBox="0 0 22 24" aria-hidden="true"><path d="M2 12h16M11 4l8 8-8 8" stroke-width="4"/></svg></button></div></div>
 </section>
 
 <section id="result" hidden>
   <div class="band blue"><div class="in"><h1 id="score"></h1><p id="line"></p>
-    <div class="row"><button class="go" id="again">重做错题</button><button class="alt" id="home">回到首页</button></div></div></div>
+    <div class="row"><button class="go" id="again">重做错题</button><button class="alt" id="look">Item Review</button><button class="alt" id="home">回到首页</button></div></div></div>
   <div class="band" style="padding-bottom:0"><div class="in"><h2>导出作答记录</h2><p>包含整套题目、全部选项、你的选择和正确答案。复制后直接粘贴到 chat 里。</p>
     <div class="row"><button class="key" id="copy">复制全部</button><span id="copied" role="status"></span></div>
     <details><summary>查看导出内容</summary><textarea id="out" readonly aria-label="导出内容"></textarea></details></div></div>
@@ -531,7 +546,7 @@ const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
 const cur = () => S.ids[S.at], left = () => S.ids.filter(i => S.pick[i] == null).length;
 
 function begin(mode, ids, base) {
-  rev = null;
+  seq = null;
   S = {base, mode, ids, at: 0, pick: {}, flag: {}, open: {}, t0: Date.now(), end: mode === 'timed' ? Date.now() + MIN * 6e4 : 0, done: 0};
   save(); run();
 }
@@ -554,50 +569,67 @@ function options(i, reveal, live) {
   }).join('');
 }
 function draw(keep) {
-  const i = cur(), q = QS[i], open = S.mode === 'free' && S.open[i], y = $('paper').scrollTop;
-  (S.seen ||= {})[i] = 1;
-  $('paper').innerHTML = math(q.q) + `<div role="radiogroup" aria-label="Options">${options(i, open, !open)}</div>` + (open ? `<div id="why" lang="zh-CN"><p class="dim">${q.t} ${q.n}</p>${math(q.e)}</div>` : '');
+  const i = cur(), q = QS[i], open = S.open[i], show = S.done || open, y = $('paper').scrollTop;
+  bars(S.done ? 'look' : 'exam');
+  if (!S.done) (S.seen ||= {})[i] = 1;
+  $('paper').innerHTML = math(q.q) + `<div role="radiogroup" aria-label="Options">${options(i, show, !show)}</div>` + (open ? `<div id="why" lang="zh-CN"><p class="dim">${q.t} ${q.n}</p>${math(q.e)}</div>` : '');
   $('paper').scrollTop = keep ? y : 0;
   $('pos').textContent = `${S.at + 1} of ${S.ids.length}`;
-  $('explain').style.visibility = S.mode === 'free' ? '' : 'hidden';
   $('flag').setAttribute('aria-pressed', !!S.flag[i]);
-  $('prev').hidden = !S.at;
+  $('prev').hidden = trail().indexOf(S.at) < 1;
+}
+// v: exam (answering), items (the Item Review list), look (one question after the exam)
+function bars(v) {
+  const it = v === 'items';
+  $('ins').hidden = $('items').hidden = !it; $('paper').hidden = $('flag').hidden = $('mv').hidden = it;
+  $('posb').style.visibility = it ? 'hidden' : ''; if (v !== 'exam') $('time').style.visibility = 'hidden';
+  $('explain').hidden = it || (v === 'exam' && S.mode !== 'free');
+  $('endl').innerHTML = v === 'exam' ? '<u>E</u>nd Exam' : '<u>E</u>nd Review'; $('navl').innerHTML = v === 'look' ? 'Re<u>v</u>iew Screen' : 'Na<u>v</u>igator';
 }
 const go = n => { S.at = n; save(); draw(); };
 $('paper').onchange = e => { if (e.target.name === 'o') { S.pick[cur()] = +e.target.value; save(); } };
-$('explain').onclick = () => { if (S.mode !== 'free') return; S.open[cur()] = 1; save(); draw(true); $('why').scrollIntoView({block: 'nearest'}); };
+$('explain').onclick = () => { if (S.mode !== 'free' && !S.done) return; S.open[cur()] = 1; save(); draw(true); $('why').scrollIntoView({block: 'nearest'}); };
 $('flag').onclick = () => { const i = cur(); S.flag[i] = S.flag[i] ? 0 : 1; save(); draw(true); };
-// rev: after the last question, the list being stepped through from the review screen
-let rev = null;
-const step = d => { const L = rev || S.ids.map((_, k) => k), n = L.indexOf(S.at) + d; if (n < 0) return; n >= L.length ? panel('review') : go(L[n]); };
-$('prev').onclick = () => rev && rev.indexOf(S.at) < 1 ? panel('review') : step(-1);
+// seq: the questions Previous and Next step through; null means all of them
+let seq = null, tab = 'All';
+const trail = () => seq || S.ids.map((_, k) => k);
+const step = d => { const L = trail(), n = L.indexOf(S.at) + d; if (n >= 0) n < L.length ? go(L[n]) : S.done ? items() : panel('end'); };
+$('prev').onclick = () => step(-1);
 $('next').onclick = () => step(1);
-$('nav').onclick = () => panel('nav');
-$('end').onclick = () => panel('end');
+$('nav').onclick = () => S.done ? items() : panel('nav');
+$('end').onclick = () => S.done ? result() : panel('end');
+$('ins').onclick = () => panel('ins');
+$('look').onclick = () => { tab = 'All'; items(); };
+const mark = i => S.pick[i] === QS[i].a ? 'Correct' : S.pick[i] == null && !S.seen?.[i] ? 'Unseen' : 'Incorrect';
+const TIP = {Incorrect: 'Questions you answered incorrectly, or opened but did not answer.', Unseen: 'Questions you did not open.', Flagged: 'Questions you flagged for review.'};
+const inTab = t => S.ids.map((_, k) => k).filter(k => t === 'All' || (t === 'Flagged' ? S.flag[S.ids[k]] : mark(S.ids[k]) === t));
+function items() {
+  show('exam'); bars('items');
+  $('items').innerHTML = `<div class="irh"><h1>Item Review</h1><button id="all">Review <u>A</u>ll</button></div>
+    <div class="tabs" role="tablist">${['All', 'Incorrect', 'Unseen', 'Flagged'].map(t => `<button role="tab" data-t="${t}" aria-selected="${t === tab}">${t} (${inTab(t).length})${TIP[t] ? `<i title="${TIP[t]}">i</i>` : ''}</button>`).join('')}</div><p id="tip" role="status"></p>
+    <table><tr><th>QUESTION</th><th>TITLE</th><th>STATUS</th><th>FLAGGED</th><th></th></tr>${inTab(tab).map(k => { const i = S.ids[k], m = mark(i); return `<tr><td>${k + 1}</td><td>Question</td><td><b class="${m}">${m}</b></td><td>${S.flag[i] ? 'Yes' : 'No'}</td><td><button data-k="${k}" aria-label="Review question ${k + 1}">Review</button></td></tr>`; }).join('')}</table>`;
+  $('items').scrollTop = 0;
+}
+$('items').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t) { tab = b.dataset.t; items(); if (e.target.tagName === 'I') $('tip').textContent = TIP[tab]; return; }
+  seq = b.id === 'all' ? null : inTab(tab); go(b.id === 'all' ? 0 : +b.dataset.k);
+};
 for (const b of ['time', 'posb']) $(b).onclick = () => $(b).classList.toggle('off');
 const status = i => S.pick[i] != null ? 'Complete' : S.seen?.[i] ? 'Incomplete' : 'Unseen';
 function panel(kind) {
   const n = left(), btn = (id, t) => `<button id="${id}">${t}</button>`;
-  $('dt').textContent = kind === 'nav' ? 'Navigator - select a question to go to it' : kind === 'review' ? 'Item Review Screen' : 'End Exam';
-  $('dp').textContent = kind === 'end' ? `${n ? `You have ${n} unanswered question${n > 1 ? 's' : ''}. ` : 'You have answered all the questions. '}If you end the exam, you cannot return to it. Are you sure you want to end this exam?`
-    : kind === 'review' ? 'You have reached the end of the questions. You can review your answers, or select End Review to finish.' : `${n} Unseen/Incomplete`;
-  $('dg').hidden = kind === 'end';
-  if (kind !== 'end') $('dg').innerHTML = `<table><tr><th>Question #</th><th>Status</th><th>Flagged for Review</th></tr>${S.ids.map((i, k) => `<tr class="${k === S.at ? 'now' : ''}"><td><button data-n="${k}">Question ${k + 1}</button></td><td>${status(i)}</td><td>${S.flag[i] ? '<svg viewBox="0 0 26 24" role="img" aria-label="Flagged">' + $('flag').querySelector('svg').innerHTML + '</svg>' : ''}</td></tr>`).join('')}</table>`;
-  $('db').innerHTML = kind === 'nav' ? btn('dn', 'Close') : kind === 'end' ? btn('dy', 'Yes') + btn('dn', 'No') : btn('ra', 'Review All') + btn('ri', 'Review Incomplete') + btn('rf', 'Review Flagged') + btn('er', 'End Review');
+  $('dt').textContent = {nav: 'Navigator - select a question to go to it', end: 'End Exam', ins: 'Instructions'}[kind];
+  $('dp').textContent = kind === 'end' ? `${n ? `You have ${n} unanswered question${n > 1 ? 's' : ''}. ` : 'You have answered all the questions. '}If you end the exam, you cannot change your answers. Are you sure you want to end this exam?`
+    : kind === 'ins' ? 'Select Review next to a question to see your answer and the correct answer, or Review All to go through every question. Use the tabs to show only incorrect, unseen or flagged questions. Select End Review to see your score by topic.' : `${n} Unseen/Incomplete`;
+  $('dg').hidden = kind !== 'nav';
+  if (kind === 'nav') $('dg').innerHTML = `<table><tr><th>Question #</th><th>Status</th><th>Flagged for Review</th></tr>${S.ids.map((i, k) => `<tr class="${k === S.at ? 'now' : ''}"><td><button data-n="${k}">Question ${k + 1}</button></td><td>${status(i)}</td><td>${S.flag[i] ? '<svg viewBox="0 0 26 24" role="img" aria-label="Flagged">' + $('flag').querySelector('svg').innerHTML + '</svg>' : ''}</td></tr>`).join('')}</table>`;
+  $('db').innerHTML = kind === 'end' ? btn('dy', 'Yes') + btn('dn', 'No') : btn('dn', 'Close');
   if (!$('dlg').open) $('dlg').showModal();
   $('dg').scrollTop = 0; if (kind === 'nav') $('dg').querySelector('.now')?.scrollIntoView({block: 'center'});
 }
-$('dg').onclick = e => { const b = e.target.closest('button'); if (b) { rev = null; $('dlg').close(); go(+b.dataset.n); } };
-$('db').onclick = e => {
-  const id = e.target.id, all = S.ids.map((_, k) => k);
-  if (id === 'dn') return $('dlg').close();
-  if (id === 'er') return panel('end');
-  if (id === 'dy') return finish();
-  const L = id === 'ra' ? all : id === 'ri' ? all.filter(k => S.pick[S.ids[k]] == null) : id === 'rf' ? all.filter(k => S.flag[S.ids[k]]) : null;
-  if (!L) return;
-  if (!L.length) { $('dp').textContent = id === 'ri' ? 'There are no incomplete questions.' : 'There are no flagged questions.'; return; }
-  rev = id === 'ra' ? null : L; $('dlg').close(); go(L[0]);
-};
+$('dg').onclick = e => { const b = e.target.closest('button'); if (b) { $('dlg').close(); go(+b.dataset.n); } };
+$('db').onclick = e => { if (e.target.id === 'dn') $('dlg').close(); if (e.target.id === 'dy') finish(); };
 // colour schemes change the question area only
 const SCH = {'Black on White': ['#fff', '#000'], 'Black on Light Yellow': ['#ffffcc', '#000'], 'Black on Light Blue': ['#d6e9ff', '#000'], 'Black on Pink': ['#ffdce6', '#000'], 'White on Black': ['#000', '#fff'], 'Yellow on Black': ['#000', '#ffff54'], 'White on Blue': ['#00265c', '#fff']};
 $('scheme').innerHTML = '<option value="" selected disabled hidden>Color Scheme</option>' + Object.keys(SCH).map(k => `<option>${k}</option>`).join('');
@@ -606,7 +638,7 @@ $('scheme').onchange = e => { paint(e.target.value); try { localStorage.setItem(
 try { paint(localStorage.getItem(KEY + '-scheme')); } catch (e) {}
 function finish() {
   clearInterval(tick); if ($('dlg').open) $('dlg').close();
-  S.done = S.end ? Math.min(Date.now(), S.end) : Date.now(); save(); result();
+  S.done = S.end ? Math.min(Date.now(), S.end) : Date.now(); save(); tab = 'All'; items();
 }
 // question HTML to plain text; maths stays as $LaTeX$
 const plain = (h, i) => h.replace(/<svg[\s\S]*?<\/svg>/g, `[Diagram: ${FIG[i]}]\n`).replace(/<\/t[hd]>\s*(?=<t[hd])/g, ' | ')
@@ -653,7 +685,7 @@ $('home').onclick = home;
 $('papers').onclick = e => { const b = e.target.closest('button'); if (b) { P = +b.dataset.p; try { localStorage.setItem(KEY + '-last', P); } catch (e) {} load(); home(); } };
 function home() { for (const b of $('papers').children) b.setAttribute('aria-checked', +b.dataset.p === P); $('resume').hidden = !S; if (S) $('resume').textContent = S.done ? '看上次成绩' : '继续上次'; $('timed').className = $('resume').hidden ? 'go' : 'alt'; show('start'); }
 // the underlined letters work with Alt, as in the official test
-addEventListener('keydown', e => { if (!e.altKey || $('exam').hidden || $('dlg').open) return; const b = $({KeyE: 'end', KeyP: 'prev', KeyV: 'nav', KeyN: 'next', KeyF: 'flag', KeyX: 'explain'}[e.code]); if (b && !b.hidden && b.style.visibility !== 'hidden') { e.preventDefault(); b.click(); } });
+addEventListener('keydown', e => { if (!e.altKey || $('exam').hidden || $('dlg').open) return; const b = $({KeyE: 'end', KeyP: 'prev', KeyV: 'nav', KeyN: 'next', KeyF: 'flag', KeyX: 'explain', KeyR: 'ins', KeyA: 'all'}[e.code]); if (b && b.offsetParent && b.style.visibility !== 'hidden') { e.preventDefault(); b.click(); } });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({S, P, on: !$('exam').hidden || !$('result').hidden}));
 const boot = d => { try { P = d?.P ?? (d?.S ? 0 : +localStorage.getItem(KEY + '-last')); } catch (e) {} if (!PAPERS[P]) P = 0; load(); if (d?.S) S = d.S; d?.on && S ? run() : home(); };

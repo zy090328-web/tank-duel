@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESAT Maths 1 模考</title>
-<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: four papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese, and a copyable text export of every question with the answers given. Also has an untimed practice mode. Blue computer-based-test layout.">
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: four papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -26,32 +26,47 @@ h2{font-size:24px;line-height:1.2;margin:0 0 14px}
 table{border-collapse:collapse}th,td{border:1px solid currentColor;padding:4px 20px;text-align:center}th{font-weight:400;font-style:italic}
 .alt{border:2px solid currentColor;padding:10px 22px}
 ul{padding-left:1.2em;margin:0}li{margin:6px 0}
-#exam{height:100%;display:flex;flex-direction:column}
-.bar{background:var(--bar);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;flex:none}
-.bar.sub{background:var(--bar2);padding:0 4px}.bar.foot{padding:0}
-.bar b{font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.35}
-.low{color:var(--flag);font-weight:600}
-#paper{flex:1;overflow:auto;padding:22px max(16px,2vw) 40px}
-#paper p{margin:0 0 16px;max-width:70ch}.fig{margin:4px 0 18px}.fig svg{max-width:100%;height:auto;display:block}
-.eq{margin:4px 0 20px;padding-left:clamp(0px,6vw,90px);overflow-x:auto;overflow-y:hidden;padding-block:4px;font-size:1.1em}
-.opt{display:flex;align-items:center;gap:14px;width:100%;max-width:640px;text-align:left;padding:10px 12px;margin:4px 0;min-height:52px}
-.opt i{flex:none;width:22px;height:22px;border:2px solid var(--dim);border-radius:50%}
-.opt[aria-checked=true]{background:var(--sel)}.opt[aria-checked=true] i{border:7px solid var(--acc)}
-.opt.y{color:var(--ok);font-weight:600}.opt.n{color:var(--no)}.opt>span:last-child{margin-left:auto;font-size:14px}
+/* Exam screen: sizes and colours measured from the official sample screens */
+#exam{--b1:#2e6ba5;--b2:#5277b8;color-scheme:light;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fff;color:#000;font:16px/1.2 "Times New Roman",Times,"Liberation Serif",serif}
+#exam .num{flex:none}#exam .bar button{white-space:nowrap}#dg button,#dg td{white-space:nowrap}
+#exam button,#exam select{min-height:0;padding:0;font:inherit;color:#fff}
+#exam svg.ic{height:20px;width:auto;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.bar{display:flex;justify-content:space-between;color:#fff;flex:none;background:var(--b1)}
+.top{height:47px}.t{align-self:center;padding:4px 0 0 10px;font-size:21.3px;font-weight:400;line-height:1.1}
+.num{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;padding:4px 3px 0 0;margin-bottom:-2px;white-space:nowrap}
+#exam .num button{display:flex;align-items:center;gap:1px;line-height:19px}.num .off span{display:none}
+.sub{height:30px;background:var(--b2)}.sub button{display:flex;align-items:center;gap:4px}#explain{margin-left:7px}#flag{margin:0 6px 0 auto}
+#flag[aria-pressed=true] svg{fill:#ffff54;stroke:#ffff54}
+#exam #scheme{appearance:none;-webkit-appearance:none;width:195px;height:30px;border:1px solid #000;border-radius:0;padding:0 24px 0 7px;background:var(--b2) linear-gradient(#000,#000) no-repeat;background-size:0 0;cursor:pointer}#scheme option{color:#000;background:#fff}
+.cs{position:relative;display:flex}.cs::after{content:"";position:absolute;right:3px;top:10px;border:5px solid transparent;border-top:9px solid #000;border-bottom:0;pointer-events:none}
+.foot{height:33px;font-size:18px}.foot div{display:flex}#exam .foot button{display:flex;align-items:center;gap:4px;font-size:18px;padding:0 8px;border:0 solid #fff}
+#exam .foot>button{border-right-width:2px}#exam .foot div button{border-left-width:2px}#exam #next{color:#ffff54;gap:3px;padding-right:4px}
+#exam :focus-visible{outline:1px solid #fff;outline-offset:-2px}#exam #paper :focus-visible{outline:2px solid #2e6ba5;outline-offset:2px}
+#paper{flex:1;overflow:auto;padding:21px 18px 40px;font:16px/19px Arial,"Liberation Sans",Helvetica,"PingFang SC",sans-serif;outline:0}
+#paper p{margin:0 0 19px}#paper .dim{color:inherit;font-size:16px}
+.fig{display:flex;flex-wrap:wrap;gap:8px 60px;margin:4px 0 19px clamp(0px,6vw,72px)}.fig svg{max-width:100%;height:auto;display:block}
+.eq{margin:4px 0 19px;padding-left:clamp(0px,12vw,146px);overflow-x:auto;overflow-y:hidden;padding-block:6px}
+#paper [role=radiogroup]{margin-top:36px}
+.opt{display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;padding:5px 12px 5px 2px;gap:14px}label.opt{cursor:pointer}.opt span{pointer-events:none}.opt:has(.mfrac){align-items:flex-start;padding-block:11px}.opt:has(.mfrac) input{margin-top:3px}
+.opt input{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;margin:0;border:1.6px solid #8a8a8e;border-radius:50%;background:#fff;cursor:inherit}
+.opt input:checked{border:5px solid #0a7aff}
+.opt.y{color:var(--ok);font-weight:600}.opt.n{color:var(--no)}.opt em{font-style:normal;font-size:14px}
+/* maths in Times, as in the official test */
+.katex{font-size:1.14em;font-family:"Times New Roman",Times,"Liberation Serif",serif}.katex .mathnormal,.katex .mathbf{font-family:inherit}.katex .mathnormal{margin-right:0!important}.katex .up{font-style:normal}
 #why,.why{border-top:2px solid var(--line);margin-top:20px;padding-top:16px;max-width:720px;overflow-x:auto;overflow-y:hidden}
-#flag[aria-pressed=true]{background:var(--flag);color:#111}
 #out{display:block;width:100%;height:320px;margin:12px 0;padding:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-family:inherit;font-size:16px;line-height:1.5}#copied{align-self:center}
-dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:22px;width:min(560px,92vw)}dialog::backdrop{background:#000a}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:14px 0}
-.grid button{border:1px solid var(--line);padding:4px;position:relative}.grid .done{background:var(--sel)}.grid .now{outline:3px solid var(--acc);outline-offset:-3px}
-.grid .fl::after{content:"";position:absolute;right:0;top:0;border:8px solid;border-color:var(--flag) var(--flag) transparent transparent}
+dialog{color-scheme:light;background:#fff;color:#000;border:1px solid #000;padding:0;width:min(620px,94vw);max-height:90dvh;font:16px/1.4 Arial,"Liberation Sans",sans-serif}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0006}
+#dt{background:#2e6ba5;color:#fff;font:400 18px/1.2 "Times New Roman",Times,"Liberation Serif",serif;margin:0;padding:8px 10px}#dp{margin:0;padding:12px}
+#dg{overflow:auto;flex:1;border-top:1px solid #9aa7b5}#dg table{width:100%}#dg th,#dg td{border:0;border-bottom:1px solid #d5dbe2;padding:0;text-align:left}#dg th{position:sticky;top:0;background:#e4e9f0;font-style:normal;font-weight:700;padding:7px 12px}
+#dg button{display:block;width:100%;min-height:38px;padding:6px 12px;text-align:left}#dg td+td{padding:6px 12px}#dg .now{background:#dfe9f6}#dg svg{height:18px;fill:#ffff54;stroke:#6b6b00;stroke-width:2;stroke-linejoin:round}
+#db{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;background:#2e6ba5}#db button{min-height:36px;color:#fff;font:18px/1 "Times New Roman",Times,"Liberation Serif",serif;border-left:2px solid #fff;padding:6px 12px}#db button:first-child{border-left:0}
 .key{background:var(--bar);color:#fff}
 .topic{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:12px;align-items:center;margin:10px 0}
 .track{height:18px;background:var(--sel)}.track div{height:100%;background:var(--acc)}
 details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;display:flex;flex-wrap:wrap;gap:4px 14px}summary b{width:3em}
 .good{color:var(--ok)}.bad{color:var(--no)}
 .dim{color:var(--dim);font-size:15px}.blue .dim{color:#d9e7f7}
-@media(max-width:560px){.t{font-size:15px}.foot button{padding:8px 9px;font-size:15px}}
+@media(max-width:700px){.t{font-size:15px}#exam #scheme{width:120px}}@media(max-width:480px){.t{font-size:13px}.num,.sub,#exam #scheme{font-size:14px}#exam #scheme{width:112px;padding:0 14px 0 5px}.sub .ic{height:16px!important}#dg th,#dg td+td{padding-inline:8px}.foot svg.ic{display:none}#exam .foot button{font-size:16px;padding:0 8px}}
 </style>
 </head>
 <body>
@@ -69,17 +84,18 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
       <li>平均每题不到 1 分 30 秒。卡住就点 Flag for Review,先往下做。</li>
       <li>答错不扣分,所以每题都要选一个。</li>
       <li>模考模式:交卷后看答案。练习模式:不计时,每题可以点 Explain Answer。</li>
+      <li>右上角的时间和题号点一下可以隐藏,Color Scheme 可以换背景颜色。</li>
       <li>作答会存在这台设备上,中途关掉可以接着做。模考的计时不会暂停。</li>
     </ul>
-    <p class="dim">题目全部原创,按 UAT-UK 公布的 ESAT Mathematics 1 考纲编写,不是官方试题。</p>
+    <p class="dim">题目全部原创,按 UAT-UK 公布的 ESAT Mathematics 1 考纲编写,不是官方试题。考试画面仿照官方样题的布局,本页与 UAT-UK 和 Pearson VUE 无关。</p>
   </div></div>
 </main>
 
 <section id="exam" hidden>
-  <div class="bar"><b class="t">Mathematics 1 practice test</b><div class="num"><div id="clock"></div><div id="pos"></div></div></div>
-  <div class="bar sub"><button id="explain">Explain Answer</button><span></span><button id="flag" aria-pressed="false">Flag for Review</button></div>
+  <div class="bar top"><b class="t">Engineering and Science Admissions Test (ESAT) Practice</b><div class="num"><button id="time" title="Hide or show the time"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l2 3"/></svg><span id="clock"></span></button><button id="posb" title="Hide or show the question number"><svg class="ic" viewBox="0 0 28 24" aria-hidden="true"><path d="M10 4h14M10 20h14M8 12h11"/><rect x="3" y="8" width="24" height="8" rx="4" stroke-width="1.6"/></svg><span id="pos"></span></button></div></div>
+  <div class="bar sub"><button id="explain"><svg class="ic" viewBox="0 0 28 24" aria-hidden="true"><path d="M11 15C7 12 8 5 14 5S21 12 17 15V18H11ZM13 22h2" stroke-width="1.8"/><path d="M2 5l3 1M1 11h4M2 17l3-1M26 5l-3 1M27 11h-4M26 17l-3-1"/></svg><span>E<u>x</u>plain Answer</span></button><button id="flag" aria-pressed="false"><svg class="ic" viewBox="0 0 26 24" aria-hidden="true"><path stroke-width="1.6" d="M3 21C4 12 9 8 15 7L17 2C20 2 21 4 20 7L23 20C20 21 18 20 18 17C15 16 14 17 12 19C9 19 6 20 3 21Z"/></svg><span><u>F</u>lag for Review</span></button><span class="cs"><select id="scheme" aria-label="Color Scheme"></select></span></div>
   <div id="paper" tabindex="-1"></div>
-  <div class="bar foot"><button id="end">End Exam</button><div><button id="prev">Previous</button><button id="nav">Navigator</button><button id="next">Next</button></div></div>
+  <div class="bar foot"><button id="end"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h11M8 6l6 6-6 6M15 3h7v18h-7" stroke-width="3"/></svg><span><u>E</u>nd Exam</span></button><div><button id="prev"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 4l-8 8 8 8" stroke-width="3.6"/></svg><span><u>P</u>revious</span></button><button id="nav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-width="4" stroke-dasharray="4.4 3.06" stroke-linecap="butt"/><path d="M12 6l1.6 4.4L18 12l-4.400 1.600L12 18l-1.600-4.400L6 12l4.400-1.600Z" fill="currentColor" stroke="none"/></svg><span>Na<u>v</u>igator</span></button><button id="next"><span><u>N</u>ext</span><svg class="ic" viewBox="0 0 26 24" aria-hidden="true"><path d="M2 10h14M10 2l8 8-8 8" stroke-width="4"/><path d="M24 11c0 6-4 11-11 11" stroke="#e6e6e6" stroke-width="3"/></svg></button></div></div>
 </section>
 
 <section id="result" hidden>
@@ -93,8 +109,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
   <div class="band" style="padding-top:0"><div class="in"><h2>逐题解析</h2><div id="list"></div></div></div>
 </section>
 
-<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div class="grid" id="dg"></div><div class="row"><button class="key" id="dy">Submit</button><button class="alt" id="dn">Close</button></div></dialog>
-
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><div id="dg"></div><div id="db"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script id="bank">
 const R = String.raw;
@@ -504,7 +519,7 @@ const PAPERS = [0, 1, 2, 3].map(p => QS.map((q, i) => i).slice(p * 27, p * 27 + 
 <script>
 {
 const $ = id => document.getElementById(id), KEY = 'esat-m1-mock-1', MIN = 40;
-const math = s => s.split(/(\$[^$]+\$)/).map(p => p[0] !== '$' || p.length < 3 ? p : window.katex ? katex.renderToString(p.slice(1, -1), {throwOnError: false}) : p.slice(1, -1)).join('');
+const math = s => s.split(/(\$[^$]+\$)/).map(p => p[0] !== '$' || p.length < 3 ? p : window.katex ? katex.renderToString(p.slice(1, -1), {throwOnError: false}).replace(/mathnormal("[^>]*>π<)/g, 'mathnormal up$1') : p.slice(1, -1)).join('');
 // S: mode timed/free, ids asked, picks by question, flags, times
 // P: chosen paper; each paper keeps its own saved attempt
 let S = null, tick = 0, P = 0;
@@ -516,6 +531,7 @@ const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
 const cur = () => S.ids[S.at], left = () => S.ids.filter(i => S.pick[i] == null).length;
 
 function begin(mode, ids, base) {
+  rev = null;
   S = {base, mode, ids, at: 0, pick: {}, flag: {}, open: {}, t0: Date.now(), end: mode === 'timed' ? Date.now() + MIN * 6e4 : 0, done: 0};
   save(); run();
 }
@@ -525,47 +541,69 @@ function run() {
 }
 function clock() {
   if (!S || S.done) return clearInterval(tick);
-  if (!S.end) { $('clock').textContent = 'Untimed'; $('clock').className = ''; return; }
+  if (!S.end) { $('time').style.visibility = 'hidden'; return; }
   const ms = S.end - Date.now();
   if (ms <= 0) return finish();
-  $('clock').textContent = 'Time remaining ' + mmss(ms); $('clock').className = ms < 3e5 ? 'low' : '';
+  $('time').style.visibility = ''; $('clock').textContent = 'Time Remaining ' + mmss(ms).padStart(5, '0');
 }
 function options(i, reveal, live) {
   const q = QS[i];
   return q.o.map((o, k) => {
     const mine = S.pick[i] === k, c = reveal ? (k === q.a ? 'y' : mine ? 'n' : '') : '';
-    return `<button class="opt ${c}" role="radio" aria-checked="${mine}" data-k="${k}" ${live ? '' : 'disabled'}><i></i><span>${math(o)}</span><span>${c === 'y' ? '正确答案' : c === 'n' ? '你的选择' : ''}</span></button>`;
+    return `<label class="opt ${c}" data-k="${k}"><input type="radio" name="o${live ? '' : i}" value="${k}" ${mine ? 'checked' : ''} ${live ? '' : 'disabled'}><span>${math(o)}</span>${c === 'y' ? '<em>正确答案</em>' : c === 'n' ? '<em>你的选择</em>' : ''}</label>`;
   }).join('');
 }
 function draw(keep) {
   const i = cur(), q = QS[i], open = S.mode === 'free' && S.open[i], y = $('paper').scrollTop;
+  (S.seen ||= {})[i] = 1;
   $('paper').innerHTML = math(q.q) + `<div role="radiogroup" aria-label="Options">${options(i, open, !open)}</div>` + (open ? `<div id="why" lang="zh-CN"><p class="dim">${q.t} ${q.n}</p>${math(q.e)}</div>` : '');
   $('paper').scrollTop = keep ? y : 0;
   $('pos').textContent = `${S.at + 1} of ${S.ids.length}`;
   $('explain').style.visibility = S.mode === 'free' ? '' : 'hidden';
   $('flag').setAttribute('aria-pressed', !!S.flag[i]);
-  $('prev').style.visibility = S.at ? '' : 'hidden';
-  $('next').textContent = S.at === S.ids.length - 1 ? 'Review' : 'Next';
+  $('prev').hidden = !S.at;
 }
 const go = n => { S.at = n; save(); draw(); };
-$('paper').onclick = e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; S.pick[cur()] = +b.dataset.k; save(); draw(true); $('paper').querySelector(`[data-k="${b.dataset.k}"]`).focus({preventScroll: true}); };
-$('explain').onclick = () => { S.open[cur()] = 1; save(); draw(true); $('why').scrollIntoView({block: 'nearest'}); };
+$('paper').onchange = e => { if (e.target.name === 'o') { S.pick[cur()] = +e.target.value; save(); } };
+$('explain').onclick = () => { if (S.mode !== 'free') return; S.open[cur()] = 1; save(); draw(true); $('why').scrollIntoView({block: 'nearest'}); };
 $('flag').onclick = () => { const i = cur(); S.flag[i] = S.flag[i] ? 0 : 1; save(); draw(true); };
-$('prev').onclick = () => go(S.at - 1);
-$('next').onclick = () => S.at === S.ids.length - 1 ? panel(true) : go(S.at + 1);
-$('nav').onclick = () => panel(false);
-$('end').onclick = () => panel(true);
-function panel(ending) {
-  const n = left();
-  $('dt').textContent = ending ? 'End the exam?' : 'Navigator';
-  $('dp').textContent = (n ? `还有 ${n} 题没答。` : '全部已答。') + (ending ? '交卷后不能再改。' : '点题号跳转,黄角是标记过的题。');
-  $('dg').innerHTML = S.ids.map((i, k) => `<button data-n="${k}" class="${S.pick[i] != null ? 'done' : ''} ${S.flag[i] ? 'fl' : ''} ${k === S.at ? 'now' : ''}" aria-label="Question ${k + 1}${S.pick[i] != null ? ', answered' : ''}${S.flag[i] ? ', flagged' : ''}">${k + 1}</button>`).join('');
-  $('dy').hidden = !ending;
+// rev: after the last question, the list being stepped through from the review screen
+let rev = null;
+const step = d => { const L = rev || S.ids.map((_, k) => k), n = L.indexOf(S.at) + d; if (n < 0) return; n >= L.length ? panel('review') : go(L[n]); };
+$('prev').onclick = () => rev && rev.indexOf(S.at) < 1 ? panel('review') : step(-1);
+$('next').onclick = () => step(1);
+$('nav').onclick = () => panel('nav');
+$('end').onclick = () => panel('end');
+for (const b of ['time', 'posb']) $(b).onclick = () => $(b).classList.toggle('off');
+const status = i => S.pick[i] != null ? 'Complete' : S.seen?.[i] ? 'Incomplete' : 'Unseen';
+function panel(kind) {
+  const n = left(), btn = (id, t) => `<button id="${id}">${t}</button>`;
+  $('dt').textContent = kind === 'nav' ? 'Navigator - select a question to go to it' : kind === 'review' ? 'Item Review Screen' : 'End Exam';
+  $('dp').textContent = kind === 'end' ? `${n ? `You have ${n} unanswered question${n > 1 ? 's' : ''}. ` : 'You have answered all the questions. '}If you end the exam, you cannot return to it. Are you sure you want to end this exam?`
+    : kind === 'review' ? 'You have reached the end of the questions. You can review your answers, or select End Review to finish.' : `${n} Unseen/Incomplete`;
+  $('dg').hidden = kind === 'end';
+  if (kind !== 'end') $('dg').innerHTML = `<table><tr><th>Question #</th><th>Status</th><th>Flagged for Review</th></tr>${S.ids.map((i, k) => `<tr class="${k === S.at ? 'now' : ''}"><td><button data-n="${k}">Question ${k + 1}</button></td><td>${status(i)}</td><td>${S.flag[i] ? '<svg viewBox="0 0 26 24" role="img" aria-label="Flagged">' + $('flag').querySelector('svg').innerHTML + '</svg>' : ''}</td></tr>`).join('')}</table>`;
+  $('db').innerHTML = kind === 'nav' ? btn('dn', 'Close') : kind === 'end' ? btn('dy', 'Yes') + btn('dn', 'No') : btn('ra', 'Review All') + btn('ri', 'Review Incomplete') + btn('rf', 'Review Flagged') + btn('er', 'End Review');
   if (!$('dlg').open) $('dlg').showModal();
+  $('dg').scrollTop = 0; if (kind === 'nav') $('dg').querySelector('.now')?.scrollIntoView({block: 'center'});
 }
-$('dg').onclick = e => { const b = e.target.closest('button'); if (b) { $('dlg').close(); go(+b.dataset.n); } };
-$('dn').onclick = () => $('dlg').close();
-$('dy').onclick = () => finish();
+$('dg').onclick = e => { const b = e.target.closest('button'); if (b) { rev = null; $('dlg').close(); go(+b.dataset.n); } };
+$('db').onclick = e => {
+  const id = e.target.id, all = S.ids.map((_, k) => k);
+  if (id === 'dn') return $('dlg').close();
+  if (id === 'er') return panel('end');
+  if (id === 'dy') return finish();
+  const L = id === 'ra' ? all : id === 'ri' ? all.filter(k => S.pick[S.ids[k]] == null) : id === 'rf' ? all.filter(k => S.flag[S.ids[k]]) : null;
+  if (!L) return;
+  if (!L.length) { $('dp').textContent = id === 'ri' ? 'There are no incomplete questions.' : 'There are no flagged questions.'; return; }
+  rev = id === 'ra' ? null : L; $('dlg').close(); go(L[0]);
+};
+// colour schemes change the question area only
+const SCH = {'Black on White': ['#fff', '#000'], 'Black on Light Yellow': ['#ffffcc', '#000'], 'Black on Light Blue': ['#d6e9ff', '#000'], 'Black on Pink': ['#ffdce6', '#000'], 'White on Black': ['#000', '#fff'], 'Yellow on Black': ['#000', '#ffff54'], 'White on Blue': ['#00265c', '#fff']};
+$('scheme').innerHTML = '<option value="" selected disabled hidden>Color Scheme</option>' + Object.keys(SCH).map(k => `<option>${k}</option>`).join('');
+const paint = k => { const [b, c] = SCH[k] || SCH['Black on White']; Object.assign($('paper').style, {background: b, color: c, colorScheme: c === '#000' ? 'light' : 'dark'}); };
+$('scheme').onchange = e => { paint(e.target.value); try { localStorage.setItem(KEY + '-scheme', e.target.value); } catch (e) {} e.target.selectedIndex = 0; };
+try { paint(localStorage.getItem(KEY + '-scheme')); } catch (e) {}
 function finish() {
   clearInterval(tick); if ($('dlg').open) $('dlg').close();
   S.done = S.end ? Math.min(Date.now(), S.end) : Date.now(); save(); result();
@@ -614,7 +652,8 @@ $('copy').onclick = async () => {
 $('home').onclick = home;
 $('papers').onclick = e => { const b = e.target.closest('button'); if (b) { P = +b.dataset.p; try { localStorage.setItem(KEY + '-last', P); } catch (e) {} load(); home(); } };
 function home() { for (const b of $('papers').children) b.setAttribute('aria-checked', +b.dataset.p === P); $('resume').hidden = !S; if (S) $('resume').textContent = S.done ? '看上次成绩' : '继续上次'; $('timed').className = $('resume').hidden ? 'go' : 'alt'; show('start'); }
-addEventListener('keydown', e => { if ($('exam').hidden || $('dlg').open) return; if (e.key === 'ArrowRight' && S.at < S.ids.length - 1) go(S.at + 1); if (e.key === 'ArrowLeft' && S.at) go(S.at - 1); });
+// the underlined letters work with Alt, as in the official test
+addEventListener('keydown', e => { if (!e.altKey || $('exam').hidden || $('dlg').open) return; const b = $({KeyE: 'end', KeyP: 'prev', KeyV: 'nav', KeyN: 'next', KeyF: 'flag', KeyX: 'explain'}[e.code]); if (b && !b.hidden && b.style.visibility !== 'hidden') { e.preventDefault(); b.click(); } });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({S, P, on: !$('exam').hidden || !$('result').hidden}));
 const boot = d => { try { P = d?.P ?? (d?.S ? 0 : +localStorage.getItem(KEY + '-last')); } catch (e) {} if (!PAPERS[P]) P = 0; load(); if (d?.S) S = d.S; d?.on && S ? run() : home(); };

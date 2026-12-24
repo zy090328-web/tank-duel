@@ -12,7 +12,7 @@ def check(cond, msg):
   if not cond: check.failed = True
 check.failed = False
 APP = tempfile.mkdtemp(); PAGE = os.path.join(APP, 'index.html')
-for f in ('server.js', 'index.html'): shutil.copy(os.path.join(ROOT, f), APP)
+for f in ('server.js', 'accounts.js', 'index.html'): shutil.copy(os.path.join(ROOT, f), APP)
 DATA = tempfile.mkdtemp()
 def start(**more):
   env = {k: v for k, v in os.environ.items() if k not in ('BOARD_EXPORT_KEY', 'RAILWAY_PROJECT_ID')}

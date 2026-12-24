@@ -4,7 +4,7 @@
 // off) in a sandbox. That copy is the room's host; every player is a guest, so nobody's tablet or
 // connection holds the others up. Messages travel over WebSocket; the relay below also still lets
 // a tablet host a room itself. No dependencies: a small WebSocket implementation (RFC 6455, text
-// frames) sits on Node's http module.
+// frames) sits on Node's http module. Player accounts are in accounts.js.
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -76,7 +76,7 @@ function addResult(r) {
 }
 // totals per player (all time), the week's leaders, and who has beaten whom
 function boardStats(limit = 40) {
-  const weekAgo = Date.now() - 7 * 864e5, all = new Map(), week = new Map(), h2h = {}, heroes = new Map();
+  const weekAgo = Date.now() - 7 * 864e5, all = new Map(), week = new Map(), h2h = Object.create(null), heroes = new Map();   // no prototype: names are the keys
   const key = n => n.toLowerCase();
   const add = (map, q, m) => {
     const o = map.get(key(q.n)) || { name: q.n, games: 0, wins: 0, kills: 0, deaths: 0, modes: {} };
@@ -90,7 +90,7 @@ function boardStats(limit = 40) {
       if (q.s) { const h = heroes.get(q.s) || { id: q.s, games: 0, wins: 0, kills: 0, deaths: 0 }; h.games++; if (q.w) h.wins++; h.kills += q.k; h.deaths += q.d; heroes.set(q.s, h); }
     }
     for (const a of people) if (a.w) for (const b of people) if (!b.w && key(a.n) !== key(b.n)) {
-      const x = h2h[key(a.n)] || (h2h[key(a.n)] = {});
+      const x = h2h[key(a.n)] || (h2h[key(a.n)] = Object.create(null));
       x[key(b.n)] = (x[key(b.n)] || 0) + 1;
     }
   }
@@ -182,6 +182,14 @@ function ipOf(req) {
   return h.slice(0, 4).map(v => v.replace(/^0+(?=.)/, '')).join(':');
 }
 
+// one player's totals, for their account page
+function recordOf(name) {
+  const k = name.toLowerCase(), o = { games: 0, wins: 0, kills: 0, deaths: 0 };
+  for (const m of board.matches) for (const q of m.p) if (!q.bot && q.n.toLowerCase() === k) { o.games++; if (q.w) o.wins++; o.kills += q.k; o.deaths += q.d; }
+  return o;
+}
+const accounts = require('./accounts')({ dir: DATA_DIR, record: recordOf, ipOf });
+
 /* ---------- http: the page, and a marker that tells the page a relay is here ---------- */
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
@@ -205,6 +213,7 @@ const server = http.createServer((req, res) => {
     createRoom().then(code => reply(200, { code }), e => reply(503, { error: String(e.message || e) }));
     return;
   }
+  if (accounts(req, res, url)) return;
   if (url === '/healthz') { res.writeHead(200); return res.end('ok'); }
   if (url === '/board' && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });

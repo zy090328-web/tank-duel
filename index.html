@@ -59,6 +59,52 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   font: inherit; font-family: var(--font-display); color: var(--paper); background: var(--red-pen);
   border: 0; border-radius: 10px; padding: 7px 16px; touch-action: manipulation;
 }
+/* accounts: a button in the corner of the menus, and a sheet over the game */
+#accountbtn {
+  position: fixed; z-index: 4; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  min-height: 44px; max-width: 168px; padding: 0 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 16px var(--font-body); color: var(--graphite); background: #131c35; border: 1px solid rgba(230, 237, 248, 0.32); border-radius: 14px; touch-action: manipulation;
+}
+#accountbtn.in { border-color: var(--green-pen); }
+#account {
+  position: fixed; z-index: 6; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 16px; overflow: auto;
+  display: flex; background: rgba(4, 7, 15, 0.78); touch-action: pan-y; overscroll-behavior: contain; font-family: var(--font-body); font-size: 16px; line-height: 1.45;
+}
+#accountbtn[hidden], #account[hidden], #account [hidden] { display: none; }
+#account .sheet {
+  position: relative; margin: auto; width: 100%; max-width: 420px; box-sizing: border-box; padding: 24px;
+  background: #131c35; border: 1px solid rgba(230, 237, 248, 0.32); border-radius: 14px; box-shadow: 0 14px 44px rgba(0, 0, 0, 0.6);
+}
+#account h2 { margin: 0 44px 4px 0; font: 26px/1.2 var(--font-display); overflow-wrap: anywhere; }
+#account p { margin: 0 0 16px; color: #b7c3da; }
+#account button { font: inherit; color: var(--graphite); background: none; border: 0; min-height: 44px; padding: 0 4px; touch-action: manipulation; }
+#account .x { position: absolute; top: 14px; right: 14px; width: 44px; font-size: 26px; line-height: 1; }
+#account .tabs { display: flex; gap: 20px; margin: 0 44px 18px 0; }
+#account .tabs button { padding: 0; font: 20px var(--font-display); color: #93a1b8; border-bottom: 2px solid transparent; }
+#account .tabs [aria-selected="true"] { color: var(--graphite); border-color: var(--red-pen); }
+#account .field { margin-bottom: 14px; }
+#account label { display: block; margin-bottom: 5px; }
+#account .hint { margin: 5px 0 0; font-size: 14px; color: #93a1b8; }
+#account .in { position: relative; }
+#account input {
+  width: 100%; box-sizing: border-box; min-height: 46px; padding: 0 12px; font: inherit; color: var(--graphite); background: var(--paper);
+  border: 1px solid rgba(230, 237, 248, 0.4); border-radius: 10px; -webkit-user-select: text; user-select: text; touch-action: manipulation;
+}
+#account .pw input { padding-right: 66px; }
+#account .pw button { position: absolute; right: 8px; top: 1px; font-size: 14px; color: #b7c3da; }
+#account [aria-invalid="true"] { border-color: var(--red-pen); }
+#account .err { margin: 0 0 14px; color: #ff8a9d; }
+#account .go { width: 100%; min-height: 50px; font: 18px var(--font-display); color: var(--paper); background: var(--red-pen); border-radius: 10px; }
+#account .go:disabled { opacity: 0.6; }
+#account .line { display: block; margin: 8px auto 0; color: #b7c3da; text-decoration: underline; text-underline-offset: 3px; }
+#account .code { margin: 0 0 14px; padding: 14px 8px; text-align: center; font: 600 clamp(17px, 5.4vw, 23px)/1.3 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.04em;
+  background: var(--paper); border: 1px solid var(--orange-pen); border-radius: 10px; -webkit-user-select: all; user-select: all; }
+#account dl { display: flex; margin: 0 0 18px; gap: 8px; }
+#account dl div { flex: 1; display: flex; flex-direction: column-reverse; }
+#account dt { font-size: 14px; color: #93a1b8; } #account dd { margin: 0; font: 26px/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+#account .row { display: block; width: 100%; min-height: 48px; padding: 0; text-align: left; border-top: 1px solid rgba(230, 237, 248, 0.16); }
+#account .row.bad { color: #ff8a9d; }
+#account button:focus-visible, #account input:focus-visible, #accountbtn:focus-visible { outline: 3px solid var(--blue-pen); outline-offset: 2px; }
 noscript { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; }
 </style>
 </head>
@@ -69,6 +115,8 @@ noscript { position: absolute; inset: 0; display: grid; place-items: center; pad
   <input id="nameinput" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
   <button id="nameok" type="button">OK</button>
 </div>
+<button id="accountbtn" type="button" hidden>Sign in</button>
+<div id="account" hidden></div>
 <noscript>This game needs JavaScript turned on.</noscript>
 <script>
 (() => {
@@ -1172,9 +1220,12 @@ const snowGrip = () => wxRule('snow') ? C.SNOW_GRIP : 0;
 try { weatherOn = localStorage.getItem('tankduel-weather') !== '0'; } catch (e) {}
 function setWeatherOn(v) { weatherOn = !!v; try { localStorage.setItem('tankduel-weather', v ? '1' : '0'); } catch (e) {} }
 let myName = '', nameOpen = false, nameSentAt = 0;
+let account = null, accountsOn = false;                    // who is signed in; whether this server has accounts at all
+const accountBox = document.getElementById('account'), accountBtn = document.getElementById('accountbtn'), PAGE_BOXES = '#namebox, #account, #accountbtn';
 try { myName = String(localStorage.getItem('tankduel-name') || '').replace(/[<>]/g, '').trim().slice(0, 12); } catch (e) {}
 const nameBox = document.getElementById('namebox'), nameInput = document.getElementById('nameinput'), nameOk = document.getElementById('nameok');
 function openName() {
+  if (account) { openAccount(); return; }                  // signed in: the name is the account's
   if (!nameBox || !nameInput || typeof nameInput.focus !== 'function') return;
   nameOpen = true; nameBox.hidden = false; nameInput.value = myName;
   try { nameInput.focus(); nameInput.select(); } catch (e) {}
@@ -1262,6 +1313,7 @@ function setMySkin(id) {
   mySkin = validSkin(id);
   try { localStorage.setItem('tankduel-skin', mySkin); } catch (e) {}
   if (mode === 'guest') toHost({ sk: mySkin });
+  if (account && account.skin !== mySkin) saveAccountSkin();
 }
 function setP2Skin(id) {
   p2Skin = validSkin(id);
@@ -10387,6 +10439,7 @@ function blendOut() {
 }
 function frame(now) {
   if (wantKey() !== layoutKey) resize();
+  showAccountButton();
   if (!last) last = now;
   const fdt = Math.min(0.1, (now - last) / 1000); last = now; watchFrames(fdt); stepRoll(fdt);
   if (hitstop > 0) hitstop -= fdt; else acc += fdt;       // a hit-stop holds the game still for a moment
@@ -10474,12 +10527,12 @@ canvas.addEventListener('lostpointercapture', release);
 for (const type of ['touchstart', 'touchmove', 'touchend']) {
   document.addEventListener(type, e => {
     if (type === 'touchend') audioInit();
-    if (e.target && e.target.closest && e.target.closest('#namebox')) return;      // the name box takes ordinary taps
+    if (e.target && e.target.closest && e.target.closest(PAGE_BOXES)) return;      // the name box and the account sheet take ordinary taps
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
 }
 for (const type of ['gesturestart', 'gesturechange', 'contextmenu', 'dblclick', 'selectstart']) {
-  document.addEventListener(type, e => { if (!(e.target && e.target.closest && e.target.closest('#namebox'))) e.preventDefault(); });
+  document.addEventListener(type, e => { if (!(e.target && e.target.closest && e.target.closest(PAGE_BOXES))) e.preventDefault(); });
 }
 
 // keyboard (a keyboard joined to a tablet, or a computer): W A S D or the arrow keys drive, J fires, K is the skill (Space / Enter / F / M fire, Q / E / Shift / . skill still work).
@@ -10488,7 +10541,7 @@ for (const type of ['gesturestart', 'gesturechange', 'contextmenu', 'dblclick', 
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'enter'].includes(k)) e.preventDefault();
-  if (e.repeat || nameOpen) return;
+  if (e.repeat || nameOpen || accountBox.hidden === false) return;
   audioInit();
   keys.add(k);
   if (state === 'title') {
@@ -10568,6 +10621,166 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ scores: mode === 'local' ? scores : [0, 0], mapIdx, settings: savedSettings || settings,
   inMatch: mode === 'local' && !soloMatch && settings.game === 'classic' && state !== 'title' && state !== 'matchEnd' && !NET_SCREENS.includes(state) }));
 
+/* ---------- accounts: sign up, sign in, and the account page (server: accounts.js) ---------- */
+// The account holds the player's name and hero, so any device they sign in on has both. The button shows only
+// where the game's own server answers, on the menus; playing without an account stays as it was.
+function openAccount(to) { if (accountsOn) accountView(to || (account ? 'me' : 'login')); }
+const accountCall = async (what, data) => {
+  let r, o = null;
+  try {
+    r = await fetch('/api/' + what, data ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) } : { cache: 'no-store' });
+    o = await r.json();
+  } catch (e) {}
+  if (!o || (!r.ok && !o.error)) throw new Error('No answer from the server. Check your connection and try again.');
+  if (!r.ok) throw Object.assign(new Error(o.error), { field: o.field });
+  return o;
+};
+function setAccount(user) {
+  const was = account;
+  account = user;
+  if (user || was) {
+    myName = user ? cleanName(user.name) : '';              // signed out: the next player on this tablet is not them
+    try { localStorage.setItem('tankduel-name', myName); } catch (e) {}
+    if (mode === 'guest') toHost({ n: myName });
+  }
+  if (user && SKIN_IDS.includes(user.skin) && user.skin !== mySkin) setMySkin(user.skin);
+}
+let skinSaveTimer = 0;
+function saveAccountSkin() {
+  clearTimeout(skinSaveTimer);
+  skinSaveTimer = setTimeout(() => {
+    if (!account) return;
+    const a = account, skin = mySkin;
+    accountCall('profile', { skin }).then(() => { a.skin = skin; }, e => { if (e.field === 'session' && account === a) setAccount(null); });
+  }, 600);
+}
+function showAccountButton() {
+  if (!accountsOn) return;
+  const show = (state === 'title' || state === 'online') && accountBox.hidden && !nameOpen, text = account ? account.name : 'Sign in';
+  if (accountBtn.hidden === show) accountBtn.hidden = !show;
+  if (accountBtn.textContent !== text) { accountBtn.textContent = text; accountBtn.classList.toggle('in', !!account); accountBtn.setAttribute('aria-label', account ? 'Account: ' + text : 'Sign in or create an account'); }
+}
+const F_ID = { k: 'id', label: 'Player name or email', auto: 'username' };
+const F_NEW = { k: 'password', label: 'New password', auto: 'new-password', pw: true, hint: 'At least 8 characters.' };
+const F_NOW = { k: 'password', label: 'Your password', auto: 'current-password', pw: true };
+const ACCOUNT_VIEWS = {
+  login: { tab: true, send: 'login', go: 'Sign in', fields: [F_ID, { ...F_NOW, label: 'Password' }], link: ['forgot', 'Forgot your password?'] },
+  register: { tab: true, send: 'register', go: 'Create account', fields: [
+    { k: 'name', label: 'Player name', auto: 'username', max: 12, hint: 'Other players see this. 2 to 12 characters.' },
+    { k: 'email', label: 'Email (optional)', auto: 'email', type: 'email', hint: 'Another way to sign in. Nobody else sees it.' },
+    { ...F_NEW, label: 'Password' }] },
+  forgot: { title: 'Reset your password', text: 'Use the recovery code you were given with your account.', send: 'reset', go: 'Set new password', back: 'login', fields: [F_ID, { k: 'code', label: 'Recovery code', auto: 'off', hint: 'Like ABCD-EFGH-JKMN-PQRS' }, F_NEW] },
+  password: { title: 'Change password', text: 'Your other devices will be signed out.', send: 'password', go: 'Change password', back: 'me', done: 'Password changed.', fields: [{ ...F_NOW, k: 'old', label: 'Current password' }, F_NEW] },
+  recovery: { title: 'New recovery code', text: 'The old code stops working.', send: 'recovery', go: 'Get a new code', back: 'me', fields: [F_NOW] },
+  delete: { title: 'Delete account', text: 'Your name, email and hero are removed and the name is free for anyone. Matches stay on the leaderboard. This cannot be undone.', send: 'delete', go: 'Delete my account', back: 'me', fields: [F_NOW] }
+};
+// a small element builder: text always goes in as text, never as HTML
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) if (k === 'on') n.addEventListener('click', v); else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v);
+  n.append(...kids.filter(x => x != null && x !== false));
+  return n;
+}
+function closeAccount() { accountBox.hidden = true; accountBox.textContent = ''; fitAccount(); showAccountButton(); }
+function accountSheet(label, ...kids) {
+  const typed = {};                                          // what was typed moves along between sign in and sign up
+  accountBox.querySelectorAll('input[name=id], input[name=name]').forEach(i => { typed.who = i.value; });
+  accountBox.textContent = '';
+  accountBox.append(el('div', { className: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': label }, ...kids));
+  accountBox.hidden = false; accountBox.scrollTop = 0;
+  keys.clear(); fitAccount(); showAccountButton();
+  return typed;
+}
+const closeX = () => el('button', { type: 'button', className: 'x', 'aria-label': 'Close', on: closeAccount }, '×');
+function accountView(name, note) {
+  if (name === 'me') { if (!account) { accountView('login', note); return; } accountPage(note); return; }
+  const v = ACCOUNT_VIEWS[name], err = el('p', { className: 'err', role: 'alert', hidden: !note }, note || '');
+  const inputs = v.fields.map(f => el('input', { id: 'acc-' + f.k, name: f.k, type: f.pw ? 'password' : f.type || 'text', autocomplete: f.auto, autocapitalize: 'none', spellcheck: false,
+    ...(f.max ? { maxLength: f.max } : {}), ...(f.hint ? { 'aria-describedby': 'hint-' + f.k } : {}) }));
+  const go = el('button', { type: 'submit', className: 'go' }, v.go);
+  const form = el('form', { noValidate: true }, ...v.fields.map((f, i) => {
+    const inp = inputs[i];
+    const eye = f.pw && el('button', { type: 'button', 'aria-label': 'Show password', on: () => { const s = inp.type === 'password'; inp.type = s ? 'text' : 'password'; eye.textContent = s ? 'Hide' : 'Show'; eye.setAttribute('aria-label', s ? 'Hide password' : 'Show password'); } }, 'Show');
+    return el('div', { className: 'field' }, el('label', { htmlFor: inp.id }, f.label), el('div', { className: f.pw ? 'in pw' : 'in' }, inp, eye),
+      f.hint && el('p', { className: 'hint', id: 'hint-' + f.k }, f.hint));
+  }), err, go);
+  const fail = (text, field) => {
+    err.textContent = text; err.hidden = false;
+    inputs.forEach(i => i.setAttribute('aria-invalid', String(i.name === field)));
+    (inputs.find(i => i.name === field) || go).focus();
+  };
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (go.disabled) return;
+    const blank = inputs.find(i => !i.value.trim() && i.name !== 'email');
+    if (blank) { fail('Fill in “' + v.fields[inputs.indexOf(blank)].label + '”.', blank.name); return; }
+    const data = Object.fromEntries(inputs.map(i => [i.name, i.value]));
+    if (name === 'register') data.skin = mySkin;
+    go.disabled = true; go.textContent = 'One moment…'; err.hidden = true;
+    try {
+      const o = await accountCall(v.send, data);
+      setAccount(o.user);
+      if (!form.isConnected) return;                         // closed while waiting
+      if (o.recovery) recoveryPage(o.recovery, name); else if (name === 'login') closeAccount(); else if (name === 'delete') accountView('login', 'Your account is deleted.'); else accountView('me', v.done);
+    } catch (x) {
+      if (x.field === 'session') { setAccount(null); if (form.isConnected) accountView('login', x.message); return; }
+      go.disabled = false; go.textContent = v.go; fail(x.message, x.field);
+    }
+  });
+  const tabs = v.tab && el('div', { className: 'tabs', role: 'tablist' }, ...[['login', 'Sign in'], ['register', 'Create account']].map(([k, t]) =>
+    el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === name), on: () => { if (k !== name) accountView(k); } }, t)));
+  const typed = accountSheet(v.title || v.go, closeX(), tabs || el('h2', null, v.title), v.text && el('p', null, v.text), form,
+    v.link && el('button', { type: 'button', className: 'line', on: () => accountView(v.link[0]) }, v.link[1]),
+    v.back && el('button', { type: 'button', className: 'line', on: () => accountView(v.back) }, 'Back'));
+  const first = inputs[0];
+  if (first.name === 'id' || first.name === 'name') first.value = typed.who || (name === 'register' ? myName : '');
+  if (first.maxLength > 0) first.value = first.value.includes('@') ? '' : first.value.slice(0, first.maxLength);
+  if (!IS_TOUCH) (inputs.find(i => !i.value) || first).focus();   // on a tablet that would throw the keyboard up at once
+}
+// the recovery code, shown once: the sheet stays until the player says it is saved
+function recoveryPage(code, from) {
+  const copy = el('button', { type: 'button', className: 'line', on: async () => {
+    try { await navigator.clipboard.writeText(code); copy.textContent = 'Copied'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copy.textContent = 'Selected: now copy it'; }
+  } }, 'Copy code'), box = el('div', { className: 'code' }, code);
+  accountSheet('Recovery code', el('h2', null, from === 'register' ? `Welcome, ${account.name}` : from === 'forgot' ? 'Password changed' : 'Your new code'),
+    el('p', null, 'This is your recovery code. If you forget your password, it is the only way back in, and it is shown only now. Write it down or take a screenshot.'), box,
+    el('button', { type: 'button', className: 'go', on: closeAccount }, 'I have saved it'), copy);
+}
+function accountPage(note) {
+  const a = account, r = a.record || { games: 0, wins: 0, kills: 0, deaths: 0 };
+  const row = (text, on, bad) => el('button', { type: 'button', className: bad ? 'row bad' : 'row', on }, text);
+  const out = row('Sign out', async () => {
+    out.disabled = true;
+    try { await accountCall('logout', {}); setAccount(null); closeAccount(); } catch (e) { out.disabled = false; msg.textContent = e.message; msg.hidden = false; }
+  });
+  const msg = el('p', { role: 'status', hidden: !note }, note || ''), stat = (t, v) => el('div', null, el('dt', null, t), el('dd', null, String(v)));
+  const nums = () => [stat('Games', r.games), stat('Wins', r.wins), stat('Kills', r.kills), stat('Lost tanks', r.deaths)];
+  const dl = el('dl', null, ...nums());
+  accountSheet('Your account', closeX(), el('h2', null, a.name), el('p', null, a.email || 'No email on this account'), msg, dl,
+    row('Change password', () => accountView('password')), row('New recovery code', () => accountView('recovery')), out, row('Delete account', () => accountView('delete'), true));
+  // the figures may be older than the last match
+  accountCall('me').then(o => { if (!o.user) { setAccount(null); if (dl.isConnected) accountView('login', 'You are signed out. Sign in again.'); return; }
+    if (account !== a) return; Object.assign(r, o.user.record); a.record = r; dl.replaceChildren(...nums()); }, () => {});
+}
+// keep the sheet clear of the on-screen keyboard
+function fitAccount() {
+  const v = window.visualViewport;
+  if (!v || accountBox.hidden) { accountBox.style.height = accountBox.style.top = ''; return; }
+  accountBox.style.height = v.height + 'px'; accountBox.style.top = v.offsetTop + 'px';
+}
+if (!HEADLESS && accountBox && accountBtn && typeof fetch === 'function') {
+  accountBtn.addEventListener('click', () => { audioInit(); sfx.tick(); openAccount(); });
+  for (const type of ['keydown', 'keyup']) accountBtn.addEventListener(type, e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+  for (const type of ['keydown', 'keyup']) accountBox.addEventListener(type, e => {
+    e.stopPropagation();                                     // letters typed here do not drive the menus
+    if (type === 'keydown' && e.key === 'Escape' && !accountBox.querySelector('.code')) closeAccount();
+  });
+  accountBox.addEventListener('focusin', e => { if (IS_TOUCH && e.target.tagName === 'INPUT') setTimeout(() => { fitAccount(); try { e.target.scrollIntoView({ block: 'center' }); } catch (x) {} }, 350); });
+  if (window.visualViewport) for (const t of ['resize', 'scroll']) window.visualViewport.addEventListener(t, fitAccount);
+  accountCall('me').then(o => { if (!('user' in o)) return; accountsOn = true; setAccount(o.user); }, () => {});   // no such server: no button
+}
+
 // hooks for testing from the console
 window.__tank = {
   C, MAPS, SKINS, classOf, tanks, players, settings: () => settings, setSettings: s => { settings = validSettings(s) || settings; },
@@ -10600,6 +10813,7 @@ window.__tank = {
   gatPad, mineAlpha, trapAlpha, get gatT() { return gatT; }, set gatT(v) { gatT = v; }, GATLING_MAPS,
   get myKey() { return myKey; }, get awaySince() { return awaySince; }, get lastGame() { return lastGame; }, guestReconnect, get peer() { return peer; }, get myId() { return myId; },
   get pot() { return pot; }, get ball() { return ball; }, get goalBy() { return goalBy; }, get goalCell() { return goalCell; }, SOCCERMAPS, gunWeapon, gunLadder, potatoBoom, scoreGoal,
+  get account() { return account; }, openAccount, closeAccount,
   lobbyFrames, paneItems, ruleRows, applyMut, openBoard, reportResult, get boardData() { return boardData; }, get mutNow() { return mutNow; }, MUTS, get menuStep() { return menuStep; }, set menuStep(v) { menuStep = v; }, get lobbyPane() { return lobbyPane; }, get water() { return water; }, get grass() { return grass; }, seenBy, concealed, viewer,
   BIG_MAPS, MAP_POOLS, LOCAL_MAP_POOLS, mapChoice, VIEW_CELLS, camOn, updateCamera, drawMinimap, get cam() { return cam; }, get tankLit() { return tankLit; }, set tankLit(v) { tankLit = v; }, get fireballs() { return fireballs; }, get debris() { return debris; }, get hitstop() { return hitstop; }, watchFrames, get AX() { return AX; }, get AY() { return AY; }, get PX() { return P; },
   get ice() { return ice; }, get mud() { return mud; }, get boosts() { return boosts; }, get sandbags() { return sandbags; }, get bridges() { return bridges; }, get gates() { return gates; }, get beacons() { return beacons; },

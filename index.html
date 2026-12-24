@@ -5336,7 +5336,7 @@ class RelayConn extends Emitter {
   _close() { if (this.closed) return; this.closed = true; this.open = false; this.emit('close'); }
   send(d) {
     if (!this.open) return;
-    if (this.peer === 'host') this.owner._send({ t: 'd', d });
+    if (this.peer === 'host') { if (d && d.i) this.owner.input(d); else this.owner._send({ t: 'd', d }); }
     else this.owner._send({ t: 'to', id: this.peer, d });
   }
   close() {
@@ -5346,24 +5346,68 @@ class RelayConn extends Emitter {
     this._close();
   }
 }
+// put together a snapshot from the last one on the same line and what changed (the server's diff does the reverse);
+// makes new lists and leaves the old snapshot alone, as it may still be on its way to the screen
+function applyDiff(a, d) {
+  if (d === null || typeof d !== 'object') return d;
+  if (Array.isArray(d)) return d[0];
+  const out = Array.isArray(a) ? a.slice() : Object.assign({}, a);
+  for (const k of Object.keys(d)) if (k !== '__proto__') out[k] = applyDiff(out[k], d[k]);
+  return out;
+}
 class RelayPeer extends Emitter {
   constructor(id, opts) {
     super();
     this.want = typeof id === 'string' ? id.slice(PEER_PREFIX.length) : null;   // a host asks for its code
     this.key = ((id && typeof id === 'object' ? id : opts) || {}).rkey || '';       // (a guest passes its options first)
     this.conns = new Map(); this.opened = false; this.dead = false;
-    const ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/ws');
+    const ws = this.ws = this._socket();
+    this.lines = []; this.base = null; this.got = [];
     ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } this._msg(m); };
     ws.onclose = () => {
       const wasOpen = this.opened, gone = this.dead;
       this.dead = true;
+      for (const l of this.lines) try { l.close(); } catch (e) {}
       for (const c of [...this.conns.values()]) { c.lost = true; c._close(); }     // lost: our own line dropped; the other side did not leave
       this.conns.clear();
       if (!wasOpen) this.emit('error', { type: 'network' });
       else if (!gone) this.emit('disconnected');
     };
   }
+  _socket() { return new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/ws'); }
   _send(o) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(o)); }
+  // A guest gets every snapshot on several connections and uses whichever copy comes first, so one lost packet
+  // does not freeze the game (see 'snapshots over several lines' in server.js). Inputs go out on all of them.
+  _moreLines() {
+    if (!this.tok || this.dead || this.opening) return;
+    this.opening = true;
+    const open = () => {
+      if (this.dead || this.lines.length >= this.maxLines - 1) return;
+      let ws; try { ws = this._socket(); } catch (e) { return; }
+      const line = { base: null, close: () => ws.close(), send: str => { if (ws.readyState === 1 && ws.bufferedAmount < 4096) ws.send(str); }, ready: false };
+      this.lines.push(line);
+      ws.onmessage = ev => {
+        let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (m.t === 'hello') { ws.send(JSON.stringify({ t: 'line', tok: this.tok })); line.ready = true; }
+        else if (m.t === 's') this._snap(line, m, str => ws.send(str));
+      };
+      ws.onclose = () => { this.lines = this.lines.filter(l => l !== line); if (!this.dead) setTimeout(open, 3000); };
+    };
+    for (let i = 1; i < this.maxLines; i++) open();
+  }
+  _snap(line, m, reply) {
+    line.base = applyDiff(line.base, m.d);
+    reply(JSON.stringify({ t: 'a', n: m.n }));
+    const ts = line.base && line.base.ts, host = this.conns.get('host');
+    if (this.got.includes(ts)) return;                       // another line was quicker
+    this.got.push(ts); if (this.got.length > 90) this.got.shift();
+    if (host && host.open) host.emit('data', { s: line.base });
+  }
+  input(d) {
+    const str = JSON.stringify({ t: 'd', d });
+    if (this.ws.readyState === 1 && this.ws.bufferedAmount < 4096) this.ws.send(str);
+    for (const l of this.lines) if (l.ready) l.send(str);
+  }
   _msg(m) {
     const host = this.conns.get('host');
     switch (m.t) {
@@ -5382,7 +5426,8 @@ class RelayPeer extends Emitter {
       }
       case 'from': { const c = this.conns.get(m.id); if (c && c.open) c.emit('data', m.d); break; }
       case 'left': { const c = this.conns.get(m.id); if (c) { this.conns.delete(m.id); c._close(); } break; }
-      case 'joined': if (m.id) this.myId = m.id; if (host) host._open(); break;
+      case 's': this._snap(this, m, str => this.ws.send(str)); this._moreLines(); break;
+      case 'joined': if (m.id) this.myId = m.id; this.tok = m.tok || ''; this.maxLines = clamp(m.lines | 0, 1, 4); if (host) host._open(); break;
       case 'hostaway': hostAwayMsg = true; break;
       case 'hostback': hostAwayMsg = false; break;
       case 'nogame': case 'full': this.emit('error', { type: 'peer-unavailable' }); break;
@@ -5394,10 +5439,10 @@ class RelayPeer extends Emitter {
   connect(id) {
     const c = new RelayConn(this, 'host');
     this.conns.set('host', c);
-    this._send({ t: 'join', code: String(id).slice(PEER_PREFIX.length), key: this.key });
+    this._send({ t: 'join', code: String(id).slice(PEER_PREFIX.length), key: this.key, x: 1 });
     return c;
   }
-  broadcast(d) { this._send({ t: 'to', d }); }      // one copy to the server, which hands it to every guest
+  broadcast(d) { if (d.s && this.ws.bufferedAmount > 8192) return; this._send({ t: 'to', d }); }      // one copy to the server, which hands it to every guest
   destroy() { this.dead = true; if (this.want) this._send({ t: 'end' }); try { this.ws.close(); } catch (e) {} }   // a host closing its room on purpose
 }
 
@@ -5472,7 +5517,7 @@ function acceptGuest(conn) {
     // the same player coming back (same id) keeps their name, skin, team and seat
     const old = guests.get(conn.peer);
     if (old && old.pc) try { old.pc.close(); } catch (e) {}
-    const g = { conn, inp: [0, 0, 0], fire: 0, lastFire: old ? old.lastFire : null, lastSkill: old ? old.lastSkill : null, lastAt: performance.now(), name: old ? old.name : undefined, skin: old ? old.skin : undefined, away: 0 };
+    const g = { conn, inp: [0, 0, 0], fire: 0, lastFire: old ? old.lastFire : null, lastSkill: old ? old.lastSkill : null, lastAt: performance.now(), since: performance.now(), name: old ? old.name : undefined, skin: old ? old.skin : undefined, away: 0 };
     guests.set(conn.peer, g);
     if (hostInLobby()) reseat();
     const s = seats.indexOf(conn.peer), t = s >= 0 && !hostInLobby() ? tanks[s] : null;
@@ -5722,7 +5767,7 @@ function onHostData(d) {
       if (!clockInit || trip < clockOff) { clockOff = trip; clockInit = true; }
       else clockOff += (trip - clockOff) * 0.002;          // follow slow clock drift and route changes
       const late = trip - clockOff;                         // how much later than the fastest delivery
-      jitter += (late - jitter) * (late > jitter ? 0.2 : 0.02);  // rise fast, fall slowly
+      if (!snaps.length || ts > snaps[snaps.length - 1].ts) jitter += (late - jitter) * (late > jitter ? 0.2 : 0.02);  // rise fast, fall slowly; one overtaken by a newer one held nothing up
       interpMs = clamp(SEND_RATE * 1000 + 25 + jitter * 1.5, 60, 320);
       lastSnapAt = lastArrival;
       const echo = Array.isArray(d.s.PE) && mySeat >= 0 ? d.s.PE[mySeat] : -1;
@@ -5751,6 +5796,12 @@ const ICE = { iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.qq.c
                            { urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
 let gpc = null, gU = null, gR = null, gPending = [];   // guest's side of the link
 const linkOpen = ch => !!ch && ch.readyState === 'open';
+// in a game hosted by this tablet, a player with no direct link plays through the server and back: say so before starting
+function slowGuest() {
+  if (mode !== 'host' || !usingRelay || HEADLESS) return '';
+  const now = performance.now(), n = [...guests.values()].filter(g => !g.away && !linkOpen(g.u) && now - g.since > 8000).length;
+  return n ? `${n === 1 ? 'A player is' : n + ' players are'} not on this Wi-Fi and will lag. Leave → Create a game.` : '';
+}
 function hostDirect(id, g) {
   if (!usingRelay || HEADLESS || !HAS_RTC) return;
   let pc;
@@ -5866,7 +5917,7 @@ function sendInput(force) {
   if (!(hostConn && hostConn.open) && !linkOpen(gR)) return;
   const v = myInput(), now = performance.now();
   const msg = [r2(v.x), r2(v.y), r2(v.mag), myFire, mySkill], key = msg.join(',');
-  if (!force && key === lastSent && now - lastSentAt < 250) return;   // repeat now and then, in case one was lost
+  if (!force && now - lastSentAt < (key === lastSent ? 250 : 30)) return;   // at most every 30 ms; repeat now and then, in case one was lost
   lastSent = key; lastSentAt = now;
   toHost({ i: msg, p: Math.round(now * 10) / 10 });
 }
@@ -9710,7 +9761,7 @@ function netItems() {
   if (state === 'online') {
     if (usingRelay) {
       btn('host', 'Create a game', 4.2, 6);
-      btn('lan', 'Direct game (fastest)', 5.2, 6);
+      btn('lan', 'Same Wi-Fi game', 5.2, 6);
       btn('join', 'Join a game', 6.2, 6);
     } else {
       btn('host', 'Host a game', 4.4, 5);
@@ -9796,7 +9847,7 @@ function drawNetScreen() {
     line('Each player uses their own tablet or phone.', 2.3, 0.3);
     line(usingRelay ? 'Players can be anywhere with internet.' : 'All tablets on the same Wi-Fi.', 2.75, 0.3);
     if (!rejoinable()) line(usingRelay ? 'One creates a game; the others join with its code.' : 'One hosts; the others join with its code.', 3.2, 0.3);
-    line(usingRelay ? 'Direct game: this tablet runs it and players link straight to it, same Wi--Fi or not.' : '2 to 5 players', usingRelay ? 6.95 : 6.3, usingRelay ? 0.24 : 0.3, ink, FONT_B, 0.7);
+    line(usingRelay ? 'Same Wi-Fi game: for players in one place. Anyone elsewhere? Create a game.' : '2 to 5 players', usingRelay ? 6.95 : 6.3, usingRelay ? 0.24 : 0.3, ink, FONT_B, 0.7);
     if (netMsg) line(netMsg, 7.35, 0.26, ink, FONT_B, 0.85);
     if (IS_TOUCH && LH > LW) line('Tip: turn the device sideways for the best controls.', 8.8, 0.27, accent, FONT_B);
   } else if (state === 'joinCode') {
@@ -9818,7 +9869,8 @@ function drawNetScreen() {
   } else if (lobby && lobbyCtl()) {
     withFrame(fr && fr.L, () => {
       line('Game ' + (netCode || '…'), 0.75, 0.8, accent, FONT_D);
-      line(netMsg || 'Others: Play online → Join a game → type this code.', 1.42, 0.25, ink, FONT_B, 0.8);
+      const slow = slowGuest();
+      line(netMsg || slow || 'Others: Play online → Join a game → type this code.', 1.42, 0.25, slow && !netMsg ? accent : ink, FONT_B, slow ? 1 : 0.8);
       seatRows();
       line(GAME_TEXT[settings.game], fr ? 5.55 : 8.85, 0.25, ink, FONT_B, 0.85);
     });

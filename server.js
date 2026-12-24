@@ -15,6 +15,7 @@ const zlib = require('zlib');
 
 const PORT = process.env.PORT || 8080;
 const MAX_FRAME = 64 * 1024;          // nothing in this game is anywhere near this
+const MAX_LINES = 3;                  // connections one player may use at once (see 'snapshots over several lines')
 const MAX_GUESTS = 4;                 // 5 tanks in all
 const TEST_LAG = +process.env.TEST_LAG_MS || 0;   // tests only: delay every message this many ms
 const TEST_SPIKE = +process.env.TEST_SPIKE || 0;  // tests only: chance of an extra 150 ms stall
@@ -357,22 +358,77 @@ setInterval(() => {
   for (const c of clients) {
     if (c.virtual || c.closed) continue;
     c.ping();
-    if (c.rtt) c.send({ t: 'net', rtt: Math.round(c.rtt) });
+    if (c.rtt && c.role !== 'line') c.send({ t: 'net', rtt: Math.round(Math.min(c.rtt, ...(c.extra || []).map(l => l.rtt || Infinity))) });
   }
 }, 2000);
 setInterval(() => {
   for (const [code, r] of rooms) {
     if (!r.guests.size) continue;
     const room = [...hosted].find(h => h.code === code);
-    const ps = [...r.guests.values()].map(g => `${g.id.slice(-4)} ${Math.round(g.rtt || 0)}/${Math.round(g.rttMax || 0)}ms q${g.socket ? g.socket.writableLength : 0}`);
+    const ps = [...r.guests.values()].map(g => `${g.id.slice(-4)} ${Math.round(g.rtt || 0)}/${Math.round(g.rttMax || 0)}ms q${g.socket ? g.socket.writableLength : 0}`
+      + (g.extra && g.seq ? ` lines ${[g, ...g.extra].map(l => `${Math.round(l.rtt || 0)}/${Math.round(l.rttMax || 0)}ms held ${l.held || 0}`).join(', ')}` : ''));
     console.log(`room ${code}${room ? ` server-run tick gap max ${Math.round(room.maxGap || 0)}ms` : ' tablet-hosted'} | ${ps.join(' | ')}`);
-    for (const g of r.guests.values()) g.rttMax = 0;
+    for (const g of r.guests.values()) for (const l of [g, ...(g.extra || [])]) { l.rttMax = 0; l.held = 0; }
     if (room) room.maxGap = 0;
   }
 }, 10000);
 
+/* ---------- snapshots over several lines ----------
+   A browser can only reach this server over TCP, where one lost packet holds back everything behind it for
+   at least a round trip: over an ocean, a third of a second of frozen game. So a player's page opens a few
+   connections ('lines') at once and gets every snapshot on each of them; whichever copy arrives first is used, and
+   a line that is stuck does not matter while another one runs. Three things keep that cheap:
+   - each line carries only what changed since the last snapshot sent on that line;
+   - the page confirms each snapshot, and a line that stops confirming gets nothing more until it recovers,
+     so old snapshots never pile up in front of new ones;
+   - the page's inputs come on every line too, and only the first copy of each is used. */
+// What turns `a` into `b`: undefined = the same; a plain value = the new value; [x] = the new array or object x;
+// an object = changes by key or index. The page's applyDiff does the reverse.
+const isObj = v => v !== null && typeof v === 'object';
+function diff(a, b) {
+  if (!isObj(b)) return a === b ? undefined : b;
+  const arr = Array.isArray(b);
+  if (!isObj(a) || Array.isArray(a) !== arr) return [b];
+  const kb = Object.keys(b);
+  if (arr ? a.length !== b.length : Object.keys(a).length !== kb.length || kb.some(k => !Object.hasOwn(a, k))) return [b];
+  let out, n = 0;
+  for (const k of kb) { const d = diff(a[k], b[k]); if (d !== undefined) { (out || (out = {}))[k] = d; n++; } }
+  return arr && n > 2 && n > kb.length * 0.7 && !b.some(isObj) ? [b] : out;     // nearly all new: the whole list is shorter
+}
+function sendSnap(g, snap) {
+  if (!g.multi) { g.send({ t: 'd', d: { s: snap } }); return; }                 // a page from before this existed
+  const now = performance.now();
+  for (const l of [g, ...g.extra]) {
+    if (l.closed) continue;
+    const wait = l.out.length ? now - l.out[0].at : 0;
+    if (l.out.length >= 60 || wait > Math.max(250, (l.best || 300) * 1.4 + 80)) { l.held = (l.held || 0) + 1; continue; }
+    l.seq++;
+    l.out.push({ n: l.seq, at: now });
+    const d = l.base ? diff(l.base, snap) : [snap];
+    l.base = snap;
+    l.send({ t: 's', n: l.seq, d: d === undefined ? {} : d });
+  }
+}
+function gotAck(l, n) {
+  if (!l.out || !Number.isInteger(n)) return;
+  const now = performance.now();
+  while (l.out.length && l.out[0].n <= n) {
+    const r = now - l.out.shift().at;
+    l.best = l.best ? Math.min(r, l.best + 0.05) : r;       // the line at its quickest, following slow changes
+  }
+}
+const openLine = c => { c.seq = 0; c.out = []; c.base = null; c.best = 0; };
+// an input from a guest; copies that come later on another line, or older ones a stuck line lets go of, are dropped
+function freshInput(g, d) {
+  if (!g.multi || !d || !Array.isArray(d.i) || typeof d.p !== 'number') return true;
+  if (d.p <= (g.lastP || 0)) return false;
+  g.lastP = d.p;
+  return true;
+}
+
 /* ---------- rooms: code -> { host, hostKey, hostAway, guests: Map(id -> client), seen } ---------- */
 const rooms = new Map();
+const tokens = new Map();              // token -> the guest whose page may open more lines with it
 let nextId = 1;
 // A player who joins with the key their device keeps gets the same id every time, so after dropping out
 // (browser in the background, network gone) they come back as themselves. A tablet host that drops out
@@ -425,18 +481,31 @@ function onClient(c) {
       r.guests.set(c.id, c);
       sawGuest(r.seen, c.id);
       c.room = String(m.code); c.role = 'guest';
-      c.send({ t: 'joined', id: c.id });
+      if (m.x === 1) { c.multi = true; c.extra = []; c.tok = crypto.randomBytes(12).toString('hex'); openLine(c); tokens.set(c.tok, c); }
+      c.send({ t: 'joined', id: c.id, tok: c.tok, lines: c.multi ? MAX_LINES : undefined });
       if (r.host) r.host.send({ t: 'guest', id: c.id });
       else c.send({ t: 'hostaway' });
+    } else if (m.t === 'line' && !c.room && !c.role) {
+      // one more line for a player who is already in a room; the token was given to that player's page only
+      const g = tokens.get(String(m.tok));
+      if (!g || g.closed || g.extra.length >= MAX_LINES - 1) { c.close(); return; }
+      c.role = 'line'; c.main = g; openLine(c); g.extra.push(c);
+    } else if (m.t === 'a' && (c.role === 'line' || c.role === 'guest')) gotAck(c, m.n);
+    else if (m.t === 'd' && c.role === 'line') {
+      const g = c.main, r = g.room && rooms.get(g.room);
+      if (r && r.host && r.guests.get(g.id) === g && m.d && Array.isArray(m.d.i) && freshInput(g, m.d)) r.host.send({ t: 'from', id: g.id, d: m.d });
     } else if (m.t === 'd' && c.role === 'guest') {
       const r = rooms.get(c.room);
+      if (!freshInput(c, m.d)) return;
       if (r) sawGuest(r.seen, c.id, m.d);
       if (r && r.host) r.host.send({ t: 'from', id: c.id, d: m.d });
     } else if (m.t === 'to' && c.role === 'host') {
       const r = rooms.get(c.room);
       if (!r) return;
-      if (m.id) { const g = r.guests.get(m.id); if (g) g.send({ t: 'd', d: m.d }); }
-      else for (const g of r.guests.values()) g.send({ t: 'd', d: m.d });
+      const snap = m.d && isObj(m.d.s) && !Array.isArray(m.d.s) ? m.d.s : null;
+      const give = g => snap ? sendSnap(g, snap) : g.send({ t: 'd', d: m.d });
+      if (m.id) { const g = r.guests.get(m.id); if (g) give(g); }
+      else for (const g of r.guests.values()) give(g);
     } else if (m.t === 'end' && c.role === 'host') {
       const r = rooms.get(c.room);
       if (r && r.host === c) { for (const g of r.guests.values()) { g.send({ t: 'hostleft' }); g.room = null; g.role = null; } rooms.delete(c.room); }
@@ -448,6 +517,8 @@ function onClient(c) {
   };
   c.onclose = () => {
     clients.delete(c);
+    if (c.role === 'line') { c.main.extra = c.main.extra.filter(l => l !== c); return; }
+    if (c.tok) { tokens.delete(c.tok); for (const l of [...c.extra]) l.close(); }
     const r = c.room && rooms.get(c.room);
     if (!r) return;
     if (c.role === 'host' && r.host === c) {

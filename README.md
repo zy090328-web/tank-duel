@@ -8,7 +8,7 @@ The title menu goes one step at a time (mode → who plays → rules → START).
 
 - **One tablet, two players:** each player holds one end of the tablet.
 - **One player against the computer:** on the title screen pick `1 + 1 CPU` … `1 + 3 CPU`.
-- **Online, 2–5 tanks on their own devices:** one player taps ONLINE → Create a game (or Direct game) and gets a 4-digit code; the others tap ONLINE → Join a game and type it. The creator picks the settings, can add computer tanks (`+ CPU`), and presses START. Each player can set a name; it is shown on the scoreboard.
+- **Online, 2–5 tanks on their own devices:** one player taps ONLINE → Create a game (or Same Wi-Fi game, when everyone is in one place) and gets a 4-digit code; the others tap ONLINE → Join a game and type it. The creator picks the settings, can add computer tanks (`+ CPU`), and presses START. Each player can set a name; it is shown on the scoreboard.
 
 **Game modes**
 
@@ -48,7 +48,9 @@ Options for every mode: four ammo rules, power-ups (laser, homing and guided mis
 
 The game itself is `index.html`. `server.js` serves it and runs online rooms: each room is a copy of the same game script running on the server with drawing switched off, so every player is an equal guest (one network round trip each). Players' own tanks move at once on their device and are corrected toward the server.
 
-**Direct game** (on the game's server): one tablet hosts, and each guest opens a direct WebRTC link to it (offer/answer passed through the server). On one Wi-Fi the link stays on the local network; between different networks STUN servers that answer inside mainland China (Xiaomi, Tencent, Bilibili) plus Cloudflare/Google let the devices connect straight to each other. If a direct link can't form (some mobile networks block it), that guest keeps playing through the server.
+**Bad connections**: a browser reaches this server over TCP, where one lost packet holds up everything behind it. So each player's page opens three connections and gets every snapshot on all of them; the first copy to arrive is used. Each carries only what changed, and one that stops confirming gets nothing more until it recovers, so nothing piles up. The room log shows each connection's round trip and how many snapshots were held back. `tests/lines.py` covers it.
+
+**Same Wi-Fi game** (on the game's server): one tablet hosts, and each guest opens a direct WebRTC link to it (offer/answer passed through the server). On one Wi-Fi the link stays on the local network; between different networks STUN servers that answer inside mainland China (Xiaomi, Tencent, Bilibili) plus Cloudflare/Google let the devices connect straight to each other. If a direct link can't form (some mobile networks block it), that guest keeps playing through the server.
 
 Served from anywhere else (no `server.js`), online play falls back to [PeerJS](https://peerjs.com/) with one tablet hosting.
 

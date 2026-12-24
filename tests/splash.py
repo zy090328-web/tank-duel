@@ -82,6 +82,12 @@ async def main():
           p = await page(name); await p.touchscreen.tap(x, y); await p.wait_for_timeout(wait)
           for _ in range(again): await p.touchscreen.tap(x, y) if await ev(p, UP) else None
           a = await ended(p, 2); check(good(a), f'{name}: the menu comes once and no button of it is pressed', a); await p.context.close()
+        # someone who goes on tapping after it is skipped: none of it reaches the menu, until 0.4 seconds without a tap
+        for gap in (0, 60, 150, 300):
+          p = await page(f'six taps {gap}')
+          for _ in range(6 if gap < 150 else 9): await p.touchscreen.tap(590, 700); await p.wait_for_timeout(gap)
+          shut = await ev(p, "[ends.length, document.getElementById('menu').inert]"); await p.wait_for_timeout(400); a = await ended(p, 2); check(good(a) and shut == [1, True], f'tapping on fast ({gap} ms between taps): the menu stays shut, and on its first page', [shut, a])
+          await p.touchscreen.tap(470, 650); check(await ev(p, '__tank.menuStep') == 'who', f'and takes the next tap ({gap} ms)'); await p.context.close()
         p = await page('double click'); await p.mouse.dblclick(x, y); a = await ended(p, 2); check(good(a), 'a double click', a); await p.context.close()
         # a tap that begins on the opening and ends once it has gone
         p = await page('late tap'); await ev(p, "document.addEventListener('tankduel:splash-done', () => { window.wasDown = true; })")

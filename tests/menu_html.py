@@ -154,8 +154,8 @@ async def main():
         await p.tap('#menu .toggle >> nth=0'); await p.tap('#menu .toggle >> nth=1')
         check([await p.inner_text('#menu .toggle >> nth=0'), await p.inner_text('#menu .toggle >> nth=1')] == ['sound off', 'weather off'] and await ev(p, "localStorage.getItem('tankduel-weather')") is not None, 'the sound and weather buttons')
         for sel, state in (('.play', 'online'), ('nav .nav-btn >> nth=1', 'board')):
-          await p.tap('#menu ' + sel); now = [await ev(p, STATE), await shown(p)]; await p.keyboard.press('Escape'); await p.wait_for_timeout(120)
-          check(now == [state, False] and await shown(p), f'{state} opens as before, and coming back brings the menu', now)
+          await p.tap('#menu ' + sel); now = [await ev(p, STATE), await ev(p, '__tank.menuPage()')]; await p.keyboard.press('Escape'); await p.wait_for_timeout(120)
+          check(now == [state, 'lobby' if state == 'online' else 'board'] and await shown(p) and await ev(p, STEP) == 'mode' and await ev(p, STATE) == 'title', f'{state} opens its page, and coming back brings the menu', now)
         await p.tap('#menu .signin'); await p.wait_for_timeout(80)
         sheet = [await p.is_visible('#account .sheet'), await ev(p, "document.getElementById('menu').inert"), await p.is_visible('#accountbtn')]
         check(sheet == [True, True, False], 'Sign in opens the account sheet, one button only', sheet)
@@ -233,10 +233,10 @@ async def main():
       def files():
         html = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
         check(len(re.findall(r'<script\b', html)) == 1, 'the page still has one <script>')
-        used = dict(re.findall(r"'((?:mode|who|hero)-\w+)': '([0-9a-f]{10})'", html)); disk = {}
+        used = dict(re.findall(r"\b((?:mode|who|hero)-\w+|lobby|leaderboard)'?: '([0-9a-f]{10})'", html)); disk = {}
         for f in glob.glob(os.path.join(ROOT, 'assets/menu/*')):
           k, h, _ = os.path.basename(f).split('.'); disk[k] = h if hashlib.sha256(open(f, 'rb').read()).hexdigest().startswith(h) else 'wrong'
-        check(used == disk and len(used) == 32, 'every picture is there and its name has the hash of its contents', set(used.items()) ^ set(disk.items()))
+        check(used == disk and len(used) == 34, 'every picture is there and its name has the hash of its contents', set(used.items()) ^ set(disk.items()))
         def ask(path, method='GET'):
           c = http.client.HTTPConnection('127.0.0.1', PORT, timeout=3); c.putrequest(method, path, skip_host=False); c.endheaders(); r = c.getresponse(); return r.status, dict((k.lower(), v) for k, v in r.getheaders()), r.read()
         pic = '/assets/menu/hero-classic.' + used['hero-classic'] + '.webp'; s, h, body = ask(pic)

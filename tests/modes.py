@@ -130,7 +130,7 @@ async def main():
     H = await page('host'); G = await page('guest', 844, 390)
     await ev(H, "__tank.setSettings({ ammo: 'reload', powerups: false, maps: 'all', winScore: 3, game: 'hill', soft: true })")
     await ev(H, '__tank.net.goOnline()'); await H.wait_for_timeout(500)
-    await tap(H, "it.kind === 'lan'"); await H.wait_for_timeout(1500)
+    await ev(H, '__tank.net.hostGame()'); await H.wait_for_timeout(1500)
     code = await ev(H, '__tank.net.code')
     await ev(G, f'__tank.net.joinGame("{code}")'); await G.wait_for_timeout(2500)
     await tap(H, "it.kind === 'bots' && it.v === 1"); await H.wait_for_timeout(600)

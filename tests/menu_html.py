@@ -59,7 +59,8 @@ async def main():
         p.on('request', lambda r: p.asked.append(r.url))
         p.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
         p.on('console', lambda m: errors.append(f'{name}: {m.text} {m.location.get("url")}') if m.type == 'error' and 'favicon' not in m.location.get('url', '') else None)
-        await p.goto(URL + query); await p.wait_for_function('window.__tank')
+        await p.goto(URL + (query or '?nosplash=1'));     # the opening has a test of its own, splash.py
+        await p.wait_for_function('window.__tank')
         if settings: await p.evaluate("s => window.__tank.setSettings(Object.assign({}, window.__tank.settings(), s))", settings)
         await p.wait_for_timeout(500); return p
       ev = lambda p, js, a=None: p.evaluate(js, a)

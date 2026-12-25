@@ -8,7 +8,7 @@
 import glob, os, re, runpy, signal, subprocess, sys, tempfile, threading, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-NEW = {'old_menu.py', 'menu_html.py', 'splash.py', 'online_pages.py', 'battle_art.py'}                       # not older tests
+NEW = {'old_menu.py', 'menu_html.py', 'splash.py', 'online_pages.py', 'battle_art.py', 'frames.py'}          # not older tests
 OWN = {'accounts.py', 'auto_route.py', 'board.py', 'lines.py', 'server_guard.py', 'maps_check.py'}   # start what they need
 # measurements that print figures and need servers of their own: port -> extra settings
 EXTRA = {'compare.py': {8803: {'TEST_LAG_MS': '60'}}, 'smooth.py': {8801: {'TEST_LAG_MS': '60'}, 8802: {'TEST_LAG_MS': '60'}},

@@ -1651,25 +1651,30 @@ let weather = 'clear', weatherOn = true, boltT = 99, boltFlash = 0, boltSeed = 1
 const gust = { x: 0, y: 0, k: 0, t: 0, next: 99 };
 let banks = [];
 // A map's look. Switching the weather off keeps the floor and walls and stops only what falls, drifts or blows.
+// steel: what the walls take instead, now that they are plates (see drawWalls): the same colours, darker than any tank
 const THEMES = {
   // the night arena: dark blue floor, steel blocks with lit edges
   neon: { floor: ['#131d3a', '#0e1630'], grid: null, gridA: 0.75, dot: '#33487a', bg: ['#131d38', '#0b1122', '#05080f'],
     top: ['#2a3b6c', '#1b2850'], face: ['#1c2a58', '#101a3a', '#070b18'], bevel: 'rgba(150,185,255,0.13)', panel: ['#3a4f88', '#131c3a'],
     seam: '#9fbaf0', edge: null, edgeDim: '#5f86c9', glow: 0.22, water: ['#0c2a52', null], grass: null,
-    wear: ['#5d76b8', '#04070f', '#03050b'], wearA: 1, tread: 'rgba(1,2,6,0.8)', light: 1 },
+    wear: ['#5d76b8', '#04070f', '#03050b'], wearA: 1, tread: 'rgba(1,2,6,0.8)', light: 1,
+    steel: { top: ['#2c3b66', '#1f2c50'], lit: '#9db9ec', edge: '#7c9ccf', edgeDim: '#3d5686', glow: 0 } },
   // a rainy night: darker, wet floor with puddles that mirror the lights
   rain: { floor: ['#0f1831', '#0a1127'], gridA: 0.6, dot: '#2c4070', bg: ['#0f1830', '#090f1e', '#04070d'],
-    top: ['#24345f', '#172246'], face: ['#192650', '#0e1734', '#060a16'], puddles: true },
+    top: ['#24345f', '#172246'], face: ['#192650', '#0e1734', '#060a16'], puddles: true,
+    steel: { top: ['#263560', '#1a274b'], lit: '#92b2ea', edge: '#7396cc', edgeDim: '#374f7e', glow: 0 } },
   // snow by moonlight: pale blue-grey ground, snow on the tops of the blocks, dark ruts behind the tanks
   snow: { floor: ['#5f6f8e', '#4d5b78'], grid: '#7d8eb0', gridA: 0.32, dot: '#8b9bba', bg: ['#2a3550', '#1a2236', '#0b0f19'],
     top: ['#e4ecf8', '#c3d0e4'], face: ['#3b4762', '#28324a', '#151b2a'], bevel: 'rgba(255,255,255,0.35)', panel: ['#b4c3da', '#eef4fc'],
     seam: '#8697b8', edge: '#f2f7ff', edgeDim: '#a7b8d4', glow: 0.12, water: ['#1d3350', '#a9d8ff'], grass: '#a9c4b4',
-    wear: ['#ffffff', '#3b4864', '#33405a'], wearA: 0.45, tread: 'rgba(28,36,56,0.72)', light: 0.5, cap: true, drifts: true },
+    wear: ['#ffffff', '#3b4864', '#33405a'], wearA: 0.45, tread: 'rgba(28,36,56,0.72)', light: 0.5, cap: true, drifts: true,
+    steel: { top: ['#3e4b65', '#313d55'], glass: 0.3, lit: '#e6eefb', edge: '#c3d0e4', edgeDim: '#64748f', glow: 0, bevel: 'rgba(230,240,255,0.16)' } },
   // a sandstorm: warm dusty floor with ripples, sandstone blocks, an oasis for water, dry scrub for grass
   sand: { floor: ['#4d3c29', '#3b2d1e'], grid: '#6d5639', gridA: 0.42, dot: '#7f6646', bg: ['#3a2c1d', '#221910', '#0d0905'],
     top: ['#866b4c', '#68523a'], face: ['#57422c', '#3b2c1d', '#1e160d'], bevel: 'rgba(255,220,160,0.16)', panel: ['#9c7f5c', '#4e3d2a'],
     seam: '#e2b779', edge: '#f4c47c', edgeDim: '#b88a52', glow: 0.18, water: ['#0d3b44', '#3fd0c4'], grass: '#a5a24f',
-    wear: ['#c89a5e', '#22180c', '#1d140a'], wearA: 0.7, tread: 'rgba(24,15,6,0.62)', light: 0.8, ripples: true },
+    wear: ['#c89a5e', '#22180c', '#1d140a'], wearA: 0.7, tread: 'rgba(24,15,6,0.62)', light: 0.8, ripples: true,
+    steel: { top: ['#6b543a', '#52402c'], lit: '#f0cd92', edge: '#c79a5e', edgeDim: '#7d5f3b', glow: 0 } },
   mist: {}, embers: {}
 };
 for (const k in THEMES) if (k !== 'neon') THEMES[k] = Object.assign({}, THEMES.neon, THEMES[k]);
@@ -8205,7 +8210,10 @@ function grain() {
 // the cell, a lit top. Blocks side by side read as one: an edge is drawn only where a block ends. Everything stays
 // inside the wall's own cells, so what a tank or a shot touches is what is drawn.
 // Breakable walls are glass: see-through, lower, with a dashed edge. Cells shut by sudden death are dark, hatched in red.
+// The solid ones are steel plates (unless ?oldart=1): seams and a few rivets, bare metal where the edges are worn, light
+// from the top left. They stay dark and dull, so that the tanks stand out. Glass, which breaks, is paler than they are.
 function drawWalls(g, ox = AX, oy = AY, aw = AW, ah = AH, sDpr = dpr) {
+  const steel = !OLD_ART, TH0 = TH, W = steel ? Object.assign({}, TH0, TH0.steel) : TH0;
   const kindAt = new Map(), cells = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     if (!walls[r] || !walls[r][c] || structCell[r * COLS + c] >= 0) continue;
@@ -8243,7 +8251,7 @@ function drawWalls(g, ox = AX, oy = AY, aw = AW, ah = AH, sDpr = dpr) {
   }
   // tops: one gradient across the whole arena, so joined blocks show no seams
   const top = g.createLinearGradient(ox, oy, ox + aw * 0.6, oy + ah);
-  top.addColorStop(0, TH.top[0]); top.addColorStop(1, TH.top[1]);
+  top.addColorStop(0, W.top[0]); top.addColorStop(1, W.top[1]);
   for (const q of cells) {
     const x = X(q), y = Y(q), dn = same(q, 1, 0), h = P - (dn ? 0 : depth[q.kind]);
     if (q.kind === 'hard') { g.globalAlpha = 1; g.fillStyle = top; g.fillRect(x, y, P, h); }
@@ -8251,7 +8259,7 @@ function drawWalls(g, ox = AX, oy = AY, aw = AW, ah = AH, sDpr = dpr) {
     else { g.globalAlpha = 1; g.fillStyle = '#170f1d'; g.fillRect(x, y, P, h); }
     if (q.kind !== 'soft') {                                // a bevel round the top: lit along the top and left, shaded along the right and the bottom
       const b = Math.max(1, P * 0.045);
-      g.fillStyle = q.kind === 'hard' ? TH.bevel : 'rgba(255,120,150,0.08)';
+      g.fillStyle = q.kind === 'hard' ? W.bevel : 'rgba(255,120,150,0.08)';
       if (!same(q, -1, 0)) g.fillRect(x, y, P, b);
       if (!same(q, 0, -1)) g.fillRect(x, y, b, h);
       g.fillStyle = 'rgba(0,0,0,0.22)';
@@ -8262,9 +8270,9 @@ function drawWalls(g, ox = AX, oy = AY, aw = AW, ah = AH, sDpr = dpr) {
       const fg = g.createLinearGradient(0, y + h, 0, y + P);
       if (q.kind === 'soft') { fg.addColorStop(0, 'rgba(140,180,245,0.3)'); fg.addColorStop(1, 'rgba(90,120,200,0.12)'); }
       else if (q.kind === 'shut') { fg.addColorStop(0, '#22121f'); fg.addColorStop(1, '#070409'); }
-      else { fg.addColorStop(0, TH.face[0]); fg.addColorStop(0.55, TH.face[1]); fg.addColorStop(1, TH.face[2]); }
+      else { fg.addColorStop(0, W.face[0]); fg.addColorStop(0.55, W.face[1]); fg.addColorStop(1, W.face[2]); }
       g.fillStyle = fg; g.fillRect(x, y + h, P, P - h);
-      if (q.kind === 'hard' && TH.cap) {                   // snow on top hangs a little over the front edge
+      if (q.kind === 'hard' && W.cap) {                   // snow on top hangs a little over the front edge
         const rs = mulberry32(5 + mapId * 41 + q.sr * 29 + q.sc), lip = P * 0.05;
         g.fillStyle = '#eef4fc'; g.beginPath(); g.moveTo(x, y + h - 1);
         for (let k = 0; k <= 6; k++) g.lineTo(x + P * k / 6, y + h + lip * (0.4 + rs() * (k % 2 ? 1.4 : 0.6)));
@@ -8273,7 +8281,7 @@ function drawWalls(g, ox = AX, oy = AY, aw = AW, ah = AH, sDpr = dpr) {
       if (q.kind === 'hard') {                             // panel seams down the face, and where the face meets its neighbours
         g.globalAlpha = 0.45; g.fillStyle = '#05080f'; const sw = Math.max(1, P * 0.02);
         g.fillRect(x + P * 0.5 - sw / 2, y + h + P * 0.03, sw, P - h - P * 0.06);
-        g.globalAlpha = 0.18; g.fillStyle = TH.seam; g.fillRect(x + P * 0.5 + sw / 2, y + h + P * 0.03, sw, P - h - P * 0.06);
+        g.globalAlpha = 0.18; g.fillStyle = W.seam; g.fillRect(x + P * 0.5 + sw / 2, y + h + P * 0.03, sw, P - h - P * 0.06);
         g.globalAlpha = 1;
       }
     }
@@ -8282,16 +8290,25 @@ function drawWalls(g, ox = AX, oy = AY, aw = AW, ah = AH, sDpr = dpr) {
   for (const q of cells) {
     const x = X(q), y = Y(q), h = P - (same(q, 1, 0) ? 0 : depth[q.kind]), rnd = mulberry32(11 + mapId * 977 + q.sr * 31 + q.sc);
     g.save(); g.beginPath(); g.rect(x, y, P, h); g.clip(); g.lineCap = 'round';
-    if (q.kind === 'hard') {
+    if (q.kind === 'hard' && steel) steelTop(g, q, x, y, h, rnd, W, same);
+    else if (q.kind === 'hard') {
       const m = P * 0.17;
-      g.globalAlpha = 0.5; g.strokeStyle = TH.panel[0]; g.lineWidth = Math.max(1, P * 0.022); g.strokeRect(x + m, y + m, P - 2 * m, P - 2 * m - (P - h) * 0.5);
-      g.globalAlpha = 0.35; g.strokeStyle = TH.panel[1]; g.strokeRect(x + m + 1, y + m + 1, P - 2 * m, P - 2 * m - (P - h) * 0.5);
+      g.globalAlpha = 0.5; g.strokeStyle = W.panel[0]; g.lineWidth = Math.max(1, P * 0.022); g.strokeRect(x + m, y + m, P - 2 * m, P - 2 * m - (P - h) * 0.5);
+      g.globalAlpha = 0.35; g.strokeStyle = W.panel[1]; g.strokeRect(x + m + 1, y + m + 1, P - 2 * m, P - 2 * m - (P - h) * 0.5);
     } else if (q.kind === 'soft') {
-      g.globalAlpha = 0.5; g.strokeStyle = '#cfe2ff'; g.lineWidth = Math.max(0.8, P * 0.018); g.beginPath();
+      if (steel) { g.globalAlpha = W.glass || 0.1; g.fillStyle = '#bfe0ff'; g.fillRect(x, y, P, h); }
+      g.globalAlpha = steel ? 0.7 : 0.5; g.strokeStyle = '#cfe2ff'; g.lineWidth = Math.max(0.8, P * (steel ? 0.024 : 0.018)); g.beginPath();
       const mx = x + P * (0.35 + rnd() * 0.3), my = y + h * (0.35 + rnd() * 0.3);
       for (let i = 0; i < 4; i++) { const a = i * 1.57 + rnd() * 1.1, l = P * (0.2 + rnd() * 0.22); g.moveTo(mx, my); g.lineTo(mx + Math.cos(a) * l * 0.5 + (rnd() - 0.5) * P * 0.1, my + Math.sin(a) * l * 0.5); g.lineTo(mx + Math.cos(a) * l, my + Math.sin(a) * l); }
       g.stroke();
       g.globalAlpha = 0.16; g.fillStyle = COL.white; g.beginPath(); g.moveTo(x, y); g.lineTo(x + P * 0.5, y); g.lineTo(x, y + P * 0.5); g.closePath(); g.fill();   // a glint across one corner
+    } else if (steel) {                                    // shut: a hazard-striped plate, no mistaking it for a wall of the map
+      const m = P * 0.1, bw = P - 2 * m, bh = h - 2 * m;
+      g.beginPath(); g.rect(x + m, y + m, bw, bh); g.clip();
+      g.globalAlpha = 0.62; g.strokeStyle = shade(COL.pens[0], -0.35); g.lineWidth = P * 0.13; g.lineCap = 'butt'; g.beginPath();
+      for (let k = -P; k < P; k += P * 0.36) { g.moveTo(x + k, y + P); g.lineTo(x + k + P, y); }
+      g.stroke();
+      g.globalAlpha = 0.8; g.strokeStyle = COL.pens[0]; g.lineWidth = Math.max(1.5, P * 0.05); g.strokeRect(x + m, y + m, bw, bh);
     } else {
       g.globalAlpha = 0.4; g.strokeStyle = COL.pens[0]; g.lineWidth = Math.max(1, P * 0.035); g.beginPath();
       for (let k = -P; k < P; k += P / 3.5) { g.moveTo(x + k, y + P); g.lineTo(x + k + P, y); }
@@ -8306,18 +8323,18 @@ function drawWalls(g, ox = AX, oy = AY, aw = AW, ah = AH, sDpr = dpr) {
   for (const k of ['hard', 'soft', 'shut']) {
     const mine = cells.filter(q => q.kind === k);
     if (!mine.length) continue;
-    const lit = k === 'hard' ? (TH.edge || COL.edge) : k === 'soft' ? '#cfe2ff' : COL.pens[0];
+    const lit = k === 'hard' ? (W.edge || COL.edge) : k === 'soft' ? '#cfe2ff' : COL.pens[0];
     g.save();
     if (k === 'soft') g.setLineDash([P * 0.13, P * 0.1]);
-    if (k === 'hard') { g.shadowColor = TH.edge || COL.edge; g.shadowBlur = P * TH.glow * sDpr; }
-    g.strokeStyle = lit; g.lineWidth = lw; g.globalAlpha = k === 'shut' ? 0.6 : k === 'soft' ? 0.75 : 0.95; g.beginPath();
+    if (k === 'hard') { if (W.glow) { g.shadowColor = W.edge || COL.edge; g.shadowBlur = P * W.glow * sDpr; } }
+    g.strokeStyle = lit; g.lineWidth = lw; g.globalAlpha = k === 'shut' ? 0.6 : k === 'soft' ? (steel ? 0.95 : 0.75) : 0.95; g.beginPath();
     for (const q of mine) {
       const x = X(q), y = Y(q);
       if (!same(q, -1, 0)) { g.moveTo(x, y); g.lineTo(x + P, y); }
       if (!same(q, 0, -1)) { g.moveTo(x, y); g.lineTo(x, y + hOf(q)); }
     }
     g.stroke();
-    g.shadowBlur = 0; g.globalAlpha = k === 'hard' ? 0.55 : 0.45; g.strokeStyle = k === 'hard' ? TH.edgeDim : lit; g.beginPath();
+    g.shadowBlur = 0; g.globalAlpha = k === 'hard' ? 0.55 : 0.45; g.strokeStyle = k === 'hard' ? W.edgeDim : lit; g.beginPath();
     for (const q of mine) {
       const x = X(q), y = Y(q), h = hOf(q);
       if (!same(q, 0, 1)) { g.moveTo(x + P, y); g.lineTo(x + P, y + h); }
@@ -8325,7 +8342,7 @@ function drawWalls(g, ox = AX, oy = AY, aw = AW, ah = AH, sDpr = dpr) {
     }
     g.stroke();
     if (k !== 'soft') {                                    // the foot of the front face
-      g.setLineDash([]); g.globalAlpha = 0.3; g.strokeStyle = TH.edgeDim; g.lineWidth = Math.max(1, P * 0.02); g.beginPath();
+      g.setLineDash([]); g.globalAlpha = 0.3; g.strokeStyle = W.edgeDim; g.lineWidth = Math.max(1, P * 0.02); g.beginPath();
       for (const q of mine) {
         if (same(q, 1, 0)) continue;
         const x = X(q), y = Y(q), h = hOf(q);
@@ -8338,6 +8355,50 @@ function drawWalls(g, ox = AX, oy = AY, aw = AW, ah = AH, sDpr = dpr) {
     g.restore();
   }
   g.restore(); g.globalAlpha = 1; g.lineCap = 'butt';
+}
+
+// the top of one solid cell (x, y, P wide, h high; already clipped to it), as part of a block of plates
+function steelTop(g, q, x, y, h, rnd, W, same) {
+  const up = !same(q, -1, 0), lf = !same(q, 0, -1), rt = !same(q, 0, 1), dn = !same(q, 1, 0), hair = Math.max(1, P * 0.022);
+  const line = (x0, y0, x1, y1) => {                       // a seam: a dark groove with a lit lip on the side away from the light
+    const v = x0 === x1;
+    g.globalAlpha = 0.6; g.fillStyle = '#04070e'; g.fillRect(x0 - (v ? hair / 2 : 0), y0 - (v ? 0 : hair / 2), v ? hair : x1 - x0, v ? y1 - y0 : hair);
+    g.globalAlpha = 0.16; g.fillStyle = W.lit; g.fillRect(x0 + (v ? hair / 2 : 0), y0 + (v ? 0 : hair / 2), v ? hair * 0.8 : x1 - x0, v ? y1 - y0 : hair * 0.8);
+  };
+  const tone = (rnd() - 0.5) * 0.16; g.globalAlpha = Math.abs(tone); g.fillStyle = tone < 0 ? '#000000' : W.lit; g.fillRect(x, y, P, h);      // no two plates quite alike
+  // the sides that catch the light, and the ones turned away from it
+  const band = P * 0.2, side = (x0, y0, x1, y1, col, a) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, rgba(col, a)); gr.addColorStop(1, rgba(col, 0)); g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(x, y, P, h); };
+  if (rt) side(x + P, 0, x + P - band, 0, '#000000', 0.34);
+  if (dn) side(0, y + h, 0, y + h - band, '#000000', 0.34);
+  if (up) side(0, y, 0, y + band, W.lit, 0.3);
+  if (lf) side(x, 0, x + band, 0, W.lit, 0.24);
+  // seams: between this plate and the next, and sometimes through the middle of it
+  if (!rt && (q.sc + q.sr * 3) % 4 !== 1) line(x + P - hair, y, x + P - hair, y + h);
+  if (!dn && (q.sc * 3 + q.sr) % 4 !== 2) line(x, y + h - hair, x + P, y + h - hair);
+  const cut = rnd();
+  if (cut < 0.16) line(x + P * 0.5, y, x + P * 0.5, y + h); else if (cut < 0.32) line(x, y + h * 0.5, x + P, y + h * 0.5);
+  // rivets, on some plates only
+  const e = P * 0.15, rv = Math.max(0.9, P * 0.03), spots = [[x + e, y + e], [x + P - e, y + h - e], [x + P - e, y + e], [x + e, y + h - e]].slice(0, rnd() < 0.3 ? 4 : rnd() < 0.55 ? 2 : 0);
+  for (const [rx, ry] of spots) {
+    g.globalAlpha = 0.6; g.fillStyle = '#04070e'; g.beginPath(); g.arc(rx + rv * 0.35, ry + rv * 0.45, rv * 1.15, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 0.5; g.fillStyle = W.lit; g.beginPath(); g.arc(rx, ry, rv * 0.8, 0, Math.PI * 2); g.fill();
+  }
+  // a scratch or two
+  g.strokeStyle = W.lit; g.lineWidth = Math.max(0.7, P * 0.012); g.globalAlpha = 0.2;
+  if (rnd() < 0.45) { const sx = x + P * (0.2 + rnd() * 0.5), sy = y + h * (0.25 + rnd() * 0.5), l = P * (0.12 + rnd() * 0.2); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + l, sy - l * (0.3 + rnd() * 0.4)); g.stroke(); }
+  if (W.cap) {                                             // snow lies along the sides it blew against, not over the whole plate
+    g.fillStyle = '#dbe5f3';
+    const drift = (len, at) => { const n = 7; g.globalAlpha = 0.85; g.beginPath(); at(0, 0); for (let k = 0; k <= n; k++) at(k / n * len, P * (0.07 + rnd() * 0.12)); at(len, 0); g.closePath(); g.fill(); };
+    if (up) drift(P, (u, v) => g.lineTo(x + u, y + v));
+    if (lf) drift(h, (u, v) => g.lineTo(x + v * 0.8, y + u));
+    for (let k = 0; k < 3; k++) { const pr = P * (0.05 + rnd() * 0.09); g.globalAlpha = 0.32; g.beginPath(); g.ellipse(x + P * rnd(), y + h * rnd(), pr * 1.6, pr, rnd() * 3, 0, Math.PI * 2); g.fill(); }
+  }
+  // worn edges: bare metal on the lit ones, dark chips out of the others
+  const chips = (n, a, col, at) => { g.globalAlpha = a; g.fillStyle = col; for (let k = 0; k < n; k++) { const u = rnd(), l = 0.05 + rnd() * 0.13, d = P * (0.02 + rnd() * 0.035); at(u * (1 - l), l, d); } };
+  if (up) chips(3, 0.5, W.lit, (u, l, d) => g.fillRect(x + u * P, y, l * P, d));
+  if (lf) chips(2, 0.42, W.lit, (u, l, d) => g.fillRect(x, y + u * h, d, l * h));
+  if (rt) chips(2, 0.5, '#04070e', (u, l, d) => g.fillRect(x + P - d, y + u * h, d, l * h));
+  if (dn) chips(2, 0.4, W.lit, (u, l, d) => g.fillRect(x + u * P, y + h - d * 0.7, l * P, d * 0.7));
 }
 
 /* ---------- drawing ---------- */
@@ -8469,6 +8530,15 @@ function mineAlpha(mn) {
   if (tanks.some(u => u.alive && !isZed(u.id) && classOf(u.id).id === 'engineer' && !friendOf(u.id, mn.owner) && (eye < 0 || friendOf(eye, u.id)) && Math.hypot(u.x - mn.x, u.y - mn.y) < C.MINE_SEE * 1.8)) rest = Math.max(rest, 0.9);
   return Math.max(rest, fade);
 }
+// a bomb, missile or mine as a picture in its owner's colour at the origin, turned by angle; false, with nothing changed, if there is none
+function weaponArt(type, owner, angle = 0) {
+  const col = sheets.weapons ? COL.pens.indexOf(penOf(owner)) : -1;
+  if (col < 0) return false;
+  const px = Math.max(12, Math.round(cellPx() * WEAPON_SIZE)), row = WEAPON_CELL.indexOf(type), s = WEAPON_SIZE * P;
+  const pic = artOf('weapon' + row + ':' + col + ':' + px, () => artCell('weapons', 128, col, row, px));
+  ctx.rotate(angle + Math.PI / 2); ctx.drawImage(pic, -s / 2, -s / 2, s, s); ctx.rotate(-Math.PI / 2); return true;
+}
+const WEAPON_SIZE = 0.64;                                  // cells across a weapon's picture
 function drawMine(mn, alpha = 1) {
   const r = P * C.MINE_R, a = (mn.armed ? 1 : 0.5) * alpha;
   // a light in the colour of the tank that laid it; it blinks once the mine is armed
@@ -8476,8 +8546,12 @@ function drawMine(mn, alpha = 1) {
   if (lit) glow(mn.x * P, mn.y * P, r * 2.6, penOf(mn.owner), 0.5 * a);
   ctx.save(); ctx.translate(mn.x * P, mn.y * P);
   ctx.strokeStyle = COL.graphite; ctx.lineWidth = Math.max(1.5, P * 0.04); ctx.lineCap = 'round';
-  ctx.globalAlpha = a;
-  ctx.beginPath();
+  ctx.globalAlpha = Math.min(1, a * 1.4);                 // the picture is darker than the old drawing: this makes it just as easy to find
+  if (weaponArt('mine', mn.owner)) {
+    if (!lit) { ctx.fillStyle = COL.dark; ctx.globalAlpha = a * 0.8; ctx.beginPath(); ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore(); ctx.globalAlpha = 1; return;
+  }
+  ctx.globalAlpha = a; ctx.beginPath();
   for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4; ctx.moveTo(Math.cos(q) * r, Math.sin(q) * r); ctx.lineTo(Math.cos(q) * r * 1.6, Math.sin(q) * r * 1.6); }
   ctx.stroke();
   ctx.fillStyle = '#1b2646'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -8527,6 +8601,12 @@ function drawPickup(k) {
   const pop = REDUCED ? 1 : Math.min(1, k.age / 0.25), bob = REDUCED ? 1 : 1 + 0.06 * Math.sin(k.age * 4);
   const r = P * 0.3 * pop * bob;
   glow(k.x * P, k.y * P, r * 2.6, COL.edge, 0.42);
+  const cell = sheets.pickups ? PICKUP_CELL.indexOf(k.type) : -1;
+  if (cell >= 0) {                                         // a steel disc, a little larger than the ring it stands for, so its sign can be read
+    const px = Math.max(12, Math.round(cellPx() * 0.72)), pic = artOf('pickup' + cell + ':' + px, () => artCell('pickups', 128, cell % 3, cell / 3 | 0, px)), s = r * 2.4;
+    const down = P * 0.05; ctx.globalAlpha = 0.45; ctx.fillStyle = '#04070e'; ctx.beginPath(); ctx.arc(k.x * P + down, k.y * P + down * 1.6, s * 0.48, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1; ctx.drawImage(pic, k.x * P - s / 2, k.y * P - s / 2, s, s); return;
+  }
   ctx.save(); ctx.translate(k.x * P, k.y * P);
   ctx.globalAlpha = 1; ctx.fillStyle = COL.panel; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
   ctx.save(); if (!REDUCED) ctx.rotate(k.age * 0.8);
@@ -8563,6 +8643,89 @@ function drawRewindGhost(t) {
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -P * 0.16); ctx.moveTo(0, 0); ctx.lineTo(P * 0.11, 0); ctx.stroke();
   ctx.restore(); ctx.globalAlpha = 1;
 }
+/* ---------- the pictures of a match (art/, packed by tools/battle_art.py) ---------- */
+// Three heroes, the power-ups, and bombs, missiles and mines are pictures. Each sheet counts only once it is fully there;
+// until then, or if it cannot be had, things are drawn as they always were. ?oldart=1 keeps the old look throughout.
+const OLD_ART = HEADLESS || /[?&]oldart=1(&|$)/.test(location.search || '');
+const BATTLE_PICS = { tanks: 'dd1bb7e2fa', pickups: 'e378d3a469', weapons: '6355a1b3e0' };
+const PICKUP_CELL = ['laser', 'homing', 'guided', 'shield', 'spread', 'mine', 'pierce', 'bomb', 'gatling'], WEAPON_CELL = ['bomb', 'guided', 'homing', 'mine'];
+// in cells of the arena: where the gun goes into the turret (it slides in there when it kicks) and where its mouth is;
+// row is the hero's place on the sheet. The picture is 1.2 cells wide and turns about its middle.
+const TANK_ART = { heavy: { row: 0, join: 0.148, mouth: 0.42 }, stealth: { row: 1, join: 0.141, mouth: 0.58 }, frost: { row: 2, join: 0.129, mouth: 0.53 } };
+const sheets = {};                                         // name -> the picture, once it can be drawn
+let picsAsked = false;
+function loadBattlePics() {
+  if (OLD_ART || picsAsked) return;
+  picsAsked = true;
+  for (const name in BATTLE_PICS) {
+    const im = new Image();
+    im.onload = () => { const done = () => { sheets[name] = im; artCache.clear(); }; im.decode ? im.decode().then(done, () => {}) : done(); };
+    im.src = `assets/battle/${name}.${BATTLE_PICS[name]}.webp`;
+  }
+}
+const artCache = new Map();                                // pictures at the size they are drawn, so that no frame has to scale one down
+function artOf(key, make) {
+  let v = artCache.get(key);
+  if (!v) { if (artCache.size > 90) artCache.clear(); artCache.set(key, v = make()); }
+  return v;
+}
+const blank = n => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
+// one n-pixel square of a sheet, px wide with a margin round it: halved as often as it takes, which keeps it crisp
+function artCell(name, n, c, r, px, pad = 0) {
+  let src = blank(n), k = n; src.getContext('2d').drawImage(sheets[name], c * n, r * n, n, n, 0, 0, n, n);
+  while (k > px * 2) { const half = blank(Math.ceil(k / 2)), h = half.getContext('2d'); h.drawImage(src, 0, 0, k, k, 0, 0, half.width, half.width); src = half; k = half.width; }
+  const out = blank(px + pad * 2), g = out.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, k, k, pad, pad, px, px); return out;
+}
+// the shape of a picture grown by w pixels, in one colour
+function grown(src, w, col) {
+  const out = blank(src.width), g = out.getContext('2d');
+  for (let i = 0; i < 16; i++) g.drawImage(src, Math.cos(i * Math.PI / 8) * w, Math.sin(i * Math.PI / 8) * w);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, out.width, out.width); return out;
+}
+const stack = (...list) => { const out = blank(list[0].width), g = out.getContext('2d'); for (const c of list) g.drawImage(c, 0, 0); return out; };
+const hasArt = sk => !!sheets.tanks && !!TANK_ART[sk];
+// a hero with the player's colour round it: at rest in one piece, and the hull and the gun on their own
+function tankArt(sk, col, px) {
+  return artOf('tank' + sk + col + px, () => {
+    const w = Math.max(1.2, px * 0.026), pad = Math.ceil(w) + 1, row = TANK_ART[sk].row;
+    const hull = artCell('tanks', 256, 0, row, px, pad), gun = artCell('tanks', 256, 1, row, px, pad), rim = grown(hull, w, col), gunRim = grown(gun, w, col);
+    return { rest: stack(gunRim, rim, hull, gun), hull: stack(rim, hull), gun, gunRim, size: 1.2 * (px + pad * 2) / px };
+  });
+}
+// how many pixels of the screen a cell takes, with all that is applied now
+const cellPx = () => { const M = ctx.getTransform(); return P * Math.hypot(M.a, M.b); };
+// called with the tank at the origin, facing right
+function drawTankArt(t, sk, col) {
+  const spec = TANK_ART[sk], a = tankArt(sk, col, Math.max(16, Math.round(cellPx() * 1.2))), S = a.size * P, gat = t.power === 'gatling' || t.gat > 0, kick = t.recoil * P * 0.06;
+  const put = (c, back = 0) => { ctx.save(); ctx.rotate(Math.PI / 2); ctx.drawImage(c, -S / 2, -S / 2 + back, S, S); ctx.restore(); };
+  if (!gat && !(kick > 0.2)) put(a.rest);
+  else {
+    const past = () => { ctx.save(); ctx.beginPath(); ctx.rect(spec.join * P, -P, P, P * 2); ctx.clip(); };       // only what is out of the turret
+    if (!gat) { past(); put(a.gunRim, kick); ctx.restore(); }
+    put(a.hull); past();
+    if (!gat) put(a.gun, kick);
+    else {                                                 // a gatling has three barrels, which shake as it fires
+      const spin = t.gat > 0 && !REDUCED ? Math.sin(performance.now() / 25) * P * 0.015 : 0;
+      ctx.lineWidth = Math.max(1, P * 0.02); ctx.strokeStyle = '#11151d'; ctx.fillStyle = '#8d97a5';
+      for (const dy of [-0.075, 0, 0.075]) { rrect(P * 0.06 - kick * 0.4, dy * P - P * 0.028 + spin, P * 0.42, P * 0.056, P * 0.015); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = col; rrect(P * 0.3, -P * 0.12, P * 0.06, P * 0.24, P * 0.01); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // the player's mark on the turret, with a point towards the gun, so that a glance tells which way it faces; grey while a
+  // power-up is carried, as on every tank
+  const mark = r => {
+    ctx.beginPath(); ctx.moveTo(P * r * 1.75, 0);
+    if (sk === 'stealth') { ctx.lineTo(-P * r * 0.95, -P * r * 1.1); ctx.lineTo(-P * r * 0.45, 0); ctx.lineTo(-P * r * 0.95, P * r * 1.1); }
+    else if (sk === 'heavy') for (const i of [1, 2, 3, 4, 5]) ctx.lineTo(Math.cos(i * Math.PI / 3) * P * r, Math.sin(i * Math.PI / 3) * P * r);
+    else ctx.arc(0, 0, P * r, 0.85, Math.PI * 2 - 0.85);
+    ctx.closePath();
+  };
+  const r = sk === 'stealth' ? 0.1 : 0.115;
+  mark(r + 0.022); ctx.fillStyle = 'rgba(8,11,18,0.85)'; ctx.fill();
+  mark(r); ctx.fillStyle = t.power && !gunOn() ? COL.graphite : col; ctx.fill();
+}
+
 let tankGlowK = 1, tankNoGlow = false;
 // Shading the tanks is the costliest thing drawn each frame; if a device cannot keep up (frames slower than about 50 a
 // second for a couple of seconds running in a match), it is dropped for the rest of the visit and the tanks are drawn flat.
@@ -8643,7 +8806,7 @@ function drawTankSprite(t) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.drawImage(tankCv, 0, 0, S, S, ox, oy, S, S); ctx.restore();
   if (flash) {                                             // the muzzle flash, unshaded, out past the sprite
-    const k = P * 0.5 * (C.TANK_R / C0.TANK_R);
+    const k = P * (!zom && hasArt(validSkin(t.skin || skinOf(t.id))) ? TANK_ART[validSkin(t.skin || skinOf(t.id))].mouth : 0.5) * (C.TANK_R / C0.TANK_R);
     glow(t.x * P + Math.cos(t.angle) * k, t.y * P + Math.sin(t.angle) * k, P * 0.5 * t.recoil * (C.TANK_R / C0.TANK_R), shade(col, 0.5), t.recoil * cAlpha);
   }
 }
@@ -8760,6 +8923,7 @@ function drawTankBody(t) {
     ctx.restore(); ctx.globalAlpha = cAlpha;
   }
   ctx.lineJoin = 'round';
+  if (!zom && hasArt(sk)) { drawTankArt(t, sk, col); tankMarks(t, col, cAlpha, TANK_ART[sk].mouth); return; }
   // treads, with cleats (styled per skin)
   if (sk === 'heavy' || sk === 'titan') {
     ctx.fillStyle = shade(body, -0.45);
@@ -9216,13 +9380,18 @@ function drawTankBody(t) {
     ctx.beginPath(); ctx.arc(0, 0, P * 0.165, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = capCol; ctx.beginPath(); ctx.arc(0, 0, P * 0.115, 0, Math.PI * 2); ctx.fill();
   }
+  tankMarks(t, col, cAlpha, 0.5);
+}
+// what goes on top of any tank: my own among a team, a dash, the flash at the gun's mouth, stuns and snares (ends drawTankBody)
+function tankMarks(t, col, cAlpha, mouth) {
+  const L = 0.64 * P;
   if (teamsOn() && !twoSided() && t.id === mySeat) { ctx.fillStyle = COL.dark; ctx.beginPath(); ctx.arc(0, 0, P * 0.055, 0, Math.PI * 2); ctx.fill(); }
   if (t.dash > 0) {
     ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, P * 0.04); ctx.globalAlpha = 0.6 * cAlpha;
     for (const dy of [-0.14, 0, 0.14]) { ctx.beginPath(); ctx.moveTo(-L / 2 - P * 0.08, dy * P); ctx.lineTo(-L / 2 - P * 0.36, dy * P); ctx.stroke(); }
     ctx.globalAlpha = cAlpha;
   }
-  if (t.recoil > 0.15 && !tankNoGlow) glow(P * 0.5, 0, P * 0.5 * t.recoil, shade(col, 0.5), t.recoil * cAlpha);       // muzzle flash (see drawTank)
+  if (t.recoil > 0.15 && !tankNoGlow) glow(P * mouth, 0, P * 0.5 * t.recoil, shade(col, 0.5), t.recoil * cAlpha);       // muzzle flash (see drawTank)
   ctx.restore();
   ctx.fillStyle = COL.white; ctx.globalAlpha = 0.5 * cAlpha; ctx.beginPath(); ctx.arc(t.x * P - P * 0.04, t.y * P - P * 0.045, P * 0.035, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
   stunDots(t, col);
@@ -9333,14 +9502,20 @@ function drawBomb(m) {
   ctx.save(); ctx.translate(m.x * P, m.y * P);
   ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, P * 0.03); ctx.globalAlpha = 0.5;
   ctx.setLineDash([P * 0.12, P * 0.1]); ctx.beginPath(); ctx.arc(0, 0, P * C.BOMB_BLAST, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-  ctx.globalAlpha = 1; ctx.fillStyle = '#1b2646'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+  const flick = REDUCED ? 1 : 0.6 + 0.4 * Math.sin(a * (14 + a * 30));
+  if (weaponArt('bomb', m.owner, m.angle)) {               // its fuse is at the tip
+    glow(P * 0.26, 0, r * 1.6, shade(col, 0.3), flick);
+    ctx.fillStyle = COL.white; ctx.globalAlpha = flick; ctx.beginPath(); ctx.arc(P * 0.26, 0, r * 0.26, 0, Math.PI * 2); ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1; return;
+  }
+  ctx.fillStyle = '#1b2646'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
   ctx.lineWidth = Math.max(1.2, P * 0.035); ctx.stroke();
   ctx.fillStyle = col; ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.3, r * 0.3, 0, Math.PI * 2); ctx.fill();
   // fuse at the back, its spark flickering faster as the bomb is about to go
   const bx = -Math.cos(m.angle) * r, by = -Math.sin(m.angle) * r, fx = bx * 1.9, fy = by * 1.9;
   ctx.strokeStyle = COL.graphite; ctx.lineWidth = Math.max(1.2, P * 0.035); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(fx, fy); ctx.stroke();
-  const flick = REDUCED ? 1 : 0.6 + 0.4 * Math.sin(a * (14 + a * 30));
   glow(fx, fy, r * 1.6, shade(col, 0.3), flick);
   ctx.fillStyle = COL.white; ctx.globalAlpha = flick; ctx.beginPath(); ctx.arc(fx, fy, r * 0.3, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
@@ -9350,6 +9525,7 @@ function drawMissile(m) {
   const col = penOf(m.owner);
   glow(m.x * P - Math.cos(m.angle) * P * 0.2, m.y * P - Math.sin(m.angle) * P * 0.2, P * 0.42, col, 0.7);    // its burn
   ctx.save(); ctx.translate(m.x * P, m.y * P); ctx.rotate(m.angle);
+  if ((m.type === 'homing' || m.type === 'guided') && weaponArt(m.type, m.owner)) { ctx.restore(); return; }
   const L = 0.4 * P, W = 0.16 * P;
   ctx.lineWidth = Math.max(1.2, P * 0.03); ctx.strokeStyle = shade(col, 0.6); ctx.fillStyle = col; ctx.lineJoin = 'round'; ctx.globalAlpha = 1;
   ctx.beginPath();
@@ -9978,16 +10154,28 @@ function tankShadowSprite() {
   h.fill();
   shadowSpr = c; shadowSprK = k; return c;
 }
+// the same for a hero that is a picture, in its own shape
+function artShadow(sk) {
+  const k = P * Math.min(2, window.devicePixelRatio || 1), px = Math.max(16, Math.round(k * 1.2)), pad = Math.ceil(k * 0.05);
+  return artOf('shadow' + sk + px, () => {
+    const n = px + pad * 2, row = TANK_ART[sk].row, turned = blank(n), g = turned.getContext('2d'), out = blank(n), h = out.getContext('2d');
+    g.translate(n / 2, n / 2); g.rotate(Math.PI / 2);
+    for (const c of [0, 1]) g.drawImage(artCell('tanks', 256, c, row, px, pad), -n / 2, -n / 2);
+    h.shadowColor = '#000'; h.shadowBlur = k * 0.1; h.shadowOffsetX = n * 2; h.drawImage(turned, -n * 2, 0);
+    out.cells = 1.2 * out.width / px; return out;
+  });
+}
 function drawGroundShadows(eye) {
   if (HEADLESS || NET_SCREENS.includes(state)) return;
   const spr = tankShadowSprite(), S = P * 1.3, dot = glowSprite('#000000');
-  const one = (x, y, angle, a) => {
+  const one = (x, y, angle, a, id) => {
+    const sk = validSkin(skinOf(id)), pic = hasArt(sk) && !isZed(id) && artShadow(sk);
     ctx.save(); ctx.translate((x + 0.1) * P, (y + 0.17) * P); ctx.rotate(angle);
     if (C.TANK_R !== C0.TANK_R) ctx.scale(C.TANK_R / C0.TANK_R, C.TANK_R / C0.TANK_R);
-    ctx.globalAlpha = a; ctx.drawImage(spr, -S / 2, -S / 2, S, S); ctx.restore();
+    ctx.globalAlpha = a; const n = pic ? pic.cells * P : S; ctx.drawImage(pic || spr, -n / 2, -n / 2, n, n); ctx.restore();
   };
-  for (const t of tanks) if (t.alive && seenBy(eye, t)) one(t.x, t.y, t.angle, t.cloak > 0 ? (eye < 0 ? 0.1 : 0.25) : 0.9);
-  for (const d of decoys) if (decoySeen(eye, d)) one(d.x, d.y, d.angle, 0.9);
+  for (const t of tanks) if (t.alive && seenBy(eye, t)) one(t.x, t.y, t.angle, t.cloak > 0 ? (eye < 0 ? 0.1 : 0.25) : 0.9, t.id);
+  for (const d of decoys) if (decoySeen(eye, d)) one(d.x, d.y, d.angle, 0.9, d.owner);
   for (const b of bullets) {
     const r = C.BULLET_R * (b.he ? 4.6 : b.heavy ? 4.2 : 3.6);
     ctx.globalAlpha = 0.7 * (b.fade == null ? 1 : b.fade); ctx.drawImage(dot, (b.x + 0.14 - r) * P, (b.y + 0.28 - r) * P, r * 2 * P, r * 2 * P);
@@ -11109,6 +11297,7 @@ function blendOut() {
 function frame(now) {
   if (wantKey() !== layoutKey) resize();
   showAccountButton(); syncMenu();
+  if (!picsAsked && state !== 'title') loadBattlePics();
   if (!last) last = now;
   const fdt = Math.min(0.1, (now - last) / 1000); last = now; watchFrames(fdt); stepRoll(fdt);
   if (hitstop > 0) hitstop -= fdt; else acc += fdt;       // a hit-stop holds the game still for a moment
@@ -11286,6 +11475,8 @@ function start(data) {
   resetEntities();
   resize();
   if (splashWanted()) openSplash();
+  // the pictures of a match: after what the first page needs, or, with the canvas menu, once it is left (see frame)
+  if (!HEADLESS && !OLD_MENU) { if (document.readyState === 'complete') loadBattlePics(); else addEventListener('load', loadBattlePics); }
   requestAnimationFrame(frame);
 }
 const hot = window.claude && window.claude.hot;
@@ -12203,7 +12394,7 @@ window.__tank = {
   get myKey() { return myKey; }, get awaySince() { return awaySince; }, get lastGame() { return lastGame; }, guestReconnect, get peer() { return peer; }, get myId() { return myId; },
   get pot() { return pot; }, get ball() { return ball; }, get goalBy() { return goalBy; }, get goalCell() { return goalCell; }, SOCCERMAPS, gunWeapon, gunLadder, potatoBoom, scoreGoal,
   get account() { return account; }, openAccount, closeAccount, get menuUp() { return menuUp; }, menuPage, get splashUp() { return splashUp; },
-  COL, GAME_NAME, lobbyFrames, paneItems, ruleRows, applyMut, openBoard, loadBoard, reportResult, get boardData() { return boardData; }, get mutNow() { return mutNow; }, MUTS, get menuStep() { return menuStep; }, set menuStep(v) { menuStep = v; }, get lobbyPane() { return lobbyPane; }, get water() { return water; }, get grass() { return grass; }, seenBy, concealed, viewer,
+  COL, GAME_NAME, render, sheets, artCache, get lights() { return lightBuf; }, lobbyFrames, paneItems, ruleRows, applyMut, openBoard, loadBoard, reportResult, get boardData() { return boardData; }, get mutNow() { return mutNow; }, MUTS, get menuStep() { return menuStep; }, set menuStep(v) { menuStep = v; }, get lobbyPane() { return lobbyPane; }, get water() { return water; }, get grass() { return grass; }, seenBy, concealed, viewer,
   BIG_MAPS, MAP_POOLS, LOCAL_MAP_POOLS, mapChoice, VIEW_CELLS, camOn, updateCamera, drawMinimap, get cam() { return cam; }, get tankLit() { return tankLit; }, set tankLit(v) { tankLit = v; }, get fireballs() { return fireballs; }, get debris() { return debris; }, get hitstop() { return hitstop; }, watchFrames, get AX() { return AX; }, get AY() { return AY; }, get PX() { return P; },
   get ice() { return ice; }, get mud() { return mud; }, get boosts() { return boosts; }, get sandbags() { return sandbags; }, get bridges() { return bridges; }, get gates() { return gates; }, get beacons() { return beacons; },
   lobby: { get seats() { return lobbySeats(); }, get teams() { return lobbyTeams(); }, get names() { return lobbyNames(); }, get skins() { return lobbySkins(); }, get bots() { return lobbyBots; }, toggleTeam, reseat }

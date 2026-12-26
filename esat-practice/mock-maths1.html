@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESAT Maths 1 模考</title>
-<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: four papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: five papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -23,7 +23,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 14px}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 .go{background:var(--flag);color:#111;font-weight:600;padding:12px 24px}
 .pick{gap:0;margin-top:24px}.pick button{border:2px solid #fff;padding:8px 22px}.pick button+button{border-left:0}.pick [aria-checked=true]{background:#fff;color:#1d5c9c;font-weight:600}
-table{border-collapse:collapse}th,td{border:1px solid currentColor;padding:4px 20px;text-align:center}th{font-weight:400;font-style:italic}
+table{border-collapse:collapse}#paper table{margin-bottom:19px}th,td{border:1px solid currentColor;padding:4px 20px;text-align:center}th{font-weight:400;font-style:italic}
 .alt{border:2px solid currentColor;padding:10px 22px}
 ul{padding-left:1.2em;margin:0}li{margin:6px 0}
 /* Exam screen: sizes and colours measured from the official sample screens */
@@ -87,7 +87,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 <main id="start">
   <div class="band blue"><div class="in">
     <h1>ESAT Maths 1 模考</h1>
-    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button><button role="radio" data-p="2">第 3 套</button><button role="radio" data-p="3">第 4 套</button></div>
+    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button><button role="radio" data-p="2">第 3 套</button><button role="radio" data-p="3">第 4 套</button><button role="radio" data-p="4">第 5 套</button></div>
     <div class="facts"><span><b>27</b>道单选题</span><span><b>40</b>分钟</span><span><b>0</b>倒扣分</span></div>
     <div class="row"><button class="go" id="resume" hidden>继续上次</button><button class="go" id="timed">开始模考</button><button class="alt" id="free">练习模式</button></div>
   </div></div>
@@ -501,6 +501,94 @@ QS.push(
  o:[R`$12\pi$`,R`$16\pi$`,R`$32\pi$`,R`$48\pi$`,R`$192\pi$`],a:3,
  e:R`<p>球的直径是正方体的体对角线:$\sqrt{4^2+4^2+4^2}=4\sqrt3$,半径 $2\sqrt3$。表面积 $4\pi\times12=48\pi$。</p><p>陷阱:$16\pi$ 是正方体内部最大的球;$32\pi$ 用了面对角线;$192\pi$ 把直径当成半径。</p>`},
 );
+Object.assign(F, {
+ trap: svg(270, 200, `<path d="M60 40H150L219 160H60ZM150 40L60 160"/><path d="M60 52h12v-12M60 148h12v12" stroke-width="1"/>${tx(48,36,'A')}${tx(160,36,'B')}${tx(232,166,'C')}${tx(48,176,'D')}${tx(32,105,'24 cm')}${tx(192,153,'60°')}`),
+ frus: svg(230, 205, `<path d="M83.3 70L35 170A75 14 0 0 0 185 170L136.700 70"/><path d="M83.300 70A26.700 5 0 0 0 136.700 70A26.700 5 0 0 0 83.300 70Z" fill="currentColor" fill-opacity=".2"/><path d="M83.300 70L110 15L136.700 70M35 170A75 14 0 0 1 185 170" stroke-dasharray="5 4"/>`),
+ carpet: svg(190, 175, `<path fill-rule="evenodd" d="M20 15H155V150H20ZM65 60V105H110V60Z" fill="currentColor" fill-opacity=".25"/><path d="M20 60H155M20 105H155M65 15V150M110 15V150" stroke-width="1"/>${tx(87,168,'stage 1')}`),
+});
+QS.push(
+{t:'M4.6',g:'代数',n:'分式相除',q:R`<p>Which one of the following is a simplification of</p><div class="eq">$\dfrac{x^2-9}{2x^2+5x-3}\div\dfrac{x-3}{x}$</div>`,
+ o:[R`$\dfrac{x}{2x-1}$`,R`$\dfrac{x}{2x+1}$`,R`$\dfrac{1}{2x-1}$`,R`$\dfrac{(x-3)^2}{x(2x-1)}$`,R`$\dfrac{x(x-3)}{(2x-1)(x+3)}$`],a:0,
+ e:R`<p>$\dfrac{(x-3)(x+3)}{(2x-1)(x+3)}\times\dfrac{x}{x-3}=\dfrac{x}{2x-1}$。</p><p>陷阱:除法要把后面的分式倒过来;忘了倒会得到 $\dfrac{(x-3)^2}{x(2x-1)}$。</p>`},
+{t:'M3.5',g:'比与比例',n:'百分比与连比',q:R`<p>$a$ is 25% more than $b$.</p><p>The ratio $b:c$ is 4 : 7</p><p>What is the ratio $a:c$ in its simplest form?</p>`,
+ o:['5 : 7','7 : 5','16 : 35','35 : 16','1 : 7','4 : 35'],a:0,
+ e:R`<p>设 $b=4$,则 $c=7$,$a=4\times1.25=5$,所以 $a:c=5:7$。</p><p>陷阱:$\dfrac ac=\dfrac ab\times\dfrac bc$ 是乘,不是除;35 : 16 是用 $\frac54\div\frac47$ 得到的。设一个具体的数最稳。</p><p class="dim">同类:第 3 套第 2 题</p>`},
+{t:'M4.18',g:'代数',n:'数列与未知常数',q:R`<p>The $n$th term of sequence $A$ is $n^2-4n$</p><p>The $n$th term of sequence $B$ is $kn-4$, where $k$ is a constant.</p><p>The 8th term of $A$ is equal to the sum of the 2nd term and the 6th term of $B$.</p><p>What is the 7th term of $B$?</p>`,
+ o:['24','27.5','31','35','36','39'],a:2,
+ e:R`<p>$A$ 的第 8 项:$64-32=32$。$B$ 的两项之和:$(2k-4)+(6k-4)=8k-8=32$,$k=5$。第 7 项 $35-4=31$。</p><p>陷阱:$-4$ 有两个,只减一次会得到 27.5;35 忘了最后减 4。</p><p class="dim">同类:官方模拟卷第 6 题</p>`},
+{t:'M5.18',g:'几何',n:'直角梯形与三角比',q:R`<p>$ABCD$ is a trapezium with right angles at $A$ and $D$.</p><div class="fig">${F.trap}<span class="dim">[diagram not to scale]</span></div><p>$AD=24$ cm and angle $BCD=60°$</p><p>$\tan ADB=\dfrac34$</p><p>What is the length of $DC$, in cm?</p>`,
+ o:[R`$18+8\sqrt3$`,R`$18+12\sqrt3$`,R`$18+24\sqrt3$`,R`$32+8\sqrt3$`,R`$32+24\sqrt3$`,R`$42$`],a:0,
+ e:R`<p>三角形 $ABD$ 在 $A$ 处是直角:$AB=24\times\frac34=18$。</p><p>从 $B$ 向 $DC$ 作垂线,高也是 24,右边一段是 $\dfrac{24}{\tan60°}=8\sqrt3$。$DC=18+8\sqrt3$。</p><p>陷阱:$24\sqrt3$ 是把除以 $\tan60°$ 写成了乘;32 是把 $\frac34$ 倒过来用了。</p><p class="dim">同类:官方模拟卷第 18 题</p>`},
+{t:'M7.7',g:'概率',n:'双向表与条件概率',q:R`<p>100 passengers each travelled to an airport by train, bus or car. 60 of them were adults and the rest were children.</p><p>45 passengers travelled by train, and $\dfrac23$ of these were adults.</p><p>35 passengers travelled by bus, and 15 of these were adults.</p><p>One of the adults is chosen at random. What is the probability that this adult travelled by car?</p>`,
+ o:[R`$\dfrac3{20}$`,R`$\dfrac15$`,R`$\dfrac14$`,R`$\dfrac13$`,R`$\dfrac34$`],a:2,
+ e:R`<p>坐火车的成人 $45\times\frac23=30$,坐巴士的 15,所以坐车的成人 $60-30-15=15$。分母是成人 60:$\dfrac{15}{60}=\dfrac14$。</p><p>陷阱:$\frac3{20}$ 除以了全部 100 人;$\frac34$ 除以了坐车的 20 人。</p>`},
+{t:'M5.15',g:'几何',n:'同一张纸卷两种圆柱',q:R`<p>A rectangular sheet of card measures $x$ cm by $y$ cm, where $x>y$.</p><p>The sheet can be rolled up, with no overlap, to make the curved surface of a cylinder of height $y$ cm.</p><p>It can also be rolled up, with no overlap, to make the curved surface of a cylinder of height $x$ cm.</p><p>What is the positive difference between the volumes of the two cylinders, in cm³?</p>`,
+ o:[R`$0$`,R`$\dfrac{xy(x-y)}{4\pi}$`,R`$\dfrac{xy(x-y)}{2\pi}$`,R`$\dfrac{xy(x-y)}{\pi}$`,R`$\dfrac{\pi xy(x-y)}{4}$`,R`$\dfrac{x^2-y^2}{4\pi}$`],a:1,
+ e:R`<p>高为 $y$ 时,底面周长是 $x$,半径 $\dfrac{x}{2\pi}$,体积 $\pi\cdot\dfrac{x^2}{4\pi^2}\cdot y=\dfrac{x^2y}{4\pi}$。同理另一个是 $\dfrac{xy^2}{4\pi}$。相减得 $\dfrac{xy(x-y)}{4\pi}$。</p><p>陷阱:边长是周长,不是直径(当成直径会得到 $\frac{\pi xy(x-y)}4$)。侧面积相同不代表体积相同。</p><p class="dim">同类:官方模拟卷第 7 题</p>`},
+{t:'M4.15',g:'代数',n:'指数形式的方程组',q:R`<p>Given that</p><div class="eq">$4^x+9^y=\dfrac{29}{54}$</div><div class="eq">$4^x-9^y=\dfrac{25}{54}$</div><p>what is the value of $y\;$?</p>`,
+ o:[R`$-3$`,R`$-2$`,R`$-\dfrac32$`,R`$-\dfrac23$`,R`$-\dfrac12$`,R`$\dfrac32$`],a:2,
+ e:R`<p>两式相减:$2\times9^y=\dfrac4{54}$,$9^y=\dfrac1{27}$。$3^{2y}=3^{-3}$,$y=-\dfrac32$。</p><p>陷阱:$-\frac12$ 是 $x$ 的值;$-3$ 忘了 9 是 $3^2$。</p>`},
+{t:'M3.9',g:'比与比例',n:'同时出发的赛跑',q:R`<p>Three cyclists, Ana, Ben and Cal, start an 800 m race at the same time. Each rides at a different constant speed.</p><p>Ben rides 25% faster than Cal. Ana rides 10% slower than Cal.</p><p>How many metres is Ana from the finish line when Ben crosses it?</p>`,
+ o:['80','160','200','224','280','576'],a:3,
+ e:R`<p>设 Cal 的速度 100,则 Ben 125,Ana 90。时间相同,路程比等于速度比:Ana 骑了 $800\times\dfrac{90}{125}=576$ m,还差 $800-576=224$ m。</p><p>陷阱:280 是把 25% 和 10% 直接相加;576 是已经骑的;160 是 Cal 离终点的距离。</p><p class="dim">同类:官方模拟卷第 27 题</p>`},
+{t:'M4.10',g:'代数',n:'圆的切线',q:R`<p>A circle has its centre at $(0,\,0)$ and passes through the point $(2,\,4)$.</p><p>The tangent to the circle at $(2,\,4)$ crosses the $x$-axis at $A$ and the $y$-axis at $B$.</p><p>What is the area of triangle $OAB$, where $O$ is the origin?</p>`,
+ o:['10','20','25','40','50'],a:2,
+ e:R`<p>半径斜率 $\dfrac42=2$,切线斜率 $-\dfrac12$:$y-4=-\frac12(x-2)$,即 $x+2y=10$。$A(10,0)$,$B(0,5)$,面积 $\frac12\times10\times5=25$。</p><p>陷阱:切线斜率是负倒数,不是相反数;50 忘了 $\frac12$。</p><p class="dim">同类:官方模拟卷第 9 题</p>`},
+{t:'M6.3',g:'统计',n:'去掉两个数后的平均数',q:R`<p>The mean of 12 numbers is 15</p><p>Two of the numbers are removed. The mean of the remaining numbers is exactly 1 greater than the original mean.</p><p>What is the mean of the two numbers that were removed?</p>`,
+ o:['6','7','8','9','10','14'],a:4,
+ e:R`<p>原来总和 $12\times15=180$,剩下 $10\times16=160$。去掉的两个数和是 20,平均 10。</p><p>陷阱:题目问平均,不是总和;剩下的是 10 个数,不是 12 个。</p>`},
+{t:'M5.17',g:'几何',n:'切掉顶部的圆锥',q:R`<p>A solid cone is cut by a plane parallel to its base.</p><p>The distance from the vertex to the plane is one third of the height of the cone.</p><p>The small cone at the top is removed.</p><div class="fig">${F.frus}<span class="dim">[diagram not to scale]</span></div><p>The volume of the solid that is left is 156 cm³.</p><p>What is the volume of the small cone that was removed, in cm³?</p>`,
+ o:['6','12','19.5','39','52','78'],a:0,
+ e:R`<p>小圆锥和原圆锥相似,长度比 $1:3$,体积比 $1:27$。剩下的是 26 份,$156\div26=6$,小圆锥是 1 份,6 cm³。</p><p>陷阱:52 用了长度比 $\frac13$;19.5 用了面积比(剩 8 份)。看到“剩下的体积”,先想它是几份。</p><p class="dim">同类:第 3 套第 21 题</p>`},
+{t:'M4.11',g:'代数',n:'最低点在 x 轴上方',q:R`<p>Consider the graphs of the form</p><div class="eq">$y=x^2-2bx+b+6$</div><p>where $b$ is a constant.</p><p>What is the complete range of values of $b$ for which the minimum point of the graph lies above the $x$-axis?</p>`,
+ o:[R`$-3<b<2$`,R`$-2<b<3$`,R`$b<-3$ or $b>2$`,R`$b<-2$ or $b>3$`,R`$b>-6$`,R`There are no values of $b$`],a:1,
+ e:R`<p>配方:$y=(x-b)^2-b^2+b+6$。最低点的 $y$ 坐标要大于 0:$-b^2+b+6>0$,即 $b^2-b-6<0$,$(b-3)(b+2)<0$,所以 $-2<b<3$。</p><p>陷阱:两边乘 $-1$ 时不等号要变向,否则会取到两根之外。</p><p class="dim">同类:官方模拟卷第 24 题(你说是蒙对的)</p>`},
+{t:'M7.6',g:'概率',n:'两张卡片的和',q:R`<p>A box contains the following cards:</p><table><tr><th>number on card</th><th>number of cards</th></tr><tr><td>1</td><td>3</td></tr><tr><td>2</td><td>2</td></tr><tr><td>3</td><td>4</td></tr><tr><td>5</td><td>1</td></tr></table><p>Two cards are taken from the box at random.</p><p>What is the probability that the sum of the numbers on the two cards is exactly 4?</p>`,
+ o:[R`$\dfrac{13}{90}$`,R`$\dfrac15$`,R`$\dfrac4{15}$`,R`$\dfrac7{25}$`,R`$\dfrac{13}{45}$`,R`$\dfrac{14}{45}$`],a:4,
+ e:R`<p>和为 4:1 + 3 或 2 + 2。1 + 3 有两种顺序:$2\times\dfrac{3}{10}\times\dfrac49=\dfrac{24}{90}$。2 + 2:$\dfrac2{10}\times\dfrac19=\dfrac2{90}$。合计 $\dfrac{26}{90}=\dfrac{13}{45}$。</p><p>陷阱:$\frac4{15}$ 漏了 2 + 2;$\frac{14}{45}$ 把 2 + 2 也乘了 2;$\frac7{25}$ 当成了放回。</p><p class="dim">同类:官方模拟卷第 25 题</p>`},
+{t:'M5.17',g:'几何',n:'平行线与二次方程',q:R`<p>$D$ and $E$ are points on the sides $AB$ and $AC$ of triangle $ABC$. $DE$ is parallel to $BC$.</p><div class="fig">${F.sim}<span class="dim">[diagram not to scale]</span></div><p>$AD=4$ cm, $DB=x$ cm, $DE=x$ cm and $BC=(x+3)$ cm.</p><p>What is the length of $BC$, in cm?</p>`,
+ o:[R`$2\sqrt3$`,R`$3+2\sqrt3$`,R`$6$`,R`$7$`,R`$3+2\sqrt6$`,R`$15$`],a:1,
+ e:R`<p>$\dfrac{AD}{AB}=\dfrac{DE}{BC}$:$\dfrac4{4+x}=\dfrac x{x+3}$。$4x+12=4x+x^2$,$x=\sqrt{12}=2\sqrt3$。$BC=3+2\sqrt3$。</p><p>陷阱:分母是整条边 $AB=4+x$,不是 $DB$;$2\sqrt3$ 是 $x$,题目问 $BC$。</p>`},
+{t:'M3.4',g:'比与比例',n:'花掉同样的钱',q:R`<p>The ratio of Zoe's money to Leo's money is 7 : 4</p><p>They each spend £15.</p><p>The ratio of Zoe's money to Leo's money is now 2 : 1</p><p>How much money did they have in total before they spent any?</p>`,
+ o:['£45','£60','£105','£135','£165','£195'],a:4,
+ e:R`<p>设原来 $7k$ 和 $4k$:$7k-15=2(4k-15)$,$k=15$。总共 $11k=165$。检验:105 和 60,各花 15 后是 90 和 45,正好 2 : 1。</p><p>陷阱:135 是花掉之后的总数;105 只是 Zoe 的。</p>`},
+{t:'M5.6',g:'几何',n:'两次平移',q:R`<p>The point $(2,\,-3)$ is translated to the point $(3,\,1)$ by two successive translations.</p><p>The first translation is by the vector $\begin{pmatrix}2p\\-3p\end{pmatrix}$</p><p>The second translation is by the vector $\begin{pmatrix}-q\\2q\end{pmatrix}$</p><p>What is the value of $p+q\;$?</p>`,
+ o:[R`$-5$`,R`$-1$`,R`$5$`,R`$6$`,R`$11$`,R`$17$`],a:5,
+ e:R`<p>总位移 $(1,\,4)$:$2p-q=1$,$-3p+2q=4$。第一式乘 2 再相加:$p=6$,$q=11$,$p+q=17$。</p><p>陷阱:位移是终点减起点,$1-(-3)=4$,不是 $-2$;6 和 11 都只是一个未知数。</p><p class="dim">同类:官方模拟卷第 23 题</p>`},
+{t:'M3.9',g:'比与比例',n:'准时到达的速度',q:R`<p>Omar cycles from home to work along the same route and always leaves at the same time.</p><p>If he cycles at 15 km h⁻¹ he arrives 10 minutes early.</p><p>If he cycles at 10 km h⁻¹ he arrives 10 minutes late.</p><p>At what speed must he cycle to arrive exactly on time, in km h⁻¹?</p>`,
+ o:['10.5','11','11.5','12','12.5','13'],a:3,
+ e:R`<p>两次相差 $10+10=20$ 分钟:$\dfrac d{10}-\dfrac d{15}=\dfrac13$,$\dfrac d{30}=\dfrac13$,$d=10$ km。</p><p>15 km h⁻¹ 要 40 分钟,准时要 50 分钟:$10\div\dfrac56=12$。</p><p>陷阱:12.5 是两个速度的平均。一早一晚,时间差要相加。</p><p class="dim">同类:第 3 套第 22 题</p>`},
+{t:'M5.16',g:'几何',n:'圆锥展开成扇形',q:R`<p>A cone has base radius 2 cm and perpendicular height $4\sqrt2$ cm.</p><p>The curved surface of the cone is cut along a straight line from the vertex to the base and is opened out flat to make a sector of a circle.</p><p>What is the angle of the sector?</p>`,
+ o:['60°','72°','90°','108°','120°','150°'],a:4,
+ e:R`<p>斜高 $\sqrt{2^2+(4\sqrt2)^2}=\sqrt{36}=6$,这是扇形的半径。弧长等于底面周长 $4\pi$,整圆周长 $12\pi$,所以角度是 $\dfrac{4\pi}{12\pi}\times360°=120°$。</p><p>陷阱:扇形的半径是斜高,不是圆锥的高,也不是底面半径。先写清三个长度各是谁。</p><p class="dim">同类:第 3 套第 26 题</p>`},
+{t:'M4.7',g:'代数',n:'含立方的公式变形',q:R`<p>The variables $x$ and $y$ are related by the equation:</p><div class="eq">$x=2+\dfrac{3}{y^3-1}$</div><p>Which of the following is a rearrangement to make $y$ the subject?</p>`,
+ o:[R`$y=\sqrt[3]{\dfrac{x-5}{x-2}}$`,R`$y=\sqrt[3]{\dfrac{x+5}{x-2}}$`,R`$y=\sqrt[3]{\dfrac{x-1}{x-2}}$`,R`$y=\sqrt[3]{\dfrac{x+1}{x-2}}$`,R`$y=\sqrt[3]{\dfrac{x+1}{x+2}}$`,R`$y=1+\sqrt[3]{\dfrac{3}{x-2}}$`],a:3,
+ e:R`<p>$x-2=\dfrac3{y^3-1}$,$y^3-1=\dfrac3{x-2}$,$y^3=\dfrac{3+(x-2)}{x-2}=\dfrac{x+1}{x-2}$。</p><p>陷阱:加 1 要在开立方之前;$3-2=1$,别写成 $3+2$。代 $y=2$ 检验:$x=\frac{17}7$,$\dfrac{x+1}{x-2}=8$,对。</p>`},
+{t:'M7.4',g:'概率',n:'两场比赛结果不同',q:R`<p>When a team plays a match it wins, draws or loses.</p><p>The probability that it loses is 0.2</p><p>It is three times as likely to win as to draw.</p><p>The team plays two matches. The results are independent.</p><p>What is the probability that the two results are <b>different</b>?</p>`,
+ o:[R`$\dfrac7{25}$`,R`$\dfrac{11}{25}$`,R`$\dfrac{12}{25}$`,R`$\dfrac{14}{25}$`,R`$\dfrac{16}{25}$`,R`$\dfrac{18}{25}$`],a:3,
+ e:R`<p>胜和平共 0.8,按 $3:1$ 分:胜 0.6,平 0.2。相同的概率 $0.36+0.04+0.04=0.44$,不同是 $0.56=\dfrac{14}{25}$。</p><p>陷阱:$\frac{12}{25}$ 漏了“一平一负”;$\frac7{25}$ 忘了两种顺序;$\frac{11}{25}$ 是相同。用 1 减最不容易漏。</p><p class="dim">同类:第 3 套第 25 题</p>`},
+{t:'M5.7',g:'几何',n:'相似长方体的对角线',q:R`<p>The edges of a cuboid have lengths 2 cm, 6 cm and $x$ cm.</p><p>A larger cuboid is similar to it. All the lengths of the larger cuboid are three times the lengths of the smaller cuboid.</p><p>The greatest distance between two vertices of the larger cuboid is 21 cm.</p><p>What is the volume of the <b>smaller</b> cuboid, in cm³?</p>`,
+ o:['36','48','60','72','108','972'],a:0,
+ e:R`<p>先把对角线缩小:$21\div3=7$。$2^2+6^2+x^2=49$,$x=3$。体积 $2\times6\times3=36$。</p><p>陷阱:直接用 21 会得到开不尽的数;972 是大长方体的体积。</p><p class="dim">同类:官方模拟卷第 26 题</p>`},
+{t:'M4.15',g:'代数',n:'直线与圆的弦长',q:R`<p>The line $y=2x-5$ meets the circle $x^2+y^2=25$ at the points $P$ and $Q$.</p><p>What is the length of $PQ$?</p>`,
+ o:[R`$4$`,R`$4\sqrt2$`,R`$8$`,R`$4\sqrt5$`,R`$10$`,R`$12$`],a:3,
+ e:R`<p>$x^2+(2x-5)^2=25$,$5x^2-20x=0$,$x=0$ 或 $4$。交点 $(0,-5)$、$(4,3)$,$PQ=\sqrt{4^2+8^2}=\sqrt{80}=4\sqrt5$。</p><p>陷阱:4 和 8 只是横、纵坐标的差;12 是把它们相加;10 是直径。</p><p class="dim">同类:第 3 套第 24 题</p>`},
+{t:'M3.9',g:'比与比例',n:'平方反比与标准式',q:R`<p>$t$ is inversely proportional to the square of $w$.</p><p>$t$ and $w$ are positive numbers.</p><p>$t=45$ when $w=4\times10^{-3}$</p><p>What is the value of $w$ when $t=1.25\;$?</p>`,
+ o:[R`$\dfrac23\times10^{-3}$`,R`$2.4\times10^{-3}$`,R`$2.4\times10^{-2}$`,R`$4.8\times10^{-2}$`,R`$1.44\times10^{-1}$`,R`$2.4\times10^{-1}$`],a:2,
+ e:R`<p>$t$ 变成原来的 $\dfrac{1.25}{45}=\dfrac1{36}$,所以 $w^2$ 变成 36 倍,$w$ 变成 6 倍:$24\times10^{-3}=2.4\times10^{-2}$。</p><p>陷阱:$1.44\times10^{-1}$ 直接乘了 36,忘了开方;$\frac23\times10^{-3}$ 方向反了。用倍数比先求常数快得多。</p><p class="dim">同类:官方模拟卷第 17 题</p>`},
+{t:'M5.17',g:'几何',n:'重复挖去正方形',q:R`<p>A shaded square is divided into nine equal squares and the middle one is removed. This is stage 1.</p><div class="fig">${F.carpet}</div><p>At stage 2, the same process is applied to each of the shaded squares that remain.</p><p>What fraction of the area of the original square has been <b>removed</b> after stage 2?</p>`,
+ o:[R`$\dfrac1{81}$`,R`$\dfrac19$`,R`$\dfrac{17}{81}$`,R`$\dfrac29$`,R`$\dfrac{64}{81}$`],a:2,
+ e:R`<p>每一步剩下 $\dfrac89$,两步后剩 $\dfrac{64}{81}$,移走 $1-\dfrac{64}{81}=\dfrac{17}{81}$。</p><p>陷阱:$\frac{64}{81}$ 是剩下的;$\frac29$ 是把 $\frac19$ 加了两次,但第二步只挖剩下的部分。</p><p class="dim">同类:第 3 套第 27 题</p>`},
+{t:'M4.16',g:'代数',n:'两根之差',q:R`<p>Consider the equation $x^2-6x+c=0$, where $c$ is a constant.</p><p>The positive difference between the roots of this equation is $2\sqrt5$</p><p>What is the value of $c$?</p>`,
+ o:[R`$-11$`,R`$4$`,R`$5$`,R`$8$`,R`$14$`],a:1,
+ e:R`<p>两根关于 3 对称,相差 $2\sqrt5$,所以是 $3\pm\sqrt5$。$c=(3+\sqrt5)(3-\sqrt5)=9-5=4$。</p><p>陷阱:$-11$ 是把 $2\sqrt5$ 当成了一半的差;14 是符号错。</p>`},
+{t:'M4.18',g:'代数',n:'两个数列的公共项',q:R`<p>The $n$th term of sequence $S$ is $7n-3$</p><p>The $n$th term of sequence $T$ is $4n+1$</p><p>What is the smallest number greater than 100 that is in both sequences?</p>`,
+ o:['101','109','121','137','165'],a:1,
+ e:R`<p>$S$:4, 11, 18, 25, … $T$ 里的数都是除以 4 余 1,第一个公共项是 25。之后每隔 $\text{LCM}(7,4)=28$ 出现:25, 53, 81, 109。</p><p>陷阱:101 只在 $T$ 里;137 是再下一个。步骤固定:找第一个,加最小公倍数。</p><p class="dim">同类:第 3 套第 17 题</p>`},
+{t:'M5.13',g:'几何',n:'正六边形跑道的方位角',q:R`<p>A running course is in the shape of a regular hexagon.</p><p>Runners go clockwise around the course.</p><p>On the first leg of the course they run on a bearing of 070°.</p><p>What bearing do they run on for the fifth leg?</p>`,
+ o:['010°','130°','250°','310°','350°'],a:3,
+ e:R`<p>正六边形外角 60°,顺时针每个弯向右转 60°。第一段到第五段转了 4 次:$70°+240°=310°$。</p><p>陷阱:010° 是转了 5 次(第六段);250° 只转了 3 次。</p>`},
+);
 // What each diagram shows, in words, for the text export (keys are QS indexes)
 const FIG = {
  8: 'Sector OAB with centre O and angle AOB = 60°. The chord AB is drawn; the segment between the chord AB and the arc AB is shaded.',
@@ -528,8 +616,12 @@ const FIG = {
  101: 'Two circles of equal size, centres P and Q, each passing through the centre of the other. The region inside both circles is shaded.',
  104: 'Rectangle ABCD folded along AC so that triangle ABC lies over triangle ACD. The folded edge from A crosses DC at a point E, and triangle AEC is shaded. The original position of AB and BC is dashed.',
  106: 'Tangents PA and PB from P to a circle with centre O; OA is drawn. The region bounded by PA, PB and the minor arc AB is shaded. Angle APB is marked 60°.',
+ 111: 'Trapezium ABCD with AB on top and DC below, right angles at A and D, and AD = 24 cm vertical on the left. The diagonal BD is drawn. Angle C is marked 60°. DC is longer than AB.',
+ 118: 'A cone standing on its base with the small cone at the top cut off by a plane parallel to the base; the removed part is dashed.',
+ 121: 'Triangle ABC with D on AB, E on AC and DE parallel to BC.',
+ 131: 'A shaded square divided into a 3 by 3 grid with the middle square removed, labelled stage 1.',
 };
-const PAPERS = [0, 1, 2, 3].map(p => QS.map((q, i) => i).slice(p * 27, p * 27 + 27));
+const PAPERS = [0, 1, 2, 3, 4].map(p => QS.map((q, i) => i).slice(p * 27, p * 27 + 27));
 </script>
 <script>
 {

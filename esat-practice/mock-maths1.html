@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESAT Maths 1 模考</title>
-<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: five papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic and worked solutions in Chinese, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: five papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic, time spent on each question and worked solutions in Chinese, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -76,7 +76,7 @@ dialog{color-scheme:light;background:#fff;color:#000;border:1px solid #000;paddi
 .key{background:var(--bar);color:#fff}
 .topic{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:12px;align-items:center;margin:10px 0}
 .track{height:18px;background:var(--sel)}.track div{height:100%;background:var(--acc)}
-details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;display:flex;flex-wrap:wrap;gap:4px 14px}summary b{width:3em}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;display:flex;flex-wrap:wrap;gap:4px 14px}summary b{width:3em}.tm{font-variant-numeric:tabular-nums}
 .good{color:var(--ok)}.bad{color:var(--no)}
 .dim{color:var(--dim);font-size:15px}.blue .dim{color:#d9e7f7}
 @media(max-width:700px){.t{font-size:15px}#exam #scheme{width:120px}}@media(max-width:480px){.t{font-size:13px}.num,.sub,#exam #scheme{font-size:14px}#exam #scheme{width:112px;padding:0 14px 0 5px}.sub .ic{height:16px!important}#dg th,#dg td+td{padding-inline:8px}.foot svg.ic{display:none}#exam .foot button{font-size:16px;padding:0 8px}}
@@ -99,7 +99,8 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
       <li>答错不扣分,所以每题都要选一个。</li>
       <li>模考模式:交卷后看答案。练习模式:不计时,每题可以点 Explain Answer。</li>
       <li>右上角的时间和题号点一下可以隐藏,Color Scheme 可以换背景颜色。</li>
-      <li>作答会存在这台设备上,中途关掉可以接着做。模考的计时不会暂停。</li>
+      <li>作答会存在这台设备上,中途关掉可以接着做。模考的计时不会暂停,离开的时间算在当时那一题上。</li>
+      <li>每题用时会自动记录,考试时不显示,交卷后在成绩页看。</li>
     </ul>
     <p class="dim">题目全部原创,按 UAT-UK 公布的 ESAT Mathematics 1 考纲编写,不是官方试题。考试画面仿照官方样题的布局,本页与 UAT-UK 和 Pearson VUE 无关。</p>
   </div></div>
@@ -116,11 +117,12 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 <section id="result" hidden>
   <div class="band blue"><div class="in"><h1 id="score"></h1><p id="line"></p>
     <div class="row"><button class="go" id="again">重做错题</button><button class="alt" id="look">Item Review</button><button class="alt" id="home">回到首页</button></div></div></div>
-  <div class="band" style="padding-bottom:0"><div class="in"><h2>导出作答记录</h2><p>每题都带题目、全部选项、你的选择和正确答案。错题里包括没答的题。复制后直接粘贴到 chat 里。</p>
+  <div class="band" style="padding-bottom:0"><div class="in"><h2>导出作答记录</h2><p>每题都带题目、全部选项、你的选择、正确答案和用时。错题里包括没答的题。复制后直接粘贴到 chat 里。</p>
     <div class="row"><button class="key" id="copyw">复制错题</button><button class="alt" id="copy">复制全部</button><span id="copied" role="status"></span></div>
     <details style="margin-top:16px"><summary>查看导出内容</summary><textarea id="out" readonly aria-label="导出内容"></textarea></details></div></div>
   <div class="band"><div class="in"><h2>各考点得分</h2><div id="topics"></div>
     <p class="dim">官方没有公布原始分换算 1.0–9.0 分的表,所以这里只给答对题数。</p></div></div>
+  <div class="band" style="padding-top:0"><div class="in"><h2>每题用时</h2><p id="pace"></p></div></div>
   <div class="band" style="padding-top:0"><div class="in"><h2>逐题解析</h2><div id="list"></div></div></div>
 </section>
 
@@ -639,16 +641,25 @@ const cur = () => S.ids[S.at], left = () => S.ids.filter(i => S.pick[i] == null)
 
 function begin(mode, ids, base) {
   seq = null;
-  S = {base, mode, ids, at: 0, pick: {}, flag: {}, open: {}, t0: Date.now(), end: mode === 'timed' ? Date.now() + MIN * 6e4 : 0, done: 0};
+  S = {base, mode, ids, at: 0, pick: {}, flag: {}, open: {}, t0: Date.now(), end: mode === 'timed' ? Date.now() + MIN * 6e4 : 0, done: 0, used: {}, first: {}, on: Date.now()};
   save(); run();
 }
 function run() {
   if (S.done) return result();
   show('exam'); clearInterval(tick); tick = setInterval(clock, 500); draw(); clock();
 }
+// used: ms on each question; first: exam time when it was first opened; on: counted up to here.
+// Timed: every moment of the exam clock goes to the question on screen, so used adds up to the total.
+// Practice: called twice a second; time with the page hidden or closed, or after Explain Answer, is left out.
+function lap() {
+  if (!S || S.done || !S.used) return;
+  const now = S.end ? Math.min(Date.now(), S.end) : Date.now(), d = Math.max(0, now - S.on), i = cur();
+  S.on = now;
+  if (S.end || (d < 2000 && !document.hidden && !S.open[i])) S.used[i] = (S.used[i] || 0) + d;
+}
 function clock() {
   if (!S || S.done) return clearInterval(tick);
-  if (!S.end) { $('time').style.visibility = 'hidden'; return; }
+  if (!S.end) { lap(); $('time').style.visibility = 'hidden'; return; }
   const ms = S.end - Date.now();
   if (ms <= 0) return finish();
   $('time').style.visibility = ''; $('clock').textContent = 'Time Remaining ' + mmss(ms).padStart(5, '0');
@@ -663,7 +674,7 @@ function options(i, reveal, live) {
 function draw(keep) {
   const i = cur(), q = QS[i], open = S.open[i], show = S.done || open, y = $('paper').scrollTop;
   bars(S.done ? 'look' : 'exam');
-  if (!S.done) (S.seen ||= {})[i] = 1;
+  if (!S.done) { (S.seen ||= {})[i] = 1; if (S.end && S.first) S.first[i] ??= Date.now() - S.t0; }
   $('paper').innerHTML = math(q.q) + `<div role="radiogroup" aria-label="Options">${options(i, show, !show)}</div>` + (open ? `<div id="why" lang="zh-CN"><p class="dim">${q.t} ${q.n}</p>${math(q.e)}</div>` : '');
   $('paper').scrollTop = keep ? y : 0;
   $('pos').textContent = `${S.at + 1} of ${S.ids.length}`;
@@ -678,7 +689,7 @@ function bars(v) {
   $('explain').hidden = it || (v === 'exam' && S.mode !== 'free');
   $('endl').innerHTML = v === 'exam' ? '<u>E</u>nd Exam' : '<u>E</u>nd Review'; $('navl').innerHTML = v === 'look' ? 'Re<u>v</u>iew Screen' : 'Na<u>v</u>igator';
 }
-const go = n => { S.at = n; save(); draw(); };
+const go = n => { lap(); S.at = n; save(); draw(); };
 $('paper').onchange = e => { if (e.target.name === 'o') { S.pick[cur()] = +e.target.value; save(); } };
 $('explain').onclick = () => { if (S.mode !== 'free' && !S.done) return; S.open[cur()] = 1; save(); draw(true); $('why').scrollIntoView({block: 'nearest'}); };
 $('flag').onclick = () => { const i = cur(); S.flag[i] = S.flag[i] ? 0 : 1; save(); draw(true); };
@@ -730,8 +741,11 @@ $('scheme').onchange = e => { paint(e.target.value); try { localStorage.setItem(
 try { paint(localStorage.getItem(KEY + '-scheme')); } catch (e) {}
 function finish() {
   clearInterval(tick); if ($('dlg').open) $('dlg').close();
-  S.done = S.end ? Math.min(Date.now(), S.end) : Date.now(); save(); tab = 'All'; items();
+  lap(); S.done = S.end ? Math.min(Date.now(), S.end) : Date.now(); save(); tab = 'All'; items();
 }
+// time on one question of attempt A; null when A was taken before times were recorded
+const spent = (A, i) => !A.used ? null : !A.seen?.[i] ? '没打开' : mmss(Math.round((A.used[i] || 0) / 1000) * 1000);
+const slow = A => A.ids.map((i, k) => [k + 1, Math.round((A.used?.[i] || 0) / 1000)]).filter(x => x[1] > 90).sort((a, b) => b[1] - a[1]).map(([k, t]) => `第 ${k} 题 ${mmss(t * 1000)}`);
 // question HTML to plain text; maths stays as $LaTeX$
 const plain = (h, i) => h.replace(/<svg[\s\S]*?<\/svg>/g, `[Diagram: ${FIG[i]}]\n`).replace(/<\/t[hd]>\s*(?=<t[hd])/g, ' | ')
   .replace(/<\/(p|div|tr)>/g, '\n').replace(/<\/?(p|div|b|span|table|tbody|tr|th|td)\b[^>]*>/g, '')
@@ -740,13 +754,16 @@ const plain = (h, i) => h.replace(/<svg[\s\S]*?<\/svg>/g, `[Diagram: ${FIG[i]}]\
 function report(wrong) {
   const A = S.base || S, L = k => String.fromCharCode(65 + k), right = i => A.pick[i] === QS[i].a, no = f => A.ids.map((i, k) => f(i) ? k + 1 : 0).filter(Boolean).join(', ') || '无';
   return [`# ESAT Maths 1 模考 第 ${P + 1} 套:${wrong ? '我的错题' : '我的作答'}`,
-    `${wrong ? '下面只有我答错和没答的题。' : ''}请根据下面的记录分析我每道错题可能的错因、薄弱考点,并给出复习建议。题目是原创练习题,不是官方真题。数学式用 LaTeX 书写。`,
+    `${wrong ? '下面只有我答错和没答的题。' : ''}请根据下面的记录分析我每道错题可能的错因、薄弱考点${A.used ? '和时间分配' : ''},并给出复习建议。题目是原创练习题,不是官方真题。数学式用 LaTeX 书写。`,
     [`- 模式:${A.end ? `计时模考,限时 40 分钟,用时 ${mmss(A.done - A.t0)}` : '练习模式,不计时'}`, `- 得分:${A.ids.filter(right).length} / ${A.ids.length}`,
-      `- 答错:${no(i => A.pick[i] != null && !right(i))}`, `- 未答:${no(i => A.pick[i] == null)}`, `- 标记过:${no(i => A.flag[i])}`].join('\n'),
+      `- 答错:${no(i => A.pick[i] != null && !right(i))}`, `- 未答:${no(i => A.pick[i] == null)}`, `- 标记过:${no(i => A.flag[i])}`,
+      ...(!A.used ? ['- 每题用时:这次考试没有记录'] : [`- 每题用时:${A.ids.map((i, k) => `第 ${k + 1} 题 ${spent(A, i)}`).join(',')}`,
+        `- 超过 1:30 的题(从慢到快):${slow(A).join(',') || '无'}`,
+        ...(A.end ? [`- 第一次打开时已经过了多久:${[7, 14, 21, 27].map(k => `第 ${k} 题 ${A.first[A.ids[k - 1]] == null ? '没打开' : mmss(A.first[A.ids[k - 1]])}`).join(',')}`] : [])])].join('\n'),
     ...A.ids.map((i, k) => { const q = QS[i], p = A.pick[i]; if (wrong && right(i)) return '';
       return [`## 第 ${k + 1} 题 [${q.g}:${q.n},考纲 ${q.t}]`, plain(q.q, i), q.o.map((o, j) => `${L(j)}. ${plain(o, i)}`).join('\n'),
-        `我的选择:${p == null ? '未答' : L(p)}\n正确答案:${L(q.a)}\n结果:${p == null ? '未答' : right(i) ? '正确' : '错误'}`
-        + (S.base && S.ids.includes(i) && S.pick[i] != null ? `\n之后重做选了:${L(S.pick[i])}(${S.pick[i] === q.a ? '正确' : '错误'})` : '')].join('\n\n'); }).filter(Boolean)].join('\n\n');
+        `我的选择:${p == null ? '未答' : L(p)}\n正确答案:${L(q.a)}\n结果:${p == null ? '未答' : right(i) ? '正确' : '错误'}${A.used ? `\n用时:${spent(A, i)}` : ''}`
+        + (S.base && S.ids.includes(i) && S.pick[i] != null ? `\n之后重做选了:${L(S.pick[i])}(${S.pick[i] === q.a ? '正确' : '错误'}${S.used ? `,用时 ${spent(S, i)}` : ''})` : '')].join('\n\n'); }).filter(Boolean)].join('\n\n');
 }
 function result() {
   show('result');
@@ -755,11 +772,13 @@ function result() {
   $('line').textContent = (S.end ? `用时 ${mmss(S.done - S.t0)}。` : '') + (left() ? `${left()} 题未答。` : '全部作答。');
   const A = S.base || S, bad = A.ids.filter(i => A.pick[i] !== QS[i].a).length;
   $('copyw').hidden = !bad; $('copyw').textContent = `复制错题(${bad} 题)`; $('out').value = report(bad > 0); $('copied').textContent = '';
+  const sl = slow(S);
+  $('pace').textContent = !S.used ? '这次作答时页面还没有计时功能,所以没有每题用时。' : (sl.length ? `超过 1:30 的有 ${sl.length} 题:${sl.join(',')}。` : '没有超过 1:30 的题。') + '每题的用时在下面「逐题解析」里。';
   $('again').hidden = n === S.ids.length;
   for (const i of S.ids) { const g = by[QS[i].g] ||= [0, 0]; g[1]++; if (right(i)) g[0]++; }
   $('topics').innerHTML = Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([g, [a, b]]) => `<div class="topic"><span>${g}</span><div class="track"><div style="width:${a / b * 100}%"></div></div><span>${a}/${b}</span></div>`).join('');
   $('list').innerHTML = S.ids.map((i, k) => { const q = QS[i], r = right(i), w = S.pick[i] == null ? '未答' : r ? '正确' : '错误';
-    return `<details><summary><b>${k + 1}</b><span>${q.n}</span><span class="dim">${q.t}</span><span class="${r ? 'good' : 'bad'}">${w}</span></summary>${math(q.q)}${options(i, true, false)}<div class="why">${math(q.e)}</div><br></details>`; }).join('');
+    return `<details><summary><b>${k + 1}</b><span>${q.n}</span><span class="dim">${q.t}</span>${S.used ? `<span class="tm">${spent(S, i)}</span>` : ''}<span class="${r ? 'good' : 'bad'}">${w}</span></summary>${math(q.q)}${options(i, true, false)}<div class="why">${math(q.e)}</div><br></details>`; }).join('');
 }
 $('timed').onclick = () => begin('timed', PAPERS[P]);
 $('free').onclick = () => begin('free', PAPERS[P]);
@@ -777,6 +796,7 @@ async function copy(wrong) {
     $('copied').textContent = ok ? `已复制${wrong ? '错题' : '全部'},去 chat 里粘贴。` : '浏览器不让自动复制。下面的文字已选中,请手动点「拷贝」。';
   }
 }
+addEventListener('visibilitychange', () => { if (S && !S.done && !$('exam').hidden) { lap(); save(); } });
 $('home').onclick = home;
 $('papers').onclick = e => { const b = e.target.closest('button'); if (b) { P = +b.dataset.p; try { localStorage.setItem(KEY + '-last', P); } catch (e) {} load(); home(); } };
 function home() { for (const b of $('papers').children) b.setAttribute('aria-checked', +b.dataset.p === P); $('resume').hidden = !S; if (S) $('resume').textContent = S.done ? '看上次成绩' : '继续上次'; $('timed').className = $('resume').hidden ? 'go' : 'alt'; show('start'); }

@@ -519,7 +519,7 @@ QS.push(
  e:R`<p>$\dfrac{(x-3)(x+3)}{(2x-1)(x+3)}\times\dfrac{x}{x-3}=\dfrac{x}{2x-1}$。</p><p>陷阱:除法要把后面的分式倒过来;忘了倒会得到 $\dfrac{(x-3)^2}{x(2x-1)}$。</p>`},
 {t:'M3.5',g:'比与比例',n:'百分比与连比',q:R`<p>$a$ is 25% more than $b$.</p><p>The ratio $b:c$ is 4 : 7</p><p>What is the ratio $a:c$ in its simplest form?</p>`,
  o:['5 : 7','7 : 5','16 : 35','35 : 16','1 : 7','4 : 35'],a:0,
- e:R`<p>设 $b=4$,则 $c=7$,$a=4\times1.25=5$,所以 $a:c=5:7$。</p><p>陷阱:$\dfrac ac=\dfrac ab\times\dfrac bc$ 是乘,不是除;35 : 16 是用 $\frac54\div\frac47$ 得到的。设一个具体的数最稳。</p><p class="dim">同类:第 3 套第 2 题</p>`},
+ e:R`<p>设 $b=4$,则 $c=7$,$a=4\times1.25=5$,所以 $a:c=5:7$。</p><p>陷阱:$\dfrac ac=\dfrac ab\times\dfrac bc$ 是乘,不是除;35 : 16 是用 $\frac54\div\frac47$ 得到的。设一个具体的数最稳。</p><p class="dim">同类:第 3 套旧版第 2 题</p>`},
 {t:'M4.18',g:'代数',n:'数列与未知常数',q:R`<p>The $n$th term of sequence $A$ is $n^2-4n$</p><p>The $n$th term of sequence $B$ is $kn-4$, where $k$ is a constant.</p><p>The 8th term of $A$ is equal to the sum of the 2nd term and the 6th term of $B$.</p><p>What is the 7th term of $B$?</p>`,
  o:['24','27.5','31','35','36','39'],a:2,
  e:R`<p>$A$ 的第 8 项:$64-32=32$。$B$ 的两项之和:$(2k-4)+(6k-4)=8k-8=32$,$k=5$。第 7 项 $35-4=31$。</p><p>陷阱:$-4$ 有两个,只减一次会得到 27.5;35 忘了最后减 4。</p><p class="dim">同类:官方模拟卷第 6 题</p>`},
@@ -546,7 +546,7 @@ QS.push(
  e:R`<p>原来总和 $12\times15=180$,剩下 $10\times16=160$。去掉的两个数和是 20,平均 10。</p><p>陷阱:题目问平均,不是总和;剩下的是 10 个数,不是 12 个。</p>`},
 {t:'M5.17',g:'几何',n:'切掉顶部的圆锥',q:R`<p>A solid cone is cut by a plane parallel to its base.</p><p>The distance from the vertex to the plane is one third of the height of the cone.</p><p>The small cone at the top is removed.</p><div class="fig">${F.frus}<span class="dim">[diagram not to scale]</span></div><p>The volume of the solid that is left is 156 cm³.</p><p>What is the volume of the small cone that was removed, in cm³?</p>`,
  o:['6','12','19.5','39','52','78'],a:0,
- e:R`<p>小圆锥和原圆锥相似,长度比 $1:3$,体积比 $1:27$。剩下的是 26 份,$156\div26=6$,小圆锥是 1 份,6 cm³。</p><p>陷阱:52 用了长度比 $\frac13$;19.5 用了面积比(剩 8 份)。看到“剩下的体积”,先想它是几份。</p><p class="dim">同类:第 3 套第 21 题</p>`},
+ e:R`<p>小圆锥和原圆锥相似,长度比 $1:3$,体积比 $1:27$。剩下的是 26 份,$156\div26=6$,小圆锥是 1 份,6 cm³。</p><p>陷阱:52 用了长度比 $\frac13$;19.5 用了面积比(剩 8 份)。看到“剩下的体积”,先想它是几份。</p><p class="dim">同类:第 3 套旧版第 21 题</p>`},
 {t:'M4.11',g:'代数',n:'最低点在 x 轴上方',q:R`<p>Consider the graphs of the form</p><div class="eq">$y=x^2-2bx+b+6$</div><p>where $b$ is a constant.</p><p>What is the complete range of values of $b$ for which the minimum point of the graph lies above the $x$-axis?</p>`,
  o:[R`$-3<b<2$`,R`$-2<b<3$`,R`$b<-3$ or $b>2$`,R`$b<-2$ or $b>3$`,R`$b>-6$`,R`There are no values of $b$`],a:1,
  e:R`<p>配方:$y=(x-b)^2-b^2+b+6$。最低点的 $y$ 坐标要大于 0:$-b^2+b+6>0$,即 $b^2-b-6<0$,$(b-3)(b+2)<0$,所以 $-2<b<3$。</p><p>陷阱:两边乘 $-1$ 时不等号要变向,否则会取到两根之外。</p><p class="dim">同类:官方模拟卷第 24 题(你说是蒙对的)</p>`},
@@ -564,37 +564,140 @@ QS.push(
  e:R`<p>总位移 $(1,\,4)$:$2p-q=1$,$-3p+2q=4$。第一式乘 2 再相加:$p=6$,$q=11$,$p+q=17$。</p><p>陷阱:位移是终点减起点,$1-(-3)=4$,不是 $-2$;6 和 11 都只是一个未知数。</p><p class="dim">同类:官方模拟卷第 23 题</p>`},
 {t:'M3.9',g:'比与比例',n:'准时到达的速度',q:R`<p>Omar cycles from home to work along the same route and always leaves at the same time.</p><p>If he cycles at 15 km h⁻¹ he arrives 10 minutes early.</p><p>If he cycles at 10 km h⁻¹ he arrives 10 minutes late.</p><p>At what speed must he cycle to arrive exactly on time, in km h⁻¹?</p>`,
  o:['10.5','11','11.5','12','12.5','13'],a:3,
- e:R`<p>两次相差 $10+10=20$ 分钟:$\dfrac d{10}-\dfrac d{15}=\dfrac13$,$\dfrac d{30}=\dfrac13$,$d=10$ km。</p><p>15 km h⁻¹ 要 40 分钟,准时要 50 分钟:$10\div\dfrac56=12$。</p><p>陷阱:12.5 是两个速度的平均。一早一晚,时间差要相加。</p><p class="dim">同类:第 3 套第 22 题</p>`},
+ e:R`<p>两次相差 $10+10=20$ 分钟:$\dfrac d{10}-\dfrac d{15}=\dfrac13$,$\dfrac d{30}=\dfrac13$,$d=10$ km。</p><p>15 km h⁻¹ 要 40 分钟,准时要 50 分钟:$10\div\dfrac56=12$。</p><p>陷阱:12.5 是两个速度的平均。一早一晚,时间差要相加。</p><p class="dim">同类:第 3 套旧版第 22 题</p>`},
 {t:'M5.16',g:'几何',n:'圆锥展开成扇形',q:R`<p>A cone has base radius 2 cm and perpendicular height $4\sqrt2$ cm.</p><p>The curved surface of the cone is cut along a straight line from the vertex to the base and is opened out flat to make a sector of a circle.</p><p>What is the angle of the sector?</p>`,
  o:['60°','72°','90°','108°','120°','150°'],a:4,
- e:R`<p>斜高 $\sqrt{2^2+(4\sqrt2)^2}=\sqrt{36}=6$,这是扇形的半径。弧长等于底面周长 $4\pi$,整圆周长 $12\pi$,所以角度是 $\dfrac{4\pi}{12\pi}\times360°=120°$。</p><p>陷阱:扇形的半径是斜高,不是圆锥的高,也不是底面半径。先写清三个长度各是谁。</p><p class="dim">同类:第 3 套第 26 题</p>`},
+ e:R`<p>斜高 $\sqrt{2^2+(4\sqrt2)^2}=\sqrt{36}=6$,这是扇形的半径。弧长等于底面周长 $4\pi$,整圆周长 $12\pi$,所以角度是 $\dfrac{4\pi}{12\pi}\times360°=120°$。</p><p>陷阱:扇形的半径是斜高,不是圆锥的高,也不是底面半径。先写清三个长度各是谁。</p><p class="dim">同类:第 3 套旧版第 26 题</p>`},
 {t:'M4.7',g:'代数',n:'含立方的公式变形',q:R`<p>The variables $x$ and $y$ are related by the equation:</p><div class="eq">$x=2+\dfrac{3}{y^3-1}$</div><p>Which of the following is a rearrangement to make $y$ the subject?</p>`,
  o:[R`$y=\sqrt[3]{\dfrac{x-5}{x-2}}$`,R`$y=\sqrt[3]{\dfrac{x+5}{x-2}}$`,R`$y=\sqrt[3]{\dfrac{x-1}{x-2}}$`,R`$y=\sqrt[3]{\dfrac{x+1}{x-2}}$`,R`$y=\sqrt[3]{\dfrac{x+1}{x+2}}$`,R`$y=1+\sqrt[3]{\dfrac{3}{x-2}}$`],a:3,
  e:R`<p>$x-2=\dfrac3{y^3-1}$,$y^3-1=\dfrac3{x-2}$,$y^3=\dfrac{3+(x-2)}{x-2}=\dfrac{x+1}{x-2}$。</p><p>陷阱:加 1 要在开立方之前;$3-2=1$,别写成 $3+2$。代 $y=2$ 检验:$x=\frac{17}7$,$\dfrac{x+1}{x-2}=8$,对。</p>`},
 {t:'M7.4',g:'概率',n:'两场比赛结果不同',q:R`<p>When a team plays a match it wins, draws or loses.</p><p>The probability that it loses is 0.2</p><p>It is three times as likely to win as to draw.</p><p>The team plays two matches. The results are independent.</p><p>What is the probability that the two results are <b>different</b>?</p>`,
  o:[R`$\dfrac7{25}$`,R`$\dfrac{11}{25}$`,R`$\dfrac{12}{25}$`,R`$\dfrac{14}{25}$`,R`$\dfrac{16}{25}$`,R`$\dfrac{18}{25}$`],a:3,
- e:R`<p>胜和平共 0.8,按 $3:1$ 分:胜 0.6,平 0.2。相同的概率 $0.36+0.04+0.04=0.44$,不同是 $0.56=\dfrac{14}{25}$。</p><p>陷阱:$\frac{12}{25}$ 漏了“一平一负”;$\frac7{25}$ 忘了两种顺序;$\frac{11}{25}$ 是相同。用 1 减最不容易漏。</p><p class="dim">同类:第 3 套第 25 题</p>`},
+ e:R`<p>胜和平共 0.8,按 $3:1$ 分:胜 0.6,平 0.2。相同的概率 $0.36+0.04+0.04=0.44$,不同是 $0.56=\dfrac{14}{25}$。</p><p>陷阱:$\frac{12}{25}$ 漏了“一平一负”;$\frac7{25}$ 忘了两种顺序;$\frac{11}{25}$ 是相同。用 1 减最不容易漏。</p><p class="dim">同类:第 3 套旧版第 25 题</p>`},
 {t:'M5.7',g:'几何',n:'相似长方体的对角线',q:R`<p>The edges of a cuboid have lengths 2 cm, 6 cm and $x$ cm.</p><p>A larger cuboid is similar to it. All the lengths of the larger cuboid are three times the lengths of the smaller cuboid.</p><p>The greatest distance between two vertices of the larger cuboid is 21 cm.</p><p>What is the volume of the <b>smaller</b> cuboid, in cm³?</p>`,
  o:['36','48','60','72','108','972'],a:0,
  e:R`<p>先把对角线缩小:$21\div3=7$。$2^2+6^2+x^2=49$,$x=3$。体积 $2\times6\times3=36$。</p><p>陷阱:直接用 21 会得到开不尽的数;972 是大长方体的体积。</p><p class="dim">同类:官方模拟卷第 26 题</p>`},
 {t:'M4.15',g:'代数',n:'直线与圆的弦长',q:R`<p>The line $y=2x-5$ meets the circle $x^2+y^2=25$ at the points $P$ and $Q$.</p><p>What is the length of $PQ$?</p>`,
  o:[R`$4$`,R`$4\sqrt2$`,R`$8$`,R`$4\sqrt5$`,R`$10$`,R`$12$`],a:3,
- e:R`<p>$x^2+(2x-5)^2=25$,$5x^2-20x=0$,$x=0$ 或 $4$。交点 $(0,-5)$、$(4,3)$,$PQ=\sqrt{4^2+8^2}=\sqrt{80}=4\sqrt5$。</p><p>陷阱:4 和 8 只是横、纵坐标的差;12 是把它们相加;10 是直径。</p><p class="dim">同类:第 3 套第 24 题</p>`},
+ e:R`<p>$x^2+(2x-5)^2=25$,$5x^2-20x=0$,$x=0$ 或 $4$。交点 $(0,-5)$、$(4,3)$,$PQ=\sqrt{4^2+8^2}=\sqrt{80}=4\sqrt5$。</p><p>陷阱:4 和 8 只是横、纵坐标的差;12 是把它们相加;10 是直径。</p><p class="dim">同类:第 3 套旧版第 24 题</p>`},
 {t:'M3.9',g:'比与比例',n:'平方反比与标准式',q:R`<p>$t$ is inversely proportional to the square of $w$.</p><p>$t$ and $w$ are positive numbers.</p><p>$t=45$ when $w=4\times10^{-3}$</p><p>What is the value of $w$ when $t=1.25\;$?</p>`,
  o:[R`$\dfrac23\times10^{-3}$`,R`$2.4\times10^{-3}$`,R`$2.4\times10^{-2}$`,R`$4.8\times10^{-2}$`,R`$1.44\times10^{-1}$`,R`$2.4\times10^{-1}$`],a:2,
  e:R`<p>$t$ 变成原来的 $\dfrac{1.25}{45}=\dfrac1{36}$,所以 $w^2$ 变成 36 倍,$w$ 变成 6 倍:$24\times10^{-3}=2.4\times10^{-2}$。</p><p>陷阱:$1.44\times10^{-1}$ 直接乘了 36,忘了开方;$\frac23\times10^{-3}$ 方向反了。用倍数比先求常数快得多。</p><p class="dim">同类:官方模拟卷第 17 题</p>`},
 {t:'M5.17',g:'几何',n:'重复挖去正方形',q:R`<p>A shaded square is divided into nine equal squares and the middle one is removed. This is stage 1.</p><div class="fig">${F.carpet}</div><p>At stage 2, the same process is applied to each of the shaded squares that remain.</p><p>What fraction of the area of the original square has been <b>removed</b> after stage 2?</p>`,
  o:[R`$\dfrac1{81}$`,R`$\dfrac19$`,R`$\dfrac{17}{81}$`,R`$\dfrac29$`,R`$\dfrac{64}{81}$`],a:2,
- e:R`<p>每一步剩下 $\dfrac89$,两步后剩 $\dfrac{64}{81}$,移走 $1-\dfrac{64}{81}=\dfrac{17}{81}$。</p><p>陷阱:$\frac{64}{81}$ 是剩下的;$\frac29$ 是把 $\frac19$ 加了两次,但第二步只挖剩下的部分。</p><p class="dim">同类:第 3 套第 27 题</p>`},
+ e:R`<p>每一步剩下 $\dfrac89$,两步后剩 $\dfrac{64}{81}$,移走 $1-\dfrac{64}{81}=\dfrac{17}{81}$。</p><p>陷阱:$\frac{64}{81}$ 是剩下的;$\frac29$ 是把 $\frac19$ 加了两次,但第二步只挖剩下的部分。</p><p class="dim">同类:第 3 套旧版第 27 题</p>`},
 {t:'M4.16',g:'代数',n:'两根之差',q:R`<p>Consider the equation $x^2-6x+c=0$, where $c$ is a constant.</p><p>The positive difference between the roots of this equation is $2\sqrt5$</p><p>What is the value of $c$?</p>`,
  o:[R`$-11$`,R`$4$`,R`$5$`,R`$8$`,R`$14$`],a:1,
  e:R`<p>两根关于 3 对称,相差 $2\sqrt5$,所以是 $3\pm\sqrt5$。$c=(3+\sqrt5)(3-\sqrt5)=9-5=4$。</p><p>陷阱:$-11$ 是把 $2\sqrt5$ 当成了一半的差;14 是符号错。</p>`},
 {t:'M4.18',g:'代数',n:'两个数列的公共项',q:R`<p>The $n$th term of sequence $S$ is $7n-3$</p><p>The $n$th term of sequence $T$ is $4n+1$</p><p>What is the smallest number greater than 100 that is in both sequences?</p>`,
  o:['101','109','121','137','165'],a:1,
- e:R`<p>$S$:4, 11, 18, 25, … $T$ 里的数都是除以 4 余 1,第一个公共项是 25。之后每隔 $\text{LCM}(7,4)=28$ 出现:25, 53, 81, 109。</p><p>陷阱:101 只在 $T$ 里;137 是再下一个。步骤固定:找第一个,加最小公倍数。</p><p class="dim">同类:第 3 套第 17 题</p>`},
+ e:R`<p>$S$:4, 11, 18, 25, … $T$ 里的数都是除以 4 余 1,第一个公共项是 25。之后每隔 $\text{LCM}(7,4)=28$ 出现:25, 53, 81, 109。</p><p>陷阱:101 只在 $T$ 里;137 是再下一个。步骤固定:找第一个,加最小公倍数。</p><p class="dim">同类:第 3 套旧版第 17 题</p>`},
 {t:'M5.13',g:'几何',n:'正六边形跑道的方位角',q:R`<p>A running course is in the shape of a regular hexagon.</p><p>Runners go clockwise around the course.</p><p>On the first leg of the course they run on a bearing of 070°.</p><p>What bearing do they run on for the fifth leg?</p>`,
  o:['010°','130°','250°','310°','350°'],a:3,
  e:R`<p>正六边形外角 60°,顺时针每个弯向右转 60°。第一段到第五段转了 4 次:$70°+240°=310°$。</p><p>陷阱:010° 是转了 5 次(第六段);250° 只转了 3 次。</p>`},
+);
+// Questions 136 on: the wider range of question forms seen in the official samples
+const two = (h, r) => `<table><tr><th></th>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.map((x, k) => `<tr><td><b>${'ABCDEF'[k]}</b></td>${x.map(y => `<td>${y}</td>`).join('')}</tr>`).join('')}</table>`;
+Object.assign(F, {
+ isoD: svg(220, 210, `<path d="M110 20L50 180H170ZM50 180L140.400 101.100"/>${tx(110,14,'A')}${tx(40,196,'B')}${tx(182,196,'C')}${tx(154,102,'D')}`),
+ signs: svg(250, 200, `<path d="M10 120H238M90 195V8" stroke-width="1.2"/><path d="M34 18Q105 322 206 18" stroke-width="2"/>${tx(244,114,'x','end')}${tx(102,16,'y')}${tx(80,136,'O')}`),
+ nest: svg(200, 200, `<circle cx="100" cy="100" r="90"/><rect x="36.400" y="36.400" width="127.300" height="127.300"/><circle cx="100" cy="100" r="63.600"/>`),
+});
+QS.push(
+{t:'M3.8',g:'比与比例',n:'周长与面积怎么变',q:R`<p>A rectangle is longer than it is wide.</p><p>The length of the rectangle is increased by 20% and its width is decreased by 20%.</p><p>How do the perimeter and the area of the new rectangle compare with those of the original rectangle?</p>`+two(['perimeter','area'],[['larger','smaller'],['larger','the same'],['larger','larger'],['the same','smaller'],['the same','the same'],['smaller','smaller']]),
+ o:['A','B','C','D','E','F'],a:0,
+ e:R`<p>面积:$1.2\times0.8=0.96$,变小。周长:长多了 $0.2l$,宽少了 $0.2w$,因为 $l>w$,增加的比减少的多,周长变大。</p><p>陷阱:20% 的基数不同,不能互相抵消。拿 10 和 5 试一下:周长 30 变 32,面积 50 变 48。</p>`},
+{t:'M4.1',g:'代数',n:'负数范围里比大小',q:R`<p>Which of the expressions below has the largest value for $-1<x<0\;$?</p>`,
+ o:[R`$\dfrac1x$`,R`$x$`,R`$x^2$`,R`$x^3$`,R`$-x$`],a:4,
+ e:R`<p>$\frac1x$、$x$、$x^3$ 都是负数。正的只有 $x^2$ 和 $-x$。绝对值小于 1 的数平方后变小,所以 $-x>x^2$。</p><p>代 $x=-0.5$:$-2,\ -0.5,\ 0.25,\ -0.125,\ 0.5$。</p>`},
+{t:'M3.9',g:'比与比例',n:'一个量加倍的影响',q:R`<p>$a$, $b$ and $c$ are positive.</p><p>$a$ is directly proportional to the square root of $b$</p><p>$b$ is inversely proportional to the square of $c$</p><p>What happens to $a$ when $c$ is doubled?</p>`,
+ o:['It is multiplied by 4','It is doubled','It does not change','It is halved',R`It is divided by $\sqrt2$`,'It is divided by 4'],a:3,
+ e:R`<p>$a\propto\sqrt b$,$b\propto\dfrac1{c^2}$,所以 $a\propto\dfrac1c$。$c$ 加倍,$a$ 减半。</p><p>陷阱:$b$ 变成 $\frac14$,别忘了 $a$ 还要开方。</p>`},
+{t:'M4.1',g:'代数',n:'用字母表示注满时间',q:R`<p>A tank has a capacity of $V$ litres.</p><p>Tap P alone fills the tank in $a$ hours. Tap Q alone fills the tank in $b$ hours.</p><p>Both taps are opened when the tank is empty. Which expression gives the number of hours taken to fill the tank?</p>`,
+ o:[R`$\dfrac{a+b}{2}$`,R`$\dfrac{V}{a+b}$`,R`$\dfrac{a+b}{ab}$`,R`$\dfrac{ab}{a+b}$`,R`$\dfrac{V(a+b)}{ab}$`,R`$\dfrac{abV}{a+b}$`],a:3,
+ e:R`<p>每小时注入 $\dfrac Va+\dfrac Vb=\dfrac{V(a+b)}{ab}$。时间 $=V\div\dfrac{V(a+b)}{ab}=\dfrac{ab}{a+b}$,$V$ 约掉了。</p><p>检查:$a=b=2$ 时应该是 1 小时,只有这个选项对。</p>`},
+{t:'M2.3',g:'数',n:'不能约分的分数有几个',q:R`<p>How many different integers, $n$, are there such that</p><div class="eq">$\dfrac13<\dfrac{n}{24}<\dfrac56$</div><p>and the fraction $\dfrac{n}{24}$ is already in its simplest form?</p>`,
+ o:['3','4','5','7','11'],a:1,
+ e:R`<p>乘 24:$8<n<20$,$n$ 是 9 到 19。最简分数要求 $n$ 不能被 2 或 3 整除:11、13、17、19,共 4 个。</p><p>陷阱:11 只数了范围里的整数,没管约分。</p>`},
+{t:'M7.5',g:'概率',n:'两种都喜欢的人',q:R`<p>In a group of 40 people, 22 like tea and 25 like coffee.</p><p>5 of the people like neither tea nor coffee.</p><p>One of the people who like tea is chosen at random. What is the probability that this person also likes coffee?</p>`,
+ o:[R`$\dfrac3{10}$`,R`$\dfrac{12}{35}$`,R`$\dfrac5{11}$`,R`$\dfrac{12}{25}$`,R`$\dfrac6{11}$`,R`$\dfrac58$`],a:4,
+ e:R`<p>至少喜欢一种的有 35 人,两种都喜欢:$22+25-35=12$。分母是喜欢茶的 22 人:$\dfrac{12}{22}=\dfrac6{11}$。</p><p>陷阱:$\frac3{10}$ 的分母用了全部 40 人;$\frac5{11}$ 是只喜欢茶的。</p>`},
+
+{t:'M5.2',g:'几何',n:'钟面上的角',q:R`<p>If you look at a clock and the time is 3:40, what is the smaller angle between the hour hand and the minute hand?</p>`,
+ o:['110°','120°','130°','140°','150°'],a:2,
+ e:R`<p>分针在 8 的位置:$240°$。时针每小时 30°,3:40 时走了 $90°+\frac{40}{60}\times30°=110°$。相差 $130°$。</p><p>陷阱:150° 是把时针当成还停在 3;110° 是时针自己的角度。</p>`},
+{t:'M5.6',g:'几何',n:'两次反射等于什么',q:R`<p>A triangle is reflected in the $x$-axis. The image is then reflected in the line $y=x$.</p><p>Which single transformation maps the original triangle onto the final image?</p>`,
+ o:['A rotation of 90° anticlockwise about the origin.','A rotation of 90° clockwise about the origin.','A rotation of 180° about the origin.',R`A reflection in the $y$-axis.`,R`A reflection in the line $y=-x$`],a:0,
+ e:R`<p>跟踪一个点:$(1,0)$ 先不动,再变成 $(0,1)$;$(0,1)$ 先变 $(0,-1)$,再变 $(-1,0)$。这是逆时针转 90°。</p><p>陷阱:顺序反过来就是顺时针。两次反射一定是旋转,可以直接排除那两个反射的选项。</p>`},
+{t:'M5.5',g:'几何',n:'用 x 表示角',q:R`<p>In triangle $ABC$, $AB=AC$.</p><p>$D$ is the point on $AC$ such that $BD=BC$.</p><div class="fig">${F.isoD}<span class="dim">[diagram not to scale]</span></div><p>Angle $BAC=x°$</p><p>What is the size of angle $ABD$, in degrees, in terms of $x$?</p>`,
+ o:[R`$x$`,R`$90-\dfrac{3x}2$`,R`$90-x$`,R`$90-\dfrac x2$`,R`$180-2x$`,R`$180-3x$`],a:1,
+ e:R`<p>底角 $ABC=ACB=90-\dfrac x2$。$BD=BC$,所以角 $BDC=ACB$,角 $DBC=180-2\left(90-\dfrac x2\right)=x$。</p><p>角 $ABD=90-\dfrac x2-x=90-\dfrac{3x}2$。</p><p>陷阱:$90-\frac x2$ 是整个底角,还要减去角 $DBC$。</p>`},
+{t:'M5.15',g:'几何',n:'圆柱体积的百分比变化',q:R`<p>The radius of a cylinder is increased by 50% and its height is decreased by 40%.</p><p>What is the resulting percentage change in the volume of the cylinder?</p>`,
+ o:['35% decrease','10% decrease','10% increase','25% increase','35% increase','135% increase'],a:4,
+ e:R`<p>$V=\pi r^2h$:$1.5^2\times0.6=2.25\times0.6=1.35$,增加 35%。</p><p>陷阱:10% 是直接 $50-40$,或者忘了半径要平方($1.5\times0.6=0.9$);135% 是新体积占原来的百分比,不是变化。</p>`},
+{t:'M5.10',g:'几何',n:'线段上的分点',q:R`<p>$A$ is the point $(-2,\,7)$ and $B$ is the point $(6,\,-5)$.</p><p>The point $P$ lies on the line segment $AB$ such that $AP:PB=1:3$</p><p>What are the coordinates of $P$?</p>`,
+ o:[R`$(0,\,4)$`,R`$(0,\,10)$`,R`$\left(\frac23,\,3\right)$`,R`$(2,\,1)$`,R`$(4,\,-2)$`,R`$(-4,\,10)$`],a:0,
+ e:R`<p>$AP$ 是全长的 $\dfrac14$。从 $A$ 到 $B$ 是 $(8,\,-12)$,走 $\frac14$:$(2,\,-3)$。$P=(-2+2,\,7-3)=(0,\,4)$。</p><p>陷阱:$1:3$ 是一共 4 份,不是 $\frac13$;$(4,-2)$ 是从 $B$ 那边数的。</p>`},
+{t:'M4.11',g:'代数',n:'从图像看系数的正负',q:R`<p>The diagram shows the graph of $y=x^2+bx+c$, where $b$ and $c$ are constants.</p><div class="fig">${F.signs}<span class="dim">[diagram not to scale]</span></div><p>Which row describes $b$ and $c$?</p>`+two([R`$b$`,R`$c$`],[['positive','positive'],['positive','negative'],['zero','negative'],['negative','positive'],['negative','negative']]),
+ o:['A','B','C','D','E'],a:4,
+ e:R`<p>$c$ 是图像和 $y$ 轴的交点,在 $x$ 轴下方,所以 $c<0$。对称轴 $x=-\dfrac b2$ 在 $y$ 轴右边,所以 $b<0$。</p><p>陷阱:对称轴在右边对应 $b$ 是负的,不是正的。</p>`},
+
+{t:'M4.8',g:'代数',n:'一定是 4 的倍数',q:R`<p>$n$ is an odd integer.</p><p>Which one of the following is always a multiple of 4?</p>`,
+ o:[R`$n^2+1$`,R`$n^2+n$`,R`$2n+4$`,R`$4n+2$`,R`$(n+1)^2$`,R`$(n+2)^2$`],a:4,
+ e:R`<p>$n$ 是奇数,$n+1$ 是偶数,偶数的平方一定是 4 的倍数。</p><p>快速排除:代 $n=1$ 得 2、2、6、6、4、9,只剩 $(n+1)^2$。</p>`},
+{t:'M6.3',g:'统计',n:'每个数都变了以后',q:R`<p>A list of numbers has mean $m$ and range $r$.</p><p>Each number in the list is multiplied by 3 and then 2 is added to it.</p><p>What are the mean and the range of the new list?</p>`+two(['mean','range'],[[R`$3m$`,R`$3r$`],[R`$3m+2$`,R`$r$`],[R`$3m+2$`,R`$3r$`],[R`$3m+2$`,R`$3r+2$`],[R`$3m+6$`,R`$3r$`]]),
+ o:['A','B','C','D','E'],a:2,
+ e:R`<p>平均数跟着每个数一起变:$3m+2$。极差是最大减最小,加的 2 抵消了,只剩乘 3:$3r$。</p><p>陷阱:加上同一个数不会改变极差。用 1、2、3 试:变成 5、8、11,平均 8,极差 6。</p>`},
+{t:'M7.7',g:'概率',n:'由概率倒推个数',q:R`<p>A bag contains $n$ counters. 4 of the counters are red.</p><p>Two counters are taken from the bag at random, without replacement.</p><p>The probability that both counters are red is $\dfrac2{15}$</p><p>What is the value of $n\;$?</p>`,
+ o:['9','10','11','15','30'],a:1,
+ e:R`<p>$\dfrac4n\times\dfrac3{n-1}=\dfrac2{15}$,$n(n-1)=90$,$n=10$。</p><p>陷阱:9 是 $n-1$。不用解二次方程,找两个相邻整数相乘等于 90 就行。</p>`},
+{t:'M3.9',g:'比与比例',n:'从表格找反比关系',q:R`<p>$y$ is inversely proportional to $x^n$, where $n$ is a positive integer.</p><p>The table shows some values of $x$ and $y$.</p><table><tr><th>$x$</th><td>2</td><td>4</td><td>$p$</td></tr><tr><th>$y$</th><td>18</td><td>4.5</td><td>8</td></tr></table><p>Given that $p$ is positive, what is the value of $p\;$?</p>`,
+ o:['2.5',R`$\sqrt[3]{18}$`,'3','3.5','4.5','9'],a:2,
+ e:R`<p>$x$ 乘 2,$y$ 除以 4,所以 $n=2$,$y=\dfrac{72}{x^2}$。$8=\dfrac{72}{p^2}$,$p=3$。</p><p>陷阱:4.5 是按 $n=1$ 算的;9 是 $p^2$。</p>`},
+{t:'M5.15',g:'几何',n:'同体积的球和圆柱',q:R`<p>A sphere and a cylinder both have radius $r$. They have the same volume.</p><p>What is the ratio of the curved surface area of the cylinder to the surface area of the sphere?</p><p>(A sphere has volume $\frac43\pi r^3$ and surface area $4\pi r^2$.)</p>`,
+ o:['1 : 2','2 : 3','1 : 1','7 : 6','3 : 2','4 : 3'],a:1,
+ e:R`<p>$\pi r^2h=\frac43\pi r^3$,$h=\frac43r$。圆柱侧面积 $2\pi rh=\frac83\pi r^2$。比是 $\frac83:4=2:3$。</p><p>陷阱:7 : 6 把两个底面也算进去了;3 : 2 是写反了。</p>`},
+{t:'M2.14',g:'数',n:'估算',q:R`<p>Which of the following is the best estimate of</p><div class="eq">$\dfrac{0.0497\times8.1^2}{\sqrt{0.0399}}\;$?</div>`,
+ o:['1.6','3.2','16','32','160','320'],a:2,
+ e:R`<p>$\dfrac{0.05\times64}{\sqrt{0.04}}=\dfrac{3.2}{0.2}=16$。</p><p>陷阱:$\sqrt{0.04}=0.2$,不是 0.02(会得到 160);除以 0.2 是乘 5。</p>`},
+
+{t:'M2.7',g:'数',n:'大幂比大小',q:R`<p>Which of the following lists the numbers $2^{36}$, $3^{24}$ and $5^{12}$ in order of size, starting with the smallest?</p>`,
+ o:[R`$2^{36},\;3^{24},\;5^{12}$`,R`$2^{36},\;5^{12},\;3^{24}$`,R`$3^{24},\;2^{36},\;5^{12}$`,R`$3^{24},\;5^{12},\;2^{36}$`,R`$5^{12},\;2^{36},\;3^{24}$`,R`$5^{12},\;3^{24},\;2^{36}$`],a:4,
+ e:R`<p>都写成 12 次方:$2^{36}=8^{12}$,$3^{24}=9^{12}$,$5^{12}$。因为 $5<8<9$,顺序是 $5^{12},\,2^{36},\,3^{24}$。</p><p>指数不同没法直接比,先化成同一个指数。</p>`},
+{t:'M4.13',g:'代数',n:'水深随时间的变化',q:R`<p>An empty container is a hollow cone with its vertex at the bottom.</p><p>Water is poured into the container at a constant rate until it is full.</p><p>Which statement describes the graph of the depth of the water against time?</p>`,
+ o:['It is a straight line through the origin.','It rises, and gets less and less steep.','It rises, and gets steeper and steeper.','It gets steeper at first, then less steep.','It gets less steep at first, then steeper.'],a:1,
+ e:R`<p>越往上水面越大,同样多的水让深度增加得越来越少,所以曲线一直上升,但越来越平。</p><p>陷阱:注水速度不变,指的是体积,不是深度。</p>`},
+{t:'M5.13',g:'几何',n:'互为反向的方位角',q:R`<p>The bearing of $B$ from $A$ is less than 180°.</p><p>The bearing of $A$ from $B$ is 4 times the bearing of $B$ from $A$.</p><p>What is the bearing of $B$ from $A$?</p>`,
+ o:['036°','045°','060°','072°','090°','120°'],a:2,
+ e:R`<p>设 $B$ 从 $A$ 看是 $x$,反过来是 $x+180$。$x+180=4x$,$x=60$,写成 060°。</p><p>陷阱:036° 用了 $x+4x=180$。反向方位角相差 180°,不是加起来等于 180°。</p>`},
+{t:'M4.8',g:'代数',n:'恒等式求一对值',q:R`<p>$(2x+a)(x-3)\equiv2x^2+bx-12$</p><p>What are the values of $a$ and $b\;$?</p>`,
+ o:[R`$a=-4,\;\;b=-10$`,R`$a=-4,\;\;b=2$`,R`$a=-4,\;\;b=-2$`,R`$a=4,\;\;b=-10$`,R`$a=4,\;\;b=-2$`,R`$a=4,\;\;b=2$`,R`$a=4,\;\;b=10$`],a:4,
+ e:R`<p>常数项:$-3a=-12$,$a=4$。$x$ 的系数:$-6+a=-2$,$b=-2$。</p><p>陷阱:$x$ 项有两个来源,$2x\times(-3)$ 和 $a\times x$。</p>`},
+{t:'M7.2',g:'概率',n:'摊位能赚多少',q:R`<p>At a fair, a player pays £1 to roll two fair six-sided dice once.</p><p>If the total is 10 or more, the player is given £5. Otherwise the player is given nothing.</p><p>What result should the owner of the game expect from 180 plays?</p>`,
+ o:['A loss of £30','No profit and no loss','A profit of £30','A profit of £55','A profit of £150'],a:2,
+ e:R`<p>总数 10、11、12 分别有 3、2、1 种,概率 $\dfrac6{36}=\dfrac16$。180 次里预计付出 $30\times5=150$,收入 180,赚 30 镑。</p><p>陷阱:150 是付出去的钱;55 是漏了顺序,只数了 5 种。</p>`},
+{t:'M5.16',g:'几何',n:'圆、正方形、圆',q:R`<p>A square is drawn inside a circle so that its four vertices lie on the circle.</p><p>A smaller circle is drawn inside the square so that it touches all four sides.</p><div class="fig">${F.nest}</div><p>What is the ratio of the area of the smaller circle to the area of the larger circle?</p>`,
+ o:['1 : 2','1 : 4',R`$1:2\sqrt2$`,R`$2:\pi$`,R`$1:\sqrt2$`,R`$\pi:4$`],a:0,
+ e:R`<p>设小圆半径 1,正方形边长 2,对角线 $2\sqrt2$,大圆半径 $\sqrt2$。面积比 $1^2:(\sqrt2)^2=1:2$。</p><p>陷阱:$1:\sqrt2$ 是半径比,面积要平方。</p>`},
+
+{t:'M6.3',g:'统计',n:'五个整数的最大极差',q:R`<p>A list of five positive integers has a mode of 3, a median of 5 and a mean of 6.</p><p>The list has only one mode.</p><p>What is the greatest possible value of the range?</p>`,
+ o:['7','8','9','10','11','12'],a:3,
+ e:R`<p>从小到大是 3, 3, 5, $a$, $b$,总和 30,$a+b=19$。要让 $b$ 最大,$a$ 要最小,但 $a$ 不能是 5(否则有两个众数),所以 $a=6$,$b=13$,极差 10。</p><p>陷阱:取 $a=5$ 会得到 11,但那样 5 也出现两次。</p>`},
+{t:'M4.17',g:'代数',n:'同时满足两个不等式',q:R`<p>Find the complete set of values of $x$ that satisfy both of these inequalities:</p><div class="eq">$3-2x<9$</div><div class="eq">$x^2\le16$</div>`,
+ o:[R`$x>-3$`,R`$x\le4$`,R`$-4\le x<-3$`,R`$-4\le x\le4$`,R`$-3<x\le4$`,R`$x<-3$ or $x\ge4$`],a:4,
+ e:R`<p>第一个:$-2x<6$,除以负数要变向,$x>-3$。第二个:$-4\le x\le4$。同时满足:$-3<x\le4$。</p><p>陷阱:忘了变向会选 $-4\le x<-3$;$x^2\le16$ 不只是 $x\le4$。</p>`},
+{t:'M4.3',g:'比与比例',n:'公式里两个量一起变',q:R`<p>The variables $F$, $k$, $m$ and $d$ are connected by the equation $F=\dfrac{km}{d^2}$</p><p>The following changes are made:</p><p>$m$ is increased by 44%</p><p>$d$ is increased by 20%</p><p>$k$ remains the same.</p><p>What is the resulting percentage change in $F\;$?</p>`,
+ o:['20% decrease','No change','4% increase','20% increase','24% increase','44% increase'],a:1,
+ e:R`<p>$\dfrac{1.44}{1.2^2}=\dfrac{1.44}{1.44}=1$,没有变化。</p><p>陷阱:20% increase 忘了 $d$ 要平方;24% 和 4% 是直接加减百分比。</p>`},
+{t:'M4.2',g:'代数',n:'化成 2 的幂',q:R`<p>Which one of the following expressions is equivalent to</p><div class="eq">$\dfrac{8^{x+1}\times4^{2-x}}{2^{x-3}}\;$?</div>`,
+ o:[R`$2^{0}$`,R`$2^{4}$`,R`$2^{10}$`,R`$2^{2x+4}$`,R`$2^{2x+10}$`,R`$2^{6-x}$`],a:2,
+ e:R`<p>指数:$3(x+1)+2(2-x)-(x-3)=3x+3+4-2x-x+3=10$,所以是 $2^{10}$。</p><p>陷阱:减去 $(x-3)$ 时,$-3$ 要变成 $+3$,否则会得到 $2^4$。</p>`},
+{t:'M5.3',g:'几何',n:'判断四边形的形状',q:R`<p>The vertices of the quadrilateral $ABCD$ are $A(1,\,2)$, $B(4,\,6)$, $C(8,\,3)$ and $D(5,\,-1)$.</p><p>Which one of the following is the best description of $ABCD$?</p>`,
+ o:['a kite that is not a rhombus','a parallelogram that is not a rectangle or a rhombus','a rectangle that is not a square','a rhombus that is not a square','a square','a trapezium that is not a parallelogram'],a:4,
+ e:R`<p>$\overrightarrow{AB}=(3,4)$,$\overrightarrow{BC}=(4,-3)$,$\overrightarrow{DC}=(3,4)$。$AB$ 平行且等于 $DC$,是平行四边形;$AB=BC=5$;斜率 $\frac43\times\left(-\frac34\right)=-1$,互相垂直。所以是正方形。</p><p>陷阱:只查边长会停在菱形,还要查直角。</p>`},
+{t:'M3.5',g:'比与比例',n:'哪一包最划算',q:R`<p>A shop sells the same rice in five different packs.</p><table><tr><th>pack</th><th>mass</th><th>price</th></tr><tr><td>P</td><td>400 g</td><td>£1.80</td></tr><tr><td>Q</td><td>650 g</td><td>£2.86</td></tr><tr><td>R</td><td>750 g</td><td>£3.45</td></tr><tr><td>S</td><td>1.2 kg</td><td>£5.16</td></tr><tr><td>T</td><td>1.5 kg</td><td>£6.60</td></tr></table><p>Which pack has the lowest price per kilogram?</p>`,
+ o:['P','Q','R','S','T'],a:3,
+ e:R`<p>每 100 g 的价格(便士):P 45,Q 44,R 46,S 43,T 44。S 最便宜。</p><p>全部换成每 100 g,数字小,心算快。陷阱:最大包装不一定最划算。</p>`},
 );
 // What each diagram shows, in words, for the text export (keys are QS indexes)
 const FIG = {
@@ -627,8 +730,18 @@ const FIG = {
  118: 'A cone standing on its base with the small cone at the top cut off by a plane parallel to the base; the removed part is dashed.',
  121: 'Triangle ABC with D on AB, E on AC and DE parallel to BC.',
  131: 'A shaded square divided into a 3 by 3 grid with the middle square removed, labelled stage 1.',
+ 143: 'Triangle ABC with AB = AC and D on AC. BD is drawn, and BD = BC.',
+ 146: 'A U-shaped parabola. It crosses the x-axis at one negative value and one positive value, and the positive one is further from the origin. Its lowest point is to the right of the y-axis and below the x-axis.',
+ 158: 'A circle with a square inside it whose corners lie on the circle, and a smaller circle inside the square touching all four sides.',
 };
-const PAPERS = [0, 1, 2, 3, 4].map(p => QS.map((q, i) => i).slice(p * 27, p * 27 + 27));
+// Questions are never moved or removed in QS: saved attempts point to them by index
+const PAPERS = [
+  [0, 4, 6, 139, 8, 1, 138, 12, 3, 13, 135, 17, 9, 11, 140, 14, 7, 20, 24, 19, 18, 136, 16, 137, 23, 21, 25],
+  [28, 32, 144, 29, 34, 31, 146, 33, 36, 145, 39, 41, 44, 35, 46, 37, 47, 48, 40, 142, 53, 50, 143, 43, 141, 45, 52],
+  [58, 57, 59, 150, 66, 55, 56, 148, 63, 65, 61, 68, 70, 152, 71, 147, 69, 64, 72, 149, 80, 75, 74, 78, 79, 77, 151],
+  [83, 85, 158, 81, 86, 156, 82, 91, 153, 88, 98, 84, 93, 94, 89, 103, 95, 157, 97, 155, 99, 101, 154, 102, 104, 105, 107],
+  [110, 111, 162, 118, 120, 113, 160, 109, 119, 125, 112, 116, 115, 163, 124, 126, 128, 159, 123, 132, 164, 133, 127, 131, 161, 129, 130],
+];
 </script>
 <script>
 {
@@ -639,7 +752,7 @@ const math = s => s.split(/(\$[^$]+\$)/).map(p => p[0] !== '$' || p.length < 3 ?
 // past: S is an attempt opened from the history, so it is only read
 let S = null, tick = 0, P = 0, past = false;
 const key = () => P ? KEY + '-p' + (P + 1) : KEY;
-const load = () => { S = null; past = false; try { S = JSON.parse(localStorage.getItem(key())); } catch (e) {} if (!S?.ids?.every(i => PAPERS[P].includes(i))) S = null; };
+const load = () => { S = null; past = false; try { S = JSON.parse(localStorage.getItem(key())); } catch (e) {} if (!S?.ids?.every(i => QS[i])) S = null; };
 const save = () => { if (past) return; try { S ? localStorage.setItem(key(), JSON.stringify(S)) : localStorage.removeItem(key()); } catch (e) {} };
 const show = id => { for (const s of ['start', 'exam', 'result']) $(s).hidden = s !== id; scrollTo(0, 0); };
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -749,7 +862,7 @@ try { paint(localStorage.getItem(KEY + '-scheme')); } catch (e) {}
 // Kept in this browser and, when the page can reach it, in the artifact's database (attempts/<id>).
 const LOG = {}, sent = {}, LK = KEY + '-log', bare = o => JSON.parse(JSON.stringify(o));
 let DB = null, live = false, where = 'wait', failed = false, queue = Promise.resolve();
-const good = r => PAPERS[r?.paper] && r.done > 0 && r.pick && Array.isArray(r.ids) && r.ids.every(i => PAPERS[r.paper].includes(i));
+const good = r => PAPERS[r?.paper] && r.done > 0 && r.pick && Array.isArray(r.ids) && r.ids.every(i => QS[i]);
 const add = (id, r) => { if (good(r) && !((LOG[id]?.redos?.length || 0) > (r.redos?.length || 0))) LOG[id] = r; };
 const redone = id => LOG[id].redos?.length || 0;
 const keepLocal = () => { try { localStorage.setItem(LK, JSON.stringify(LOG)); } catch (e) {} };

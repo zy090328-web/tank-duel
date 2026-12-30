@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESAT Maths 1 模考</title>
-<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: five papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic, time spent on each question and worked solutions in Chinese, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: five papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic, time spent on each question and worked solutions in Chinese, a saved history of finished attempts, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -24,6 +24,9 @@ h2{font-size:24px;line-height:1.2;margin:0 0 14px}
 .go{background:var(--flag);color:#111;font-weight:600;padding:12px 24px}
 .pick{gap:0;margin-top:24px}.pick button{border:2px solid #fff;padding:8px 22px}.pick button+button{border-left:0}.pick [aria-checked=true]{background:#fff;color:#1d5c9c;font-weight:600}
 table{border-collapse:collapse}#paper table{margin-bottom:19px}th,td{border:1px solid currentColor;padding:4px 20px;text-align:center}th{font-weight:400;font-style:italic}
+.pick small{display:block;font-size:13px;line-height:1.3;font-weight:400}
+.rec{display:grid;grid-template-columns:8.5em 4.5em 5em minmax(0,1fr) auto;gap:2px 14px;align-items:center;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}.rec b,.rec span{font-variant-numeric:tabular-nums}.rec u{color:var(--acc);text-underline-offset:3px}
+@media(max-width:600px){.rec{grid-template-columns:4.5em 4.5em minmax(0,1fr) auto}.rec .when{grid-column:1/4}.rec u{grid-area:1/4/3/5}}
 .alt{border:2px solid currentColor;padding:10px 22px}
 ul{padding-left:1.2em;margin:0}li{margin:6px 0}
 /* Exam screen: sizes and colours measured from the official sample screens */
@@ -91,7 +94,8 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
     <div class="facts"><span><b>27</b>道单选题</span><span><b>40</b>分钟</span><span><b>0</b>倒扣分</span></div>
     <div class="row"><button class="go" id="resume" hidden>继续上次</button><button class="go" id="timed">开始模考</button><button class="alt" id="free">练习模式</button></div>
   </div></div>
-  <div class="band"><div class="in">
+  <div class="band"><div class="in"><h2>做题记录</h2><div id="log"></div><p class="dim" id="where" role="status"></p></div></div>
+  <div class="band" style="padding-top:0"><div class="in">
     <h2>开始之前</h2>
     <ul>
       <li>准备好草稿纸和笔。不能用计算器,也没有公式表。</li>
@@ -99,7 +103,8 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
       <li>答错不扣分,所以每题都要选一个。</li>
       <li>模考模式:交卷后看答案。练习模式:不计时,每题可以点 Explain Answer。</li>
       <li>右上角的时间和题号点一下可以隐藏,Color Scheme 可以换背景颜色。</li>
-      <li>作答会存在这台设备上,中途关掉可以接着做。模考的计时不会暂停,离开的时间算在当时那一题上。</li>
+      <li>交卷后,成绩和作答会自动记到「做题记录」,重考不会盖掉旧的。</li>
+      <li>没做完的存在这台设备上,中途关掉可以接着做。模考的计时不会暂停,离开的时间算在当时那一题上。</li>
       <li>每题用时会自动记录,考试时不显示,交卷后在成绩页看。</li>
     </ul>
     <p class="dim">题目全部原创,按 UAT-UK 公布的 ESAT Mathematics 1 考纲编写,不是官方试题。考试画面仿照官方样题的布局,本页与 UAT-UK 和 Pearson VUE 无关。</p>
@@ -631,16 +636,17 @@ const $ = id => document.getElementById(id), KEY = 'esat-m1-mock-1', MIN = 40;
 const math = s => s.split(/(\$[^$]+\$)/).map(p => p[0] !== '$' || p.length < 3 ? p : window.katex ? katex.renderToString(p.slice(1, -1), {throwOnError: false}).replace(/mathnormal("[^>]*>π<)/g, 'mathnormal up$1') : p.slice(1, -1)).join('');
 // S: mode timed/free, ids asked, picks by question, flags, times
 // P: chosen paper; each paper keeps its own saved attempt
-let S = null, tick = 0, P = 0;
+// past: S is an attempt opened from the history, so it is only read
+let S = null, tick = 0, P = 0, past = false;
 const key = () => P ? KEY + '-p' + (P + 1) : KEY;
-const load = () => { S = null; try { S = JSON.parse(localStorage.getItem(key())); } catch (e) {} if (!S?.ids?.every(i => PAPERS[P].includes(i))) S = null; };
-const save = () => { try { S ? localStorage.setItem(key(), JSON.stringify(S)) : localStorage.removeItem(key()); } catch (e) {} };
+const load = () => { S = null; past = false; try { S = JSON.parse(localStorage.getItem(key())); } catch (e) {} if (!S?.ids?.every(i => PAPERS[P].includes(i))) S = null; };
+const save = () => { if (past) return; try { S ? localStorage.setItem(key(), JSON.stringify(S)) : localStorage.removeItem(key()); } catch (e) {} };
 const show = id => { for (const s of ['start', 'exam', 'result']) $(s).hidden = s !== id; scrollTo(0, 0); };
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const cur = () => S.ids[S.at], left = () => S.ids.filter(i => S.pick[i] == null).length;
 
 function begin(mode, ids, base) {
-  seq = null;
+  seq = null; past = false;
   S = {base, mode, ids, at: 0, pick: {}, flag: {}, open: {}, t0: Date.now(), end: mode === 'timed' ? Date.now() + MIN * 6e4 : 0, done: 0, used: {}, first: {}, on: Date.now()};
   save(); run();
 }
@@ -739,9 +745,49 @@ $('scheme').innerHTML = '<option value="" selected disabled hidden>Color Scheme<
 const paint = k => { const [b, c] = SCH[k] || SCH['Black on White']; Object.assign($('paper').style, {background: b, color: c, colorScheme: c === '#000' ? 'light' : 'dark'}); };
 $('scheme').onchange = e => { paint(e.target.value); try { localStorage.setItem(KEY + '-scheme', e.target.value); } catch (e) {} e.target.selectedIndex = 0; };
 try { paint(localStorage.getItem(KEY + '-scheme')); } catch (e) {}
+// History: every finished attempt, one record each. redos: later goes at its wrong questions.
+// Kept in this browser and, when the page can reach it, in the artifact's database (attempts/<id>).
+const LOG = {}, sent = {}, LK = KEY + '-log', bare = o => JSON.parse(JSON.stringify(o));
+let DB = null, live = false, where = 'wait', failed = false, queue = Promise.resolve();
+const good = r => PAPERS[r?.paper] && r.done > 0 && r.pick && Array.isArray(r.ids) && r.ids.every(i => PAPERS[r.paper].includes(i));
+const add = (id, r) => { if (good(r) && !((LOG[id]?.redos?.length || 0) > (r.redos?.length || 0))) LOG[id] = r; };
+const redone = id => LOG[id].redos?.length || 0;
+const keepLocal = () => { try { localStorage.setItem(LK, JSON.stringify(LOG)); } catch (e) {} };
+function keep(s, paper) {
+  const {base, ...me} = s, A = base || me;
+  if (base && !base.redos?.some(r => r.t0 === me.t0)) (base.redos ||= []).push(bare({ids: me.ids, pick: me.pick, used: me.used, seen: me.seen, t0: me.t0, done: me.done}));
+  if (!Object.keys(A.pick).length) return;
+  const id = `p${paper + 1}-${A.t0}`;
+  add(id, bare({...A, paper, open: {}})); keepLocal(); send(id);
+}
+function send(id) {
+  if (!live || sent[id] === redone(id)) return;
+  const put = () => DB.doc('attempts/' + id).set(bare(LOG[id])), n = redone(id);
+  queue = queue.then(put).catch(e => { if (e?.code !== 'unavailable') throw e; return new Promise(y => setTimeout(y, 800 + Math.random() * 800)).then(put); })
+    .then(() => { sent[id] = n; failed = false; }, () => { failed = true; }).then(drawLog);
+}
+async function cloud() {
+  const slow = setTimeout(() => { where = 'late'; drawLog(); }, 10000);
+  try { DB = await window.claude?.use?.('db'); } catch (e) {}
+  if (!DB) { clearTimeout(slow); where = 'local'; return drawLog(); }
+  DB.collection('attempts').onSnapshot(q => {
+    for (const d of q.docs) { add(d.id, bare(d.data())); if (!q.metadata.fromCache && !d.metadata.hasPendingWrites) sent[d.id] = d.data().redos?.length || 0; }
+    if (!q.metadata.fromCache) { clearTimeout(slow); where = 'cloud'; if (!live) { live = true; Object.keys(LOG).forEach(send); } }
+    keepLocal(); drawLog();
+  }, () => { clearTimeout(slow); live = false; where = 'local'; drawLog(); });
+}
+const hits = A => A.ids.filter(i => A.pick[i] === QS[i].a).length;
+function drawLog() {
+  const L = Object.entries(LOG).sort((a, b) => b[1].done - a[1].done), two = n => String(n).padStart(2, '0');
+  $('log').innerHTML = L.map(([id, A]) => { const d = new Date(A.done), R = A.redos?.at(-1);
+    return `<button class="rec" data-id="${id}"><span class="when">${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}</span><span>第 ${A.paper + 1} 套</span><b>${hits(A)} / ${A.ids.length}</b><span class="dim">${A.end ? '用时 ' + mmss(A.done - A.t0) : '练习模式'}${R ? `,重做对 ${hits(R)} / ${R.ids.length}` : ''}</span><u>查看</u></button>`; }).join('') || '<p>还没有记录。交卷后会自动记在这里。</p>';
+  $('where').textContent = {wait: '', cloud: L.length ? '记录存在你的 Claude 账号里,换设备也能看。' : '', local: '现在只存在这台设备的浏览器里。', late: '暂时连不上你的账号,先存在这台设备上,下次打开时再补传。'}[where !== 'cloud' ? where : Object.keys(LOG).every(id => sent[id] === redone(id)) ? 'cloud' : failed ? 'late' : 'wait'];
+  [...$('papers').children].forEach((b, p) => { const A = L.find(x => x[1].paper === p)?.[1]; b.innerHTML = `第 ${p + 1} 套<small>${A ? `上次 ${hits(A)}/${A.ids.length}` : '没做过'}</small>`; });
+}
+$('log').onclick = e => { const id = e.target.closest('button')?.dataset.id; if (!LOG[id]) return; clearInterval(tick); S = bare(LOG[id]); P = S.paper; past = true; seq = null; tab = 'All'; result(); };
 function finish() {
   clearInterval(tick); if ($('dlg').open) $('dlg').close();
-  lap(); S.done = S.end ? Math.min(Date.now(), S.end) : Date.now(); save(); tab = 'All'; items();
+  lap(); S.done = S.end ? Math.min(Date.now(), S.end) : Date.now(); keep(S, P); save(); tab = 'All'; items();
 }
 // time on one question of attempt A; null when A was taken before times were recorded
 const spent = (A, i) => !A.used ? null : !A.seen?.[i] ? '没打开' : mmss(Math.round((A.used[i] || 0) / 1000) * 1000);
@@ -755,7 +801,7 @@ function report(wrong) {
   const A = S.base || S, L = k => String.fromCharCode(65 + k), right = i => A.pick[i] === QS[i].a, no = f => A.ids.map((i, k) => f(i) ? k + 1 : 0).filter(Boolean).join(', ') || '无';
   return [`# ESAT Maths 1 模考 第 ${P + 1} 套:${wrong ? '我的错题' : '我的作答'}`,
     `${wrong ? '下面只有我答错和没答的题。' : ''}请根据下面的记录分析我每道错题可能的错因、薄弱考点${A.used ? '和时间分配' : ''},并给出复习建议。题目是原创练习题,不是官方真题。数学式用 LaTeX 书写。`,
-    [`- 模式:${A.end ? `计时模考,限时 40 分钟,用时 ${mmss(A.done - A.t0)}` : '练习模式,不计时'}`, `- 得分:${A.ids.filter(right).length} / ${A.ids.length}`,
+    [`- 日期:${new Date(A.done).toLocaleDateString('sv')}`, `- 模式:${A.end ? `计时模考,限时 40 分钟,用时 ${mmss(A.done - A.t0)}` : '练习模式,不计时'}`, `- 得分:${A.ids.filter(right).length} / ${A.ids.length}`,
       `- 答错:${no(i => A.pick[i] != null && !right(i))}`, `- 未答:${no(i => A.pick[i] == null)}`, `- 标记过:${no(i => A.flag[i])}`,
       ...(!A.used ? ['- 每题用时:这次考试没有记录'] : [`- 每题用时:${A.ids.map((i, k) => `第 ${k + 1} 题 ${spent(A, i)}`).join(',')}`,
         `- 超过 1:30 的题(从慢到快):${slow(A).join(',') || '无'}`,
@@ -763,7 +809,7 @@ function report(wrong) {
     ...A.ids.map((i, k) => { const q = QS[i], p = A.pick[i]; if (wrong && right(i)) return '';
       return [`## 第 ${k + 1} 题 [${q.g}:${q.n},考纲 ${q.t}]`, plain(q.q, i), q.o.map((o, j) => `${L(j)}. ${plain(o, i)}`).join('\n'),
         `我的选择:${p == null ? '未答' : L(p)}\n正确答案:${L(q.a)}\n结果:${p == null ? '未答' : right(i) ? '正确' : '错误'}${A.used ? `\n用时:${spent(A, i)}` : ''}`
-        + (S.base && S.ids.includes(i) && S.pick[i] != null ? `\n之后重做选了:${L(S.pick[i])}(${S.pick[i] === q.a ? '正确' : '错误'}${S.used ? `,用时 ${spent(S, i)}` : ''})` : '')].join('\n\n'); }).filter(Boolean)].join('\n\n');
+        + (A.redos || []).filter(R => R.pick[i] != null).map(R => `\n之后重做选了:${L(R.pick[i])}(${R.pick[i] === q.a ? '正确' : '错误'}${R.used ? `,用时 ${spent(R, i)}` : ''})`).join('')].join('\n\n'); }).filter(Boolean)].join('\n\n');
 }
 function result() {
   show('result');
@@ -774,7 +820,9 @@ function result() {
   $('copyw').hidden = !bad; $('copyw').textContent = `复制错题(${bad} 题)`; $('out').value = report(bad > 0); $('copied').textContent = '';
   const sl = slow(S);
   $('pace').textContent = !S.used ? '这次作答时页面还没有计时功能,所以没有每题用时。' : (sl.length ? `超过 1:30 的有 ${sl.length} 题:${sl.join(',')}。` : '没有超过 1:30 的题。') + '每题的用时在下面「逐题解析」里。';
-  $('again').hidden = n === S.ids.length;
+  let busy = false; if (past) try { const o = JSON.parse(localStorage.getItem(key())); busy = o && !o.done; } catch (e) {}
+  $('again').hidden = n === S.ids.length || busy;
+  if (busy && n < S.ids.length) $('line').textContent += `第 ${P + 1} 套还有一次没做完,做完那次才能重做这里的错题。`;
   for (const i of S.ids) { const g = by[QS[i].g] ||= [0, 0]; g[1]++; if (right(i)) g[0]++; }
   $('topics').innerHTML = Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([g, [a, b]]) => `<div class="topic"><span>${g}</span><div class="track"><div style="width:${a / b * 100}%"></div></div><span>${a}/${b}</span></div>`).join('');
   $('list').innerHTML = S.ids.map((i, k) => { const q = QS[i], r = right(i), w = S.pick[i] == null ? '未答' : r ? '正确' : '错误';
@@ -785,6 +833,7 @@ $('free').onclick = () => begin('free', PAPERS[P]);
 $('resume').onclick = run;
 // a redo keeps the full attempt in base, so the export still covers the whole paper
 $('again').onclick = () => { const {base, ...me} = S; begin('free', S.ids.filter(i => S.pick[i] !== QS[i].a), base || me); };
+$('home').onclick = () => { if (past) load(); home(); };
 $('copyw').onclick = () => copy(true);
 $('copy').onclick = () => copy(false);
 async function copy(wrong) {
@@ -797,14 +846,17 @@ async function copy(wrong) {
   }
 }
 addEventListener('visibilitychange', () => { if (S && !S.done && !$('exam').hidden) { lap(); save(); } });
-$('home').onclick = home;
 $('papers').onclick = e => { const b = e.target.closest('button'); if (b) { P = +b.dataset.p; try { localStorage.setItem(KEY + '-last', P); } catch (e) {} load(); home(); } };
-function home() { for (const b of $('papers').children) b.setAttribute('aria-checked', +b.dataset.p === P); $('resume').hidden = !S; if (S) $('resume').textContent = S.done ? '看上次成绩' : '继续上次'; $('timed').className = $('resume').hidden ? 'go' : 'alt'; show('start'); }
+function home() { drawLog(); for (const b of $('papers').children) b.setAttribute('aria-checked', +b.dataset.p === P); $('resume').hidden = !S; if (S) $('resume').textContent = S.done ? '看上次成绩' : '继续上次'; $('timed').className = $('resume').hidden ? 'go' : 'alt'; show('start'); }
 // the underlined letters work with Alt, as in the official test
 addEventListener('keydown', e => { if (!e.altKey || $('exam').hidden || $('dlg').open) return; const b = $({KeyE: 'end', KeyP: 'prev', KeyV: 'nav', KeyN: 'next', KeyF: 'flag', KeyX: 'explain', KeyR: 'ins', KeyA: 'all'}[e.code]); if (b && b.offsetParent && b.style.visibility !== 'hidden') { e.preventDefault(); b.click(); } });
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({S, P, on: !$('exam').hidden || !$('result').hidden}));
-const boot = d => { try { P = d?.P ?? (d?.S ? 0 : +localStorage.getItem(KEY + '-last')); } catch (e) {} if (!PAPERS[P]) P = 0; load(); if (d?.S) S = d.S; d?.on && S ? run() : home(); };
+hot?.snapshot?.(() => ({S, P, past, on: !$('exam').hidden || !$('result').hidden}));
+const boot = d => { try { P = d?.P ?? (d?.S ? 0 : +localStorage.getItem(KEY + '-last')); } catch (e) {} if (!PAPERS[P]) P = 0; 
+  try { for (const [id, a] of Object.entries(JSON.parse(localStorage.getItem(LK)) || {})) add(id, a); } catch (e) {}
+  // attempts finished before the history existed
+  for (let p = 0; p < PAPERS.length; p++) { const was = P; P = p; load(); P = was; if (S?.done) keep(S, p); }
+  load(); if (d?.S) { S = d.S; past = !!d.past; } cloud(); d?.on && S ? run() : home(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 }
 </script>

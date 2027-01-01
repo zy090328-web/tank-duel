@@ -151,7 +151,7 @@ const F = {
 };
 // t: syllabus reference and topic, q: HTML with $TeX$, o: options, a: index of the answer
 const QS = [
-{t:'M4.2',g:'代数',n:'指数律',q:R`<p>Simplify fully</p><div class="eq">$(2a^3b^{-1})^{-2}\times 12a^4b\div 3a^{-1}b^2$</div><p>where $a$ and $b$ are positive, and the division is by the whole of $3a^{-1}b^2$.</p>`,
+{t:'M4.2',g:'代数',n:'指数律',q:R`<p>Simplify fully</p><div class="eq">$\dfrac{(2a^3b^{-1})^{-2}\times 12a^4b}{3a^{-1}b^2}$</div><p>where $a$ and $b$ are positive.</p>`,
  o:[R`$\dfrac{b}{a^3}$`,R`$\dfrac{b}{a}$`,R`$ab$`,R`$\dfrac{16b}{a}$`,R`$\dfrac{16b}{a^3}$`,R`$\dfrac{b^5}{a^3}$`],a:1,
  e:R`<p>先处理负指数:$(2a^3b^{-1})^{-2}=\dfrac{1}{4}a^{-6}b^{2}$。乘 $12a^4b$ 得 $3a^{-2}b^3$,再除以 $3a^{-1}b^2$ 得 $a^{-1}b=\dfrac{b}{a}$。</p><p>陷阱:把 $2^{-2}$ 当成 $4$ 会多出 16 倍;除以 $a^{-1}$ 时指数是 $-2-(-1)=-1$,不是 $-3$。</p>`},
 {t:'M3.8',g:'比与比例',n:'连续百分比变化',q:R`<p>The price of a coat is increased by 25%.</p><p>The new price is then reduced by $x$%.</p><p>The final price is 10% higher than the original price.</p><p>What is the value of $x$?</p>`,
@@ -699,6 +699,31 @@ QS.push(
  o:['P','Q','R','S','T'],a:3,
  e:R`<p>每 100 g 的价格(便士):P 45,Q 44,R 46,S 43,T 44。S 最便宜。</p><p>全部换成每 100 g,数字小,心算快。陷阱:最大包装不一定最划算。</p>`},
 );
+// Questions 166 on: specification points no paper tested, and a repeated question type removed from paper 1
+Object.assign(F, {
+ views: svg(390, 165, `<path d="M50 22H90V82H170V122H50Z"/><rect x="262" y="42" width="120" height="80"/><path d="M302 42V122"/>${tx(70,16,'2 cm')}${tx(110,143,'6 cm')}${tx(44,76,'5 cm','end')}${tx(176,106,'2 cm','start')}${tx(322,143,'6 cm')}${tx(256,86,'4 cm','end')}${tx(110,162,'front elevation')}${tx(322,162,'plan')}`),
+ cumul: svg(330, 235, `<path d="${[...Array(13)].map((_, i) => `M${50+i*20} 20V180`).join('')}${[...Array(9)].map((_, i) => `M50 ${20+i*20}H290`).join('')}" stroke-width=".5"/><path d="M50 12V180H298"/><path d="M50 180L90 176L130 168L170 140L210 84L250 36L290 20" stroke-width="2"/>${[0,10,20,30,40,50,60].map(v => tx(50+v*4,196,v)).join('')}${[20,40,60,80].map(v => tx(44,185-v*2,v,'end')).join('')}${tx(170,216,'height (cm)')}${tx(14,100,'cf')}`),
+});
+QS.push(
+{t:'M7.1',g:'概率',n:'由频数预测次数',q:R`<p>A biased spinner can land on 1, 2, 3 or 4.</p><p>The table shows the results of spinning it 90 times.</p><table><tr><th>score</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>frequency</th><td>18</td><td>$x$</td><td>$2x$</td><td>12</td></tr></table><p>The spinner is then spun another 225 times.</p><p>Using these results, what is the best estimate of the number of these spins that land on 3?</p>`,
+ o:['40','45','50','100','150'],a:3,
+ e:R`<p>$18+x+2x+12=90$,$x=20$,所以 3 出现了 40 次。相对频率 $\dfrac{40}{90}=\dfrac49$,再转 225 次:$\dfrac49\times225=100$。</p><p>陷阱:40 是前 90 次里的次数;50 是把 $x$ 当成了 3 的频数;150 是 2 和 3 合起来。</p>`},
+{t:'M2.9',g:'数',n:'循环小数相乘',q:R`<p>$x=0.\dot2\dot7$ and $y=0.\dot6$</p><p>What is the value of $xy$ as a decimal?</p>`,
+ o:[R`$0.162$`,R`$0.1\dot6\dot2$`,R`$0.18$`,R`$0.\dot1\dot8$`,R`$0.4\dot0\dot9$`],a:3,
+ e:R`<p>先换成分数:$x=\dfrac{27}{99}=\dfrac3{11}$,$y=\dfrac69=\dfrac23$。$xy=\dfrac2{11}=\dfrac{18}{99}=0.\dot1\dot8$。</p><p>陷阱:0.162 是直接算 $0.27\times0.6$,把循环小数当成了有限小数;$0.4\dot0\dot9$ 是 $x\div y$。</p>`},
+{t:'M5.12',g:'几何',n:'由视图求表面积',q:R`<p>The diagram shows the front elevation and the plan of a solid prism.</p><div class="fig">${F.views}<span class="dim">[diagram not to scale]</span></div><p>What is the total surface area of the prism, in cm²?</p>`,
+ o:['72','88','106','124','148'],a:3,
+ e:R`<p>正面是 L 形,面积 $2\times5+4\times2=18$,前后两面共 36。L 形的周长是 $2\times(6+5)=22$,侧面一圈 $22\times4=88$。总共 $36+88=124$。</p><p>陷阱:72 是体积;106 只算了一个 L 形面;148 是完整长方体的表面积。</p>`},
+{t:'M5.4',g:'几何',n:'哪个条件不能证全等',q:R`<p>In triangles $ABC$ and $PQR$, $AB=PQ$ and angle $ABC=$ angle $PQR$.</p><p>Which one of the following extra facts, on its own, is <b>not</b> enough to be certain that the two triangles are congruent?</p>`,
+ o:[R`$BC=QR$`,R`$AC=PR$`,R`angle $BAC=$ angle $QPR$`,R`angle $ACB=$ angle $PRQ$`,R`$AC$ is perpendicular to $AB$, and $PR$ is perpendicular to $PQ$`],a:1,
+ e:R`<p>$BC=QR$ 是 SAS。有两个角相等,第三个角也相等,再加 $AB=PQ$ 就是 ASA,所以 C、D、E 都够。</p><p>$AC=PR$ 是 SSA,角不在两条边中间,可能画出两个不同的三角形。</p><p>陷阱:题目问的是<b>不够</b>的那个。</p>`},
+{t:'M6.2',g:'统计',n:'累积频数图求四分位距',q:R`<p>The cumulative frequency (cf) graph shows the heights of 80 plants.</p><div class="fig">${F.cumul}</div><p>What is the best estimate of the interquartile range of the heights, in cm?</p>`,
+ o:['15','30','37','40','45','60'],a:0,
+ e:R`<p>下四分位数在第 20 株:30 cm。上四分位数在第 60 株:45 cm。四分位距 $45-30=15$ cm。</p><p>陷阱:40 是 $60-20$,用了纵轴的频数;37 是中位数;60 是整个范围。</p>`},
+{t:'M4.17',g:'代数',n:'不等式范围内的整数点',q:R`<p>$x$ and $y$ are integers such that</p><div class="eq">$x>0$</div><div class="eq">$y\ge x$</div><div class="eq">$2x+y<8$</div><p>How many different pairs of values $(x,\,y)$ are possible?</p>`,
+ o:['5','6','7','9','15'],a:2,
+ e:R`<p>$x=1$:$1\le y<6$,5 个。$x=2$:$2\le y<4$,2 个。$x=3$:$3\le y<2$,没有。一共 7 个。</p><p>陷阱:5 是把 $y\ge x$ 当成 $y>x$;9 是把 $<8$ 当成 $\le8$;15 是多算了 $x=0$。</p>`},
+);
 // What each diagram shows, in words, for the text export (keys are QS indexes)
 const FIG = {
  8: 'Sector OAB with centre O and angle AOB = 60°. The chord AB is drawn; the segment between the chord AB and the arc AB is shaded.',
@@ -733,13 +758,15 @@ const FIG = {
  143: 'Triangle ABC with AB = AC and D on AC. BD is drawn, and BD = BC.',
  146: 'A U-shaped parabola. It crosses the x-axis at one negative value and one positive value, and the positive one is further from the origin. Its lowest point is to the right of the y-axis and below the x-axis.',
  158: 'A circle with a square inside it whose corners lie on the circle, and a smaller circle inside the square touching all four sides.',
+ 167: 'Front elevation: an L-shape 6 cm wide. The left part is 2 cm wide and 5 cm high; the right part is 2 cm high. Plan: a rectangle 6 cm by 4 cm with a line across it 2 cm from the left.',
+ 169: 'Cumulative frequency graph made of straight lines through (0, 0), (10, 2), (20, 6), (30, 20), (40, 48), (50, 72) and (60, 80). Horizontal axis: height in cm. Vertical axis: cumulative frequency.',
 };
 // Questions are never moved or removed in QS: saved attempts point to them by index
 const PAPERS = [
-  [0, 4, 6, 139, 8, 1, 138, 12, 3, 13, 135, 17, 9, 11, 140, 14, 7, 20, 24, 19, 18, 136, 16, 137, 23, 21, 25],
-  [28, 32, 144, 29, 34, 31, 146, 33, 36, 145, 39, 41, 44, 35, 46, 37, 47, 48, 40, 142, 53, 50, 143, 43, 141, 45, 52],
+  [0, 4, 6, 168, 8, 1, 138, 12, 167, 13, 135, 17, 9, 11, 165, 14, 166, 20, 24, 19, 18, 136, 16, 137, 23, 21, 25],
+  [28, 32, 144, 29, 34, 31, 146, 33, 36, 145, 39, 41, 44, 35, 46, 37, 47, 48, 40, 142, 53, 50, 143, 169, 141, 45, 52],
   [58, 57, 59, 150, 66, 55, 56, 148, 63, 65, 61, 68, 70, 152, 71, 147, 69, 64, 72, 149, 80, 75, 74, 78, 79, 77, 151],
-  [83, 85, 158, 81, 86, 156, 82, 91, 153, 88, 98, 84, 93, 94, 89, 103, 95, 157, 97, 155, 99, 101, 154, 102, 104, 105, 107],
+  [83, 85, 158, 81, 86, 156, 82, 91, 153, 88, 98, 84, 93, 94, 89, 170, 95, 157, 97, 155, 99, 101, 154, 102, 104, 105, 107],
   [110, 111, 162, 118, 120, 113, 160, 109, 119, 125, 112, 116, 115, 163, 124, 126, 128, 159, 123, 132, 164, 133, 127, 131, 161, 129, 130],
 ];
 </script>

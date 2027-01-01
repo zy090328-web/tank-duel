@@ -122,8 +122,8 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 <section id="result" hidden>
   <div class="band blue"><div class="in"><h1 id="score"></h1><p id="line"></p>
     <div class="row"><button class="go" id="again">重做错题</button><button class="alt" id="look">Item Review</button><button class="alt" id="home">回到首页</button></div></div></div>
-  <div class="band" style="padding-bottom:0"><div class="in"><h2>导出作答记录</h2><p>每题都带题目、全部选项、你的选择、正确答案和用时。错题里包括没答的题。复制后直接粘贴到 chat 里。</p>
-    <div class="row"><button class="key" id="copyw">复制错题</button><button class="alt" id="copy">复制全部</button><span id="copied" role="status"></span></div>
+  <div class="band" style="padding-bottom:0"><div class="in"><h2>导出作答记录</h2><p>每题都带题目、全部选项、你的选择、正确答案和用时。错题里包括没答的题。「错题+讲解」会在每道题后面加上解题方法和陷阱。复制后直接粘贴到 chat 里。</p>
+    <div class="row"><button class="key" id="copyw">复制错题</button><button class="alt" id="copye">复制错题+讲解</button><button class="alt" id="copy">复制全部</button><span id="copied" role="status"></span></div>
     <details style="margin-top:16px"><summary>查看导出内容</summary><textarea id="out" readonly aria-label="导出内容"></textarea></details></div></div>
   <div class="band"><div class="in"><h2>各考点得分</h2><div id="topics"></div>
     <p class="dim">官方没有公布原始分换算 1.0–9.0 分的表,所以这里只给答对题数。</p></div></div>
@@ -1037,10 +1037,10 @@ const plain = (h, i) => h.replace(/<svg[\s\S]*?<\/svg>/g, `[Diagram: ${FIG[i]}]\
   .replace(/<\/(p|div|tr)>/g, '\n').replace(/<\/?(p|div|b|span|table|tbody|tr|th|td)\b[^>]*>/g, '')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[ \t]*\n\s*/g, '\n').trim();
 // wrong: only the questions answered wrongly or left blank, with their original numbers
-function report(wrong) {
+function report(wrong, why) {
   const A = S.base || S, L = k => String.fromCharCode(65 + k), right = i => A.pick[i] === QS[i].a, no = f => A.ids.map((i, k) => f(i) ? k + 1 : 0).filter(Boolean).join(', ') || '无';
-  return [`# ESAT Maths 1 模考 第 ${P + 1} 套:${wrong ? '我的错题' : '我的作答'}`,
-    `${wrong ? '下面只有我答错和没答的题。' : ''}请根据下面的记录分析我每道错题可能的错因、薄弱考点${A.used ? '和时间分配' : ''},并给出复习建议。题目是原创练习题,不是官方真题。数学式用 LaTeX 书写。`,
+  return [`# ESAT Maths 1 模考 第 ${P + 1} 套:${why ? '我的错题和讲解' : wrong ? '我的错题' : '我的作答'}`,
+    `${wrong ? '下面只有我答错和没答的题。' : ''}${why ? '每题后面附有讲解。请逐题告诉我:我选的选项可能错在哪一步,再用更简单的话讲一遍正确做法,最后总结薄弱考点。' : `请根据下面的记录分析我每道错题可能的错因、薄弱考点${A.used ? '和时间分配' : ''},并给出复习建议。`}题目是原创练习题,不是官方真题。数学式用 LaTeX 书写。`,
     [`- 日期:${new Date(A.done).toLocaleDateString('sv')}`, `- 模式:${A.end ? `计时模考,限时 40 分钟,用时 ${mmss(A.done - A.t0)}` : '练习模式,不计时'}`, `- 得分:${A.ids.filter(right).length} / ${A.ids.length}`,
       `- 答错:${no(i => A.pick[i] != null && !right(i))}`, `- 未答:${no(i => A.pick[i] == null)}`, `- 标记过:${no(i => A.flag[i])}`,
       ...(!A.used ? ['- 每题用时:这次考试没有记录'] : [`- 每题用时:${A.ids.map((i, k) => `第 ${k + 1} 题 ${spent(A, i)}`).join(',')}`,
@@ -1049,7 +1049,7 @@ function report(wrong) {
     ...A.ids.map((i, k) => { const q = QS[i], p = A.pick[i]; if (wrong && right(i)) return '';
       return [`## 第 ${k + 1} 题 [${q.g}:${q.n},考纲 ${q.t}]`, plain(q.q, i), q.o.map((o, j) => `${L(j)}. ${plain(o, i)}`).join('\n'),
         `我的选择:${p == null ? '未答' : L(p)}\n正确答案:${L(q.a)}\n结果:${p == null ? '未答' : right(i) ? '正确' : '错误'}${A.used ? `\n用时:${spent(A, i)}` : ''}`
-        + (A.redos || []).filter(R => R.pick[i] != null).map(R => `\n之后重做选了:${L(R.pick[i])}(${R.pick[i] === q.a ? '正确' : '错误'}${R.used ? `,用时 ${spent(R, i)}` : ''})`).join('')].join('\n\n'); }).filter(Boolean)].join('\n\n');
+        + (A.redos || []).filter(R => R.pick[i] != null).map(R => `\n之后重做选了:${L(R.pick[i])}(${R.pick[i] === q.a ? '正确' : '错误'}${R.used ? `,用时 ${spent(R, i)}` : ''})`).join(''), ...(why ? [`讲解:\n${plain(q.e, i)}`] : [])].join('\n\n'); }).filter(Boolean)].join('\n\n');
 }
 function result() {
   show('result');
@@ -1057,7 +1057,7 @@ function result() {
   $('score').textContent = `第 ${P + 1} 套:答对 ${n} / ${S.ids.length}`;
   $('line').textContent = (S.end ? `用时 ${mmss(S.done - S.t0)}。` : '') + (left() ? `${left()} 题未答。` : '全部作答。');
   const A = S.base || S, bad = A.ids.filter(i => A.pick[i] !== QS[i].a).length;
-  $('copyw').hidden = !bad; $('copyw').textContent = `复制错题(${bad} 题)`; $('out').value = report(bad > 0); $('copied').textContent = '';
+  $('copyw').hidden = $('copye').hidden = !bad; $('copyw').textContent = `复制错题(${bad} 题)`; $('out').value = report(bad > 0); $('copied').textContent = '';
   const sl = slow(S);
   $('pace').textContent = !S.used ? '这次作答时页面还没有计时功能,所以没有每题用时。' : (sl.length ? `超过 1:30 的有 ${sl.length} 题:${sl.join(',')}。` : '没有超过 1:30 的题。') + '每题的用时在下面「逐题解析」里。';
   let busy = false; if (past) try { const o = JSON.parse(localStorage.getItem(key())); busy = o && !o.done; } catch (e) {}
@@ -1075,14 +1075,15 @@ $('resume').onclick = run;
 $('again').onclick = () => { const {base, ...me} = S; begin('free', S.ids.filter(i => S.pick[i] !== QS[i].a), base || me); };
 $('home').onclick = () => { if (past) load(); home(); };
 $('copyw').onclick = () => copy(true);
+$('copye').onclick = () => copy(true, true);
 $('copy').onclick = () => copy(false);
-async function copy(wrong) {
-  const o = $('out'); o.value = report(wrong);
-  try { await navigator.clipboard.writeText(o.value); $('copied').textContent = `已复制${wrong ? '错题' : '全部'},去 chat 里粘贴。`; }
+async function copy(wrong, why) {
+  const o = $('out'), what = why ? '错题和讲解' : wrong ? '错题' : '全部'; o.value = report(wrong, why);
+  try { await navigator.clipboard.writeText(o.value); $('copied').textContent = `已复制${what},去 chat 里粘贴。`; }
   catch (e) {
     o.closest('details').open = true; o.focus(); o.select(); o.setSelectionRange(0, o.value.length);
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-    $('copied').textContent = ok ? `已复制${wrong ? '错题' : '全部'},去 chat 里粘贴。` : '浏览器不让自动复制。下面的文字已选中,请手动点「拷贝」。';
+    $('copied').textContent = ok ? `已复制${what},去 chat 里粘贴。` : '浏览器不让自动复制。下面的文字已选中,请手动点「拷贝」。';
   }
 }
 addEventListener('visibilitychange', () => { if (S && !S.done && !$('exam').hidden) { lap(); save(); } });

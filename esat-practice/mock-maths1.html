@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESAT Maths 1 模考</title>
-<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: five papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic, time spent on each question and worked solutions in Chinese, a saved history of finished attempts, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: six papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic, time spent on each question and worked solutions in Chinese, a saved history of finished attempts, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -90,7 +90,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 <main id="start">
   <div class="band blue"><div class="in">
     <h1>ESAT Maths 1 模考</h1>
-    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button><button role="radio" data-p="2">第 3 套</button><button role="radio" data-p="3">第 4 套</button><button role="radio" data-p="4">第 5 套</button></div>
+    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button><button role="radio" data-p="2">第 3 套</button><button role="radio" data-p="3">第 4 套</button><button role="radio" data-p="4">第 5 套</button><button role="radio" data-p="5">第 6 套</button></div>
     <div class="facts"><span><b>27</b>道单选题</span><span><b>40</b>分钟</span><span><b>0</b>倒扣分</span></div>
     <div class="row"><button class="go" id="resume" hidden>继续上次</button><button class="go" id="timed">开始模考</button><button class="alt" id="free">练习模式</button></div>
   </div></div>
@@ -724,6 +724,99 @@ QS.push(
  o:['5','6','7','9','15'],a:2,
  e:R`<p>$x=1$:$1\le y<6$,5 个。$x=2$:$2\le y<4$,2 个。$x=3$:$3\le y<2$,没有。一共 7 个。</p><p>陷阱:5 是把 $y\ge x$ 当成 $y>x$;9 是把 $<8$ 当成 $\le8$;15 是多算了 $x=0$。</p>`},
 );
+// Questions 172 to 198: paper 6
+Object.assign(F, {
+ ride: svg(330, 235, `<path d="${[...Array(7)].map((_, i) => `M${50+i*40} 12V180`).join('')}${[...Array(7)].map((_, i) => `M50 ${12+i*28}H290`).join('')}" stroke-width=".5"/><path d="M50 6V180H298"/><path d="M50 180L290 12" stroke-dasharray="7 5" stroke-width="2"/><path d="M50 180L130 96H210L290 12" stroke-width="2"/>${[0,10,20,30,40,50,60].map(v => tx(50+v*4,197,v)).join('')}${[4,8,12,16,20,24].map(v => tx(44,185-v*7,v,'end')).join('')}${tx(170,218,'time (minutes)')}${tx(12,100,'km')}${tx(92,112,'Ben')}${tx(222,40,'Ana')}`),
+ poles: svg(300, 205, `<path d="M20 180H280M50 180V30M250 180V105M50 30L250 180M250 105L50 180"/><path d="M183.300 130V180" stroke-dasharray="4 4"/>${tx(44,110,'6 m','end')}${tx(256,148,'3 m','start')}${tx(194,164,'h')}`),
+ pies: svg(310, 175, `<path d="M80 80V20A60 60 0 0 1 131.960 50ZM230 80V20A60 60 0 0 1 290 80Z" fill="currentColor" fill-opacity=".25"/><circle cx="80" cy="80" r="60"/><circle cx="230" cy="80" r="60"/>${tx(97,56,'60°')}${tx(252,64,'90°')}${tx(80,164,'School X')}${tx(230,164,'School Y')}`),
+ incirc: svg(290, 185, `<path d="M40 22V150H280Z"/><path d="M40 138H52V150" stroke-width="1.2"/><circle cx="88" cy="102" r="48"/>${tx(34,92,'8 cm','end')}${tx(160,170,'15 cm')}`),
+ band: svg(260, 190, `<circle cx="100" cy="130" r="44"/><circle cx="188" cy="130" r="44"/><circle cx="144" cy="53.800" r="44"/><path d="M100 174H188A44 44 0 0 0 226.100 108L182.100 31.800A44 44 0 0 0 105.900 31.800L61.900 108A44 44 0 0 0 100 174Z" stroke-width="3.4"/>`),
+ cevian: svg(340, 198, `<path d="M150 20L20 170H320ZM150 20L120 170M142.500 57.500L320 170"/>${tx(150,14,'A')}${tx(12,186,'B')}${tx(328,186,'C')}${tx(120,188,'D')}${tx(132,61,'E')}`),
+});
+const ndts = '<span class="dim">[diagram not to scale]</span>';
+QS.push(
+{t:'M4.6',g:'代数',n:'二次分式约分',q:R`<p>Which one of the following is equivalent to</p><div class="eq">$\dfrac{2x^2-5x-3}{x^2-9}\;$?</div>`,
+ o:[R`$\dfrac{x+1}{x+3}$`,R`$\dfrac{2x-1}{x+3}$`,R`$\dfrac{2x+1}{x+3}$`,R`$\dfrac{2x+1}{x-3}$`,R`$\dfrac{5x+1}{9}$`],a:2,
+ e:R`<p>$2x^2-5x-3=(2x+1)(x-3)$,$x^2-9=(x+3)(x-3)$,约掉 $x-3$。</p><p>快速检查:代 $x=0$,原式是 $\frac13$,只有 $\frac{2x+1}{x+3}$ 和 $\frac{x+1}{x+3}$ 符合;再代 $x=1$:$\frac{-6}{-8}=\frac34$。</p><p>陷阱:$\frac{5x+1}9$ 是直接把上下的 $x^2$ 划掉,不能这样约。</p>`},
+{t:'M5.6',g:'几何',n:'负比例放大倒推',q:R`<p>A triangle is enlarged with scale factor $-\dfrac12$ and centre $(1,\,2)$.</p><p>The image of the vertex $P$ is the point $(-2,\,5)$.</p><p>What are the coordinates of $P$?</p>`,
+ o:[R`$(-5,\,8)$`,R`$\left(\frac52,\,\frac12\right)$`,R`$(4,\,-10)$`,R`$(6,\,-6)$`,R`$(7,\,-4)$`],a:4,
+ e:R`<p>从中心到像是 $(-3,\,3)$。它是原来的 $-\frac12$ 倍,所以从中心到 $P$ 是 $(-3,\,3)\times(-2)=(6,\,-6)$。$P=(1+6,\,2-6)=(7,\,-4)$。</p><p>陷阱:$(6,-6)$ 忘了加回中心;$(-5,8)$ 丢了负号;$(4,-10)$ 把原点当中心;$\left(\frac52,\frac12\right)$ 方向搞反,又缩小了一次。</p>`},
+{t:'M3.11',g:'比与比例',n:'不同速度的翻倍',q:R`<p>Two populations of bacteria, $A$ and $B$, are the same size at noon.</p><p>Population $A$ doubles every 3 hours.</p><p>Population $B$ doubles every 4 hours.</p><p>What is the ratio of the size of $A$ to the size of $B$ at noon on the next day?</p>`,
+ o:['1 : 4','3 : 4','4 : 3','2 : 1','4 : 1'],a:4,
+ e:R`<p>24 小时里 $A$ 翻倍 8 次,$B$ 翻倍 6 次。$2^8:2^6=2^2:1=4:1$。</p><p>陷阱:4 : 3 是翻倍次数的比 $8:6$;2 : 1 是把多翻的 2 次当成 2 倍。</p>`},
+{t:'M4.13',g:'代数',n:'读两个人的路程图',q:R`<p>The graph shows the distances cycled by Ana (dashed line) and Ben (solid line) during a 60-minute ride.</p><div class="fig">${F.ride}</div><p>Which one of the following statements is true?</p>`,
+ o:['Ana and Ben have the same average speed for the 60 minutes.','Ben is ahead of Ana for exactly 20 minutes.','For the first 20 minutes, Ben cycles at twice the speed of Ana.','Ben cycles faster after his stop than before it.','Ana is 6 km ahead of Ben when he starts moving again.'],a:0,
+ e:R`<p>两个人都是 60 分钟骑了 24 km,平均速度相同。停下来的时间也算在平均速度里。</p><p>其他选项:Ben 一直领先到第 30 分钟;前 20 分钟 Ben 骑 12 km,Ana 骑 8 km,是 1.5 倍;停前停后都是 20 分钟 12 km;第 40 分钟 Ana 在 16 km,只领先 4 km。</p><p>陷阱:20 分钟是 Ben 开始停的时间,不是被追上的时间。</p>`},
+{t:'M7.6',g:'概率',n:'较大的点数',q:R`<p>Two fair six-sided dice are rolled.</p><p>The score is the greater of the two numbers. If the two numbers are equal, the score is that number.</p><p>What is the probability that the score is 4?</p>`,
+ o:[R`$\dfrac16$`,R`$\dfrac7{36}$`,R`$\dfrac29$`,R`$\dfrac14$`,R`$\dfrac{11}{36}$`,R`$\dfrac49$`],a:1,
+ e:R`<p>两个都不超过 4 的有 $4\times4=16$ 种,两个都不超过 3 的有 9 种。最大正好是 4:$16-9=7$ 种,概率 $\dfrac7{36}$。</p><p>陷阱:$\frac29$ 把 $(4,4)$ 数了两次;$\frac{11}{36}$ 是至少有一个 4,没排除 5 和 6;$\frac49$ 是最大不超过 4。</p>`},
+{t:'M5.17',g:'几何',n:'两根交叉的钢索',q:R`<p>Two vertical poles stand on horizontal ground. Their heights are 6 m and 3 m.</p><p>A straight wire joins the top of each pole to the bottom of the other pole.</p><div class="fig">${F.poles}${ndts}</div><p>The wires cross at a height of $h$ metres above the ground. What is the value of $h\;$?</p>`,
+ o:['1.5','2','3','4.5','It depends on the distance between the poles.'],a:1,
+ e:R`<p>设两杆距离 $d$,交点离 6 m 杆的水平距离是 $x$。相似三角形:$\dfrac h3=\dfrac xd$,$\dfrac h6=\dfrac{d-x}d$。两式相加:$\dfrac h3+\dfrac h6=1$,$h=2$。</p><p>距离 $d$ 约掉了,所以和距离无关。</p><p>陷阱:题目没给距离不代表算不出来;1.5 是把交点当成短杆的一半;4.5 是两个高度的平均。</p>`},
+{t:'M4.15',g:'代数',n:'两个方程直接相加',q:R`<p>5 adult tickets and 3 child tickets cost a total of £74.</p><p>3 adult tickets and 5 child tickets cost a total of £62.</p><p>What is the total cost of 2 adult tickets and 2 child tickets?</p>`,
+ o:['£11','£17','£23','£34','£68'],a:3,
+ e:R`<p>两式相加:8 张成人票和 8 张儿童票共 £136,所以各 1 张是 £17,各 2 张是 £34。</p><p>不用分别求票价,这样最快。陷阱:£17 是各 1 张;£68 是各 4 张;£23 和 £11 分别只是 2 张成人票和 2 张儿童票。</p>`},
+{t:'M6.1',g:'统计',n:'合并两个饼图',q:R`<p>The pie charts show information about the favourite sports of the pupils in two schools. The shaded sectors show the pupils who chose tennis.</p><div class="fig">${F.pies}${ndts}</div><p>There are 240 pupils in School X.</p><p>The number of pupils who chose tennis is the same in both schools.</p><p>A new pie chart is drawn for all the pupils in the two schools together. What is the angle of the sector for tennis?</p>`,
+ o:['36°','72°','75°','80°','150°'],a:1,
+ e:R`<p>School X 选网球的有 $240\times\dfrac{60}{360}=40$ 人。School Y 也是 40 人,占 $\dfrac14$,所以 Y 有 160 人。</p><p>合起来 $\dfrac{80}{400}\times360°=72°$。</p><p>陷阱:75° 是把两个角直接平均,但两所学校人数不同;80 是选网球的人数,不是角度;36° 漏了一所学校的 40 人。</p>`},
+{t:'M3.8',g:'比与比例',n:'部分和总数都在变',q:R`<p>In 2020, 30% of the staff of a company worked part-time.</p><p>Since then, the total number of staff has increased by 20% and the number of part-time staff has increased by 60%.</p><p>What percentage of the staff now work part-time?</p>`,
+ o:['22.5%','36%','40%','48%','70%','90%'],a:2,
+ e:R`<p>设原来共 100 人,兼职 30 人。现在共 120 人,兼职 $30\times1.6=48$ 人。$\dfrac{48}{120}=40\%$。</p><p>陷阱:48% 忘了总人数也变了;90% 和 70% 是直接加减百分数;22.5% 是把 1.2 和 1.6 放反了。</p>`},
+{t:'M5.19',g:'几何',n:'三点共线与向量',q:R`<p>$\mathbf a$ and $\mathbf b$ are vectors that are not parallel.</p><div class="eq">$\overrightarrow{OA}=\mathbf a+5\mathbf b$</div><div class="eq">$\overrightarrow{OB}=3\mathbf a+4\mathbf b$</div><div class="eq">$\overrightarrow{OC}=-5\mathbf a+k\mathbf b$</div><p>The points $A$, $B$ and $C$ lie on a straight line.</p><p>What is the value of $k\;$?</p>`,
+ o:[R`$-25$`,R`$-\dfrac{20}3$`,'2','3','8'],a:4,
+ e:R`<p>$\overrightarrow{AB}=2\mathbf a-\mathbf b$,$\overrightarrow{AC}=-6\mathbf a+(k-5)\mathbf b$。共线就是倍数关系:$-6=-3\times2$,所以 $k-5=-3\times(-1)=3$,$k=8$。</p><p>陷阱:3 忘了加回 5;2 是负号弄错;$-25$ 和 $-\frac{20}3$ 是让 $OC$ 平行于 $OA$ 或 $OB$,但共线的是 $A$、$B$、$C$,不是 $O$。</p>`},
+{t:'M4.11',g:'代数',n:'由截距求最低点',q:R`<p>A quadratic graph crosses the $x$-axis at $(-2,\,0)$ and $(6,\,0)$.</p><p>It crosses the $y$-axis at $(0,\,-18)$.</p><p>What are the coordinates of the turning point of the graph?</p>`,
+ o:[R`$(2,\,-24)$`,R`$(2,\,-18)$`,R`$(2,\,-16)$`,R`$(4,\,-18)$`,R`$(4,\,-12)$`],a:0,
+ e:R`<p>$y=k(x+2)(x-6)$,代 $(0,-18)$:$-12k=-18$,$k=\dfrac32$。对称轴 $x=\dfrac{-2+6}2=2$,$y=\dfrac32\times4\times(-4)=-24$。</p><p>陷阱:$(2,-16)$ 默认了 $k=1$;$(2,-18)$ 把 $y$ 轴截距当成最低点;$x=4$ 是两根距离的一半,不是中点。</p>`},
+{t:'M5.9',g:'几何',n:'直角三角形的内切圆',q:R`<p>A circle touches all three sides of a right-angled triangle.</p><div class="fig">${F.incirc}${ndts}</div><p>The two shorter sides of the triangle are 8 cm and 15 cm.</p><p>What is the area of the part of the triangle that is outside the circle, in cm²?</p>`,
+ o:[R`$60-3\pi$`,R`$60-6\pi$`,R`$60-9\pi$`,R`$60-16\pi$`,R`$120-9\pi$`],a:2,
+ e:R`<p>斜边 17。从同一点到圆的两条切线相等,直角处两段都是 $r$:$(8-r)+(15-r)=17$,$r=3$。面积 $\dfrac12\times8\times15-9\pi=60-9\pi$。</p><p>另一种方法:面积 $=\dfrac12r\times$ 周长,$60=20r$。</p><p>陷阱:$16\pi$ 是把半径当成 8 的一半;$6\pi$ 是周长;$120$ 忘了乘 $\frac12$。</p>`},
+{t:'M1.2',g:'单位',n:'水管流量的单位',q:R`<p>Water flows through a pipe at a speed of 1.5 m s⁻¹.</p><p>The pipe is full of water and the area of its cross-section is 4 cm².</p><p>How many litres of water flow out of the pipe in one minute?</p><p>(1 litre = 1000 cm³)</p>`,
+ o:['0.36','0.6','3.6','36','360'],a:3,
+ e:R`<p>1.5 m = 150 cm,每秒流出 $4\times150=600$ cm³ $=0.6$ 升。一分钟 $0.6\times60=36$ 升。</p><p>陷阱:0.6 是每秒的量;0.36 忘了把米换成厘米;3.6 和 360 是换成升时小数点错了一位。</p>`},
+{t:'M4.4',g:'代数',n:'三个连续偶数的平方和',q:R`<p>Three consecutive even numbers are written down. The middle number is $2n$.</p><p>Which one of the following is equal to the sum of the squares of the three numbers?</p>`,
+ o:[R`$6n^2+8$`,R`$12n^2+8$`,R`$12n^2+2$`,R`$12n^2$`,R`$12n^2+16n+8$`,R`$36n^2$`],a:1,
+ e:R`<p>三个数是 $2n-2$、$2n$、$2n+2$。平方和:$(4n^2-8n+4)+4n^2+(4n^2+8n+4)=12n^2+8$。</p><p>快速检查:$n=2$ 时是 2、4、6,平方和 56,只有 $12n^2+8$ 对。</p><p>陷阱:$12n^2+2$ 用了 $2n\pm1$;$36n^2$ 是先相加再平方;$6n^2+8$ 把 $(2n)^2$ 写成 $2n^2$。</p>`},
+{t:'M7.7',g:'概率',n:'轮流摸球谁先赢',q:R`<p>A bag contains 2 red balls and 3 blue balls.</p><p>Ali and Bea take turns to take a ball from the bag at random. The balls are not replaced. Ali goes first.</p><p>The first person to take a red ball wins.</p><p>What is the probability that Ali wins?</p>`,
+ o:[R`$\dfrac15$`,R`$\dfrac25$`,R`$\dfrac{68}{125}$`,R`$\dfrac35$`,R`$\dfrac9{10}$`],a:3,
+ e:R`<p>Ali 第 1 次就摸到红:$\dfrac25$。或者前两次都是蓝,第 3 次红:$\dfrac35\times\dfrac24\times\dfrac23=\dfrac15$。一共 $\dfrac35$。蓝球只有 3 个,Ali 不可能在第 5 次才赢。</p><p>陷阱:$\frac25$ 只算了第一次;$\frac{68}{125}$ 是按放回算的;$\frac9{10}$ 是前三次里有人摸到红,包括了 Bea 赢。</p>`},
+{t:'M5.18',g:'几何',n:'体对角线与底面的角',q:R`<p>A cuboid has a horizontal base that measures 2 cm by 3 cm. The height of the cuboid is 6 cm.</p><p>A straight line is drawn from one corner of the base to the opposite corner of the top, through the inside of the cuboid.</p><p>$\theta$ is the angle between this line and the base.</p><p>What is the value of $\sin\theta\;$?</p>`,
+ o:[R`$\dfrac27$`,R`$\dfrac37$`,R`$\dfrac{\sqrt{13}}7$`,R`$\dfrac6{\sqrt{13}}$`,R`$\dfrac67$`],a:4,
+ e:R`<p>体对角线 $\sqrt{2^2+3^2+6^2}=7$。它和底面的夹角在竖直的直角三角形里,对边是高 6,所以 $\sin\theta=\dfrac67$。</p><p>陷阱:$\frac{\sqrt{13}}7$ 是 $\cos\theta$;$\frac6{\sqrt{13}}$ 是 $\tan\theta$,而且大于 1,$\sin$ 不可能是它。</p>`},
+{t:'M3.9',g:'比与比例',n:'正比推反比的变化',q:R`<p>$P$ is directly proportional to the square of $x$.</p><p>$Q$ is inversely proportional to $x$.</p><p>$x$ is positive and is increased so that $P$ increases by 44%.</p><p>What is the percentage change in $Q\;$?</p>`,
+ o:[R`$16\frac23$% decrease`,'20% decrease','22% decrease',R`$30\frac59$% decrease`,'44% decrease','20% increase'],a:0,
+ e:R`<p>$P$ 变成 1.44 倍,$x$ 变成 $\sqrt{1.44}=1.2$ 倍。$Q$ 变成 $\dfrac1{1.2}=\dfrac56$,减少 $\dfrac16=16\frac23\%$。</p><p>陷阱:除以 1.2 不等于减少 20%;22% 是把 44% 直接减半;$30\frac59\%$ 忘了开方。</p>`},
+{t:'M2.13',g:'数',n:'截断与四舍五入的范围',q:R`<p>The number $x$ is truncated to 1 decimal place. The result is 6.4</p><p>The number $y$ is rounded to 1 decimal place. The result is 2.5</p><p>Which one of the following gives the complete range of possible values of $x+y\;$?</p>`,
+ o:[R`$8.8\le x+y<9.0$`,R`$8.85\le x+y<8.95$`,R`$8.85\le x+y<9.05$`,R`$8.85<x+y\le9.05$`,R`$8.9\le x+y<9.1$`],a:2,
+ e:R`<p>截断是直接去掉后面的数位:$6.4\le x<6.5$。四舍五入:$2.45\le y<2.55$。相加:$8.85\le x+y<9.05$。</p><p>陷阱:第一个选项把两个都当成四舍五入,最后一个把两个都当成截断;$8.85$ 到 $8.95$ 是先加成 8.9 再取范围。等号在小的那一边。</p>`},
+{t:'M4.18',g:'代数',n:'会循环的数列',q:R`<p>The first term of a sequence is 3.</p><p>Each term after the first is found by subtracting the previous term from 1, and then taking the reciprocal of the result.</p><p>What is the 50th term of the sequence?</p>`,
+ o:[R`$-2$`,R`$-\dfrac12$`,R`$\dfrac12$`,R`$\dfrac23$`,'3'],a:1,
+ e:R`<p>第 2 项 $\dfrac1{1-3}=-\dfrac12$,第 3 项 $\dfrac1{1+\frac12}=\dfrac23$,第 4 项 $\dfrac1{1-\frac23}=3$,回到开头。每 3 项循环一次。</p><p>$50=3\times16+2$,和第 2 项一样:$-\dfrac12$。</p><p>陷阱:题目问第 50 项,说明一定有规律,先写出几项再找。$-2$ 忘了取倒数;$\frac12$ 是减的顺序反了。</p>`},
+{t:'M5.16',g:'几何',n:'绕三个圆的带子',q:R`<p>Three circles each have radius 2 cm. Each circle touches the other two circles.</p><p>A band is stretched tightly around the three circles, as shown by the thick line.</p><div class="fig">${F.band}${ndts}</div><p>What is the length of the band, in cm?</p>`,
+ o:[R`$6+4\pi$`,R`$12+2\pi$`,R`$12+4\pi$`,R`$12+8\pi$`,R`$24+4\pi$`],a:2,
+ e:R`<p>直的三段都等于两个圆心的距离 4,共 12。弯的三段各转 120°,合起来正好一整圈:$2\pi\times2=4\pi$。总长 $12+4\pi$。</p><p>快速想法:带子绕一圈,方向总共转 360°,所以弯的部分一定是一个完整的圆周。</p><p>陷阱:$2\pi$ 是把每段弧当成 60°;$8\pi$ 是当成 240°;$6$ 和 $24$ 是把直线段算成半径 2 或两倍。</p>`},
+{t:'M3.5',g:'比与比例',n:'走得快的钟',q:R`<p>A clock runs too fast. It gains 5 minutes in every hour.</p><p>The clock shows the correct time at 09:00.</p><p>What is the correct time when the clock shows 15:30 on the same day?</p>`,
+ o:['14:55','15:00','15:05','15:25','16:00'],a:1,
+ e:R`<p>真实过 60 分钟,钟走 65 分钟。钟走了 6.5 小时 $=390$ 分钟,真实时间 $390\times\dfrac{60}{65}=360$ 分钟,是 15:00。</p><p>检查:6 小时快 $6\times5=30$ 分钟,对得上。</p><p>陷阱:16:00 是方向反了,钟快说明真实时间更早;15:25 只减了一次 5 分钟;14:55 和 15:05 是小时数多算或少算了一个。</p>`},
+{t:'M4.2',g:'代数',n:'已知幂求幂',q:R`<p>Given that $2^x=3$ and $2^y=5$</p><p>what is the value of $2^{2x-y+1}\;$?</p>`,
+ o:['2',R`$\dfrac{12}5$`,R`$\dfrac{14}5$`,R`$\dfrac{18}5$`,'5'],a:3,
+ e:R`<p>$2^{2x-y+1}=\dfrac{(2^x)^2\times2}{2^y}=\dfrac{9\times2}5=\dfrac{18}5$。</p><p>陷阱:$2^{2x}$ 是 $3^2=9$,不是 6($\frac{12}5$);$+1$ 是乘 2,不是加 1($\frac{14}5$);指数相减是相除,不是相减(2 和 5)。</p>`},
+{t:'M5.3',g:'几何',n:'哪个一定是菱形',q:R`<p>Which one of the following shapes must be a rhombus?</p>`,
+ o:['a parallelogram with perpendicular diagonals','a parallelogram with diagonals of equal length','a quadrilateral with perpendicular diagonals','a quadrilateral with two pairs of equal adjacent sides','a quadrilateral with four equal angles'],a:0,
+ e:R`<p>平行四边形的对角线互相平分,再加上垂直,四条边就都相等,一定是菱形。</p><p>陷阱:对角线相等的平行四边形是矩形;四个角相等也是矩形;只有对角线垂直,或者两组邻边相等,都可能是筝形。</p>`},
+{t:'M7.4',g:'概率',n:'加球后概率改变',q:R`<p>A bag contains only red counters and blue counters.</p><p>A counter is taken at random from the bag. The probability that it is red is $\dfrac38$</p><p>The counter is put back and 6 more red counters are added to the bag. The probability that a counter taken at random is red is now $\dfrac12$</p><p>How many counters were in the bag at the start?</p>`,
+ o:['9','15','24','30','48'],a:2,
+ e:R`<p>设红 $3k$、蓝 $5k$。加 6 个红后红蓝一样多:$3k+6=5k$,$k=3$,原来共 $8k=24$。</p><p>快速想法:概率变成 $\frac12$,说明红和蓝相等,蓝比红多 6。</p><p>陷阱:48 是用 $\frac12-\frac38=\frac18$ 对应 6 个,但总数也变了;30 是加完以后的总数;9 和 15 只是红或蓝。</p>`},
+{t:'M5.14',g:'几何',n:'同高三角形的面积比',q:R`<p>$D$ is the point on side $BC$ of triangle $ABC$ such that $BD:DC=1:2$</p><p>$E$ is the point on $AD$ such that $AE:ED=1:3$</p><div class="fig">${F.cevian}${ndts}</div><p>The area of triangle $CDE$ is 15 cm².</p><p>What is the area of triangle $ABC$, in cm²?</p>`,
+ o:['20','22.5','30','40','60'],a:2,
+ e:R`<p>三角形 $CDE$ 和 $CDA$ 的底分别是 $ED$ 和 $AD$,高相同:$ED=\frac34AD$,所以 $CDA=15\times\dfrac43=20$。$DC=\frac23BC$,所以 $ABC=20\times\dfrac32=30$。</p><p>陷阱:20 只到 $ACD$;22.5 漏了 $E$ 那一步;60 和 40 是把 $DC$ 当成 $BC$ 的 $\frac13$ 或 $\frac12$。</p>`},
+{t:'M4.16',g:'代数',n:'速度变化与二次方程',q:R`<p>A cyclist travels 60 km at a constant speed.</p><p>If the cyclist's speed were 5 km h⁻¹ greater, the journey would take 1 hour less.</p><p>What is the cyclist's speed, in km h⁻¹?</p>`,
+ o:['12','15','17.5','20','60'],a:1,
+ e:R`<p>$\dfrac{60}v-\dfrac{60}{v+5}=1$,整理得 $v^2+5v-300=0$,$(v-15)(v+20)=0$,$v=15$。</p><p>更快:代选项。$v=15$:4 小时;$v=20$:3 小时,正好少 1 小时。</p><p>陷阱:20 是加快以后的速度;12 是 $60\div5$;17.5 是两个速度的平均。</p>`},
+{t:'M5.13',g:'几何',n:'两段航程的方位角',q:R`<p>A ship sails 10 km from $P$ to $Q$ on a bearing of 060°.</p><p>It then sails $10\sqrt3$ km from $Q$ to $R$ on a bearing of 150°.</p><p>What is the bearing of $P$ from $R$?</p>`,
+ o:['090°','120°','240°','270°','300°','330°'],a:4,
+ e:R`<p>$150°-60°=90°$,所以角 $PQR$ 是直角。$\tan QPR=\dfrac{10\sqrt3}{10}=\sqrt3$,角 $QPR=60°$。$R$ 在 $P$ 的方位角是 $60°+60°=120°$,反过来 $120°+180°=300°$。</p><p>陷阱:120° 是从 $P$ 看 $R$;270° 和 090° 是把角 $QPR$ 当成 30°;330° 和 240° 分别是 $Q$ 在 $R$ 的方位和 $P$ 在 $Q$ 的方位。画草图,先标北。</p>`},
+);
 // What each diagram shows, in words, for the text export (keys are QS indexes)
 const FIG = {
  8: 'Sector OAB with centre O and angle AOB = 60°. The chord AB is drawn; the segment between the chord AB and the arc AB is shaded.',
@@ -760,6 +853,12 @@ const FIG = {
  158: 'A circle with a square inside it whose corners lie on the circle, and a smaller circle inside the square touching all four sides.',
  167: 'Front elevation: an L-shape 6 cm wide. The left part is 2 cm wide and 5 cm high; the right part is 2 cm high. Plan: a rectangle 6 cm by 4 cm with a line across it 2 cm from the left.',
  169: 'Cumulative frequency graph made of straight lines through (0, 0), (10, 2), (20, 6), (30, 20), (40, 48), (50, 72) and (60, 80). Horizontal axis: height in cm. Vertical axis: cumulative frequency.',
+ 174: 'Distance-time graph. Ana (dashed): one straight line from (0, 0) to (60 min, 24 km). Ben (solid): straight from (0, 0) to (20, 12), flat to (40, 12), then straight to (60, 24).',
+ 176: 'Two vertical poles, 6 m and 3 m, on horizontal ground. Two straight wires cross, each from the top of one pole to the foot of the other. h is the height of the crossing point.',
+ 178: 'Two pie charts. The tennis sector is 60 degrees in School X and 90 degrees in School Y.',
+ 182: 'A right-angled triangle with shorter sides 8 cm and 15 cm and a circle inside it touching all three sides.',
+ 190: 'Three equal circles, each touching the other two, with a tight band around the outside of all three.',
+ 195: 'Triangle ABC with D on BC and E on AD. AD and EC are drawn.',
 };
 // Questions are never moved or removed in QS: saved attempts point to them by index
 const PAPERS = [
@@ -768,6 +867,7 @@ const PAPERS = [
   [58, 57, 59, 150, 66, 55, 56, 148, 63, 65, 61, 68, 70, 152, 71, 147, 69, 64, 72, 149, 80, 75, 74, 78, 79, 77, 151],
   [83, 85, 158, 81, 86, 156, 82, 91, 153, 88, 98, 84, 93, 94, 89, 170, 95, 157, 97, 155, 99, 101, 154, 102, 104, 105, 107],
   [110, 111, 162, 118, 120, 113, 160, 109, 119, 125, 112, 116, 115, 163, 124, 126, 128, 159, 123, 132, 164, 133, 127, 131, 161, 129, 130],
+  [171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197],
 ];
 </script>
 <script>

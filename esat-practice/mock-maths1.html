@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESAT Maths 1 模考</title>
-<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: six papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic, time spent on each question and worked solutions in Chinese, a saved history of finished attempts, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
+<meta name="claude:search" content="A timed ESAT Mathematics 1 mock exam: seven papers, each with 27 original multiple-choice questions in 40 minutes, with flagging, a question navigator, scoring by syllabus topic, time spent on each question and worked solutions in Chinese, a saved history of finished attempts, and a copyable text export of every question with the answers given. Also has an untimed practice mode. The exam screen follows the look of the official on-screen test; it is not an official test.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -90,7 +90,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;d
 <main id="start">
   <div class="band blue"><div class="in">
     <h1>ESAT Maths 1 模考</h1>
-    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button><button role="radio" data-p="2">第 3 套</button><button role="radio" data-p="3">第 4 套</button><button role="radio" data-p="4">第 5 套</button><button role="radio" data-p="5">第 6 套</button></div>
+    <div class="row pick" id="papers" role="radiogroup" aria-label="选择试卷"><button role="radio" data-p="0">第 1 套</button><button role="radio" data-p="1">第 2 套</button><button role="radio" data-p="2">第 3 套</button><button role="radio" data-p="3">第 4 套</button><button role="radio" data-p="4">第 5 套</button><button role="radio" data-p="5">第 6 套</button><button role="radio" data-p="6">第 7 套</button></div>
     <div class="facts"><span><b>27</b>道单选题</span><span><b>40</b>分钟</span><span><b>0</b>倒扣分</span></div>
     <div class="row"><button class="go" id="resume" hidden>继续上次</button><button class="go" id="timed">开始模考</button><button class="alt" id="free">练习模式</button></div>
   </div></div>
@@ -817,6 +817,98 @@ QS.push(
  o:['090°','120°','240°','270°','300°','330°'],a:4,
  e:R`<p>$150°-60°=90°$,所以角 $PQR$ 是直角。$\tan QPR=\dfrac{10\sqrt3}{10}=\sqrt3$,角 $QPR=60°$。$R$ 在 $P$ 的方位角是 $60°+60°=120°$,反过来 $120°+180°=300°$。</p><p>陷阱:120° 是从 $P$ 看 $R$;270° 和 090° 是把角 $QPR$ 当成 30°;330° 和 240° 分别是 $Q$ 在 $R$ 的方位和 $P$ 在 $Q$ 的方位。画草图,先标北。</p>`},
 );
+// Questions 199 to 225: paper 7
+Object.assign(F, {
+ alt: svg(300, 180, `<path d="M132 25L20 150H272ZM132 25V150"/><path d="M132 138H144V150M124 34L133 42L141 33" stroke-width="1.2"/>${tx(132,17,'A')}${tx(12,166,'B')}${tx(280,166,'C')}${tx(132,170,'D')}`),
+ diam: svg(230, 228, `<circle cx="110" cy="110" r="90"/><path d="M20 110H200L143.700 26.600L20 110L110 200L200 110M143.700 26.600L110 200"/>${tx(10,115,'A')}${tx(150,18,'B')}${tx(212,115,'C')}${tx(110,220,'D')}${tx(139,126,'X')}`),
+ sect: svg(210, 135, `<path d="M100 115H190A90 90 0 0 0 22.100 70Z"/>${tx(145,132,'6 cm')}`),
+ cubeT: svg(250, 205, `<path d="M40 60H160V180H40ZM40 60L90 20H210L160 60M210 20V140L160 180"/><path d="M40 180L90 140H210M90 140V20" stroke-dasharray="4 4" stroke-width="1.2"/><path d="M40 180L210 140L160 60Z" stroke-width="2.6"/>${tx(30,194,'P')}${tx(222,146,'Q')}${tx(150,54,'R')}`),
+ chase: svg(360, 215, `<path d="M50 12V160H345"/><path d="M50 80H335" stroke-dasharray="7 5" stroke-width="2"/><path d="M50 160L190 40H335" stroke-width="2"/><path d="M50 40H190V160" stroke-dasharray="2 4" stroke-width="1"/>${tx(44,165,'0','end')}${tx(44,85,'20','end')}${tx(44,45,'30','end')}${tx(190,178,'10')}${tx(300,98,'car A')}${tx(300,32,'car B')}${tx(195,200,'time (s)')}${tx(56,12,'speed (m s⁻¹)','start')}`),
+ pgram: svg(330, 190, `<path d="M20 160L90 30H300L230 160ZM20 160L195 30M90 30L230 160"/>${tx(12,176,'A')}${tx(82,24,'B')}${tx(310,24,'C')}${tx(238,176,'D')}${tx(195,22,'M')}${tx(136,94,'X')}`),
+});
+QS.push(
+{t:'M4.2',g:'代数',n:'负分数指数',q:R`<p>$p$ and $q$ are positive.</p><p>Which one of the following is equivalent to</p><div class="eq">$\left(\dfrac{27p^6}{8q^{-3}}\right)^{-\frac23}\;$?</div>`,
+ o:[R`$\dfrac4{9p^4q^2}$`,R`$\dfrac{4q^2}{9p^4}$`,R`$\dfrac2{3p^4q^2}$`,R`$\dfrac8{27p^4q^2}$`,R`$\dfrac{9p^4q^2}4$`,R`$-\dfrac{9p^4q^2}4$`],a:0,
+ e:R`<p>先整理:$\dfrac{27p^6}{8q^{-3}}=\dfrac{27p^6q^3}8$。开立方得 $\dfrac{3p^2q}2$,平方得 $\dfrac{9p^4q^2}4$,负指数再取倒数:$\dfrac4{9p^4q^2}$。</p><p>陷阱:负指数是取倒数,不是变成负数;$\frac2{3p^4q^2}$ 的系数只开了立方,忘了平方;$\frac{4q^2}{9p^4}$ 弄错了 $q^{-3}$ 的位置。</p>`},
+{t:'M5.17',g:'几何',n:'斜边上的高与相似',q:R`<p>Triangle $ABC$ has a right angle at $A$.</p><p>$D$ is the point on $BC$ such that $AD$ is perpendicular to $BC$.</p><div class="fig">${F.alt}${ndts}</div><p>$AB=6$ cm and $BD=4$ cm.</p><p>What is the length of $AC$, in cm?</p>`,
+ o:[R`$2\sqrt5$`,'5',R`$3\sqrt5$`,'7.5','9',R`$3\sqrt{13}$`],a:2,
+ e:R`<p>三角形 $ABD$ 和 $CBA$ 都有角 $B$ 和一个直角,所以相似:$\dfrac{AB}{BC}=\dfrac{BD}{AB}$,$\dfrac6{BC}=\dfrac46$,$BC=9$。再用勾股:$AC=\sqrt{81-36}=\sqrt{45}=3\sqrt5$。</p><p>陷阱:$2\sqrt5$ 是 $AD$;5 是 $DC$;9 是 $BC$;$3\sqrt{13}$ 把 $BC$ 当成了直角边。</p>`},
+{t:'M3.5',g:'比与比例',n:'两瓶溶液混合',q:R`<p>Bottle $X$ contains 300 ml of liquid. The ratio of acid to water in it is 1 : 5</p><p>Bottle $Y$ contains 200 ml of liquid. The ratio of acid to water in it is 3 : 5</p><p>All the liquid from both bottles is mixed together.</p><p>What is the ratio of acid to water in the mixture?</p>`,
+ o:['1 : 3','1 : 4','2 : 5','3 : 1','9 : 16','13 : 35'],a:0,
+ e:R`<p>$X$ 里的酸:$300\times\frac16=50$ ml。$Y$ 里的酸:$200\times\frac38=75$ ml。一共 125 ml 酸,总量 500 ml,水 375 ml。$125:375=1:3$。</p><p>陷阱:1 : 4 是酸比总量;2 : 5 直接把两个比相加;9 : 16 把 $1:5$ 当成 $\frac15$、$3:5$ 当成 $\frac35$;13 : 35 直接平均,没管两瓶的量不同。</p>`},
+{t:'M4.10',g:'代数',n:'曲线上两点的斜率',q:R`<p>The curve $y=2x^2+3x$ passes through the points $P$ and $Q$.</p><p>The $x$-coordinate of $P$ is $a$ and the $x$-coordinate of $Q$ is $b$, where $a$ ≠ $b$.</p><p>Which one of the following is the gradient of the straight line through $P$ and $Q$?</p>`,
+ o:[R`$2(a+b)$`,R`$2(a+b)+3$`,R`$2(a-b)+3$`,R`$a+b+3$`,R`$2(a^2+b^2)+3$`,R`$\dfrac1{2(a+b)+3}$`],a:1,
+ e:R`<p>斜率 $=\dfrac{(2b^2+3b)-(2a^2+3a)}{b-a}=\dfrac{2(b-a)(b+a)+3(b-a)}{b-a}=2(a+b)+3$。</p><p>更快:代 $a=0$、$b=1$,两点是 $(0,0)$ 和 $(1,5)$,斜率 5。再代 $a=1$、$b=2$:$(1,5)$ 和 $(2,14)$,斜率 9,只有这个选项两次都对。</p><p>陷阱:最后一个是 $x$ 的变化除以 $y$ 的变化;$2(a-b)+3$ 平方差分解错。</p>`},
+{t:'M7.7',g:'概率',n:'三次不放回,至少一个',q:R`<p>A box contains 10 pens. 4 of the pens are blue and the rest are black.</p><p>Three pens are taken from the box at random, without replacement.</p><p>What is the probability that at least one of the three pens is blue?</p>`,
+ o:[R`$\dfrac1{30}$`,R`$\dfrac16$`,R`$\dfrac12$`,R`$\dfrac{98}{125}$`,R`$\dfrac56$`,R`$\dfrac{29}{30}$`],a:4,
+ e:R`<p>先算一个蓝的都没有:$\dfrac6{10}\times\dfrac59\times\dfrac48=\dfrac16$。至少一个:$1-\dfrac16=\dfrac56$。</p><p>陷阱:$\frac16$ 忘了用 1 减;$\frac12$ 是正好一个;$\frac{98}{125}$ 是按放回算的;$\frac{29}{30}$ 是“不全是蓝”。看到 at least one 就先算反面。</p>`},
+{t:'M5.9',g:'几何',n:'直径与等弦的夹角',q:R`<p>$A$, $B$, $C$ and $D$ are points on a circle. $AC$ is a diameter of the circle.</p><p>$B$ and $D$ are on opposite sides of $AC$, and $AD=DC$.</p><p>The chords $AC$ and $BD$ meet at $X$.</p><div class="fig">${F.diam}${ndts}</div><p>Angle $BAC=34°$</p><p>What is the size of angle $AXB$?</p>`,
+ o:['45°','56°','79°','90°','101°','124°'],a:4,
+ e:R`<p>$AC$ 是直径,角 $ADC=90°$,$AD=DC$,所以角 $ACD=45°$。同弧所对的角相等:角 $ABD=$ 角 $ACD=45°$。</p><p>在三角形 $ABX$ 里:$180°-34°-45°=101°$。</p><p>陷阱:79° 是旁边的角 $BXC$;90° 是以为 $BD$ 也过圆心并且垂直 $AC$;56° 是角 $ACB$。</p>`},
+{t:'M4.7',g:'代数',n:'根号里的公式变形',q:R`<p>The variables $x$ and $y$ are related by the equation</p><div class="eq">$y=\sqrt{\dfrac{3x+1}{x-2}}$</div><p>where $x>2$</p><p>Which of the following is a rearrangement to make $x$ the subject?</p>`,
+ o:[R`$x=\dfrac{2y+1}{y-3}$`,R`$x=\dfrac{y^2+1}{y^2-3}$`,R`$x=\dfrac{1-2y^2}{y^2-3}$`,R`$x=\dfrac{2y^2+1}{y^2+3}$`,R`$x=\dfrac{2y^2+1}{3-y^2}$`,R`$x=\dfrac{2y^2+1}{y^2-3}$`],a:5,
+ e:R`<p>两边平方:$y^2(x-2)=3x+1$。展开后把 $x$ 放一边:$x(y^2-3)=2y^2+1$,$x=\dfrac{2y^2+1}{y^2-3}$。</p><p>检查:$x=9$ 时 $y=\sqrt4=2$,代入得 $\dfrac{9}{1}=9$,对。</p><p>陷阱:第一个忘了平方;第二个展开时 $2$ 没乘 $y^2$;其余是移项时符号弄错。</p>`},
+{t:'M1.1',g:'单位',n:'合金的密度与质量',q:R`<p>An alloy is made from metal $X$ and metal $Y$.</p><p>The density of $X$ is 8 g cm⁻³ and the density of $Y$ is 5 g cm⁻³.</p><p>The volumes of $X$ and $Y$ used are in the ratio 1 : 2, and the volume of the alloy is equal to the total volume of the metals used.</p><p>What is the mass of $X$, in grams, in 900 g of the alloy?</p>`,
+ o:['50','300','400','450','500','600'],a:2,
+ e:R`<p>设体积是 $V$ 和 $2V$:质量 $8V+10V=18V=900$,$V=50$ cm³。$X$ 的质量 $8\times50=400$ g。</p><p>陷阱:300 把 $1:2$ 当成质量比,题目给的是体积比;50 是 $X$ 的体积;500 是 $Y$ 的质量。</p>`},
+{t:'M4.19',g:'代数',n:'由两项求二次数列',q:R`<p>The $n$th term of a sequence is $an^2+bn$, where $a$ and $b$ are constants.</p><p>The 2nd term is 14 and the 4th term is 44.</p><p>What is the 5th term?</p>`,
+ o:['13','50','59','65','74'],a:3,
+ e:R`<p>$4a+2b=14$,$16a+4b=44$。第一个乘 2 再相减:$8a=16$,$a=2$,$b=3$。第 5 项:$50+15=65$。</p><p>陷阱:59 把它当成等差数列(每项加 15);50 漏了 $bn$;74 是直接加了两项的差 30;13 忘了平方。</p>`},
+{t:'M5.16',g:'几何',n:'由扇形周长求面积',q:R`<p>The diagram shows a sector of a circle with radius 6 cm.</p><div class="fig">${F.sect}${ndts}</div><p>The perimeter of the sector is $(12+5\pi)$ cm.</p><p>What is the area of the sector, in cm²?</p>`,
+ o:[R`$5\pi$`,R`$15\pi$`,R`$18\pi$`,R`$21\pi$`,R`$30\pi$`,R`$36\pi$`],a:1,
+ e:R`<p>周长 = 两条半径 + 弧长,所以弧长是 $5\pi$。整个圆周 $12\pi$,扇形占 $\dfrac5{12}$,面积 $\dfrac5{12}\times36\pi=15\pi$。</p><p>更快:扇形面积 $=\dfrac12\times$ 半径 $\times$ 弧长 $=\dfrac12\times6\times5\pi$。</p><p>陷阱:$30\pi$ 忘了 $\frac12$;$21\pi$ 是剩下的那块;$5\pi$ 是弧长。</p>`},
+{t:'M7.7',g:'概率',n:'先转移再抽取',q:R`<p>Bag $P$ contains 3 red counters and 2 blue counters.</p><p>Bag $Q$ contains 1 red counter and 4 blue counters.</p><p>A counter is taken at random from bag $P$ and put into bag $Q$. A counter is then taken at random from bag $Q$.</p><p>What is the probability that the counter taken from bag $Q$ is red?</p>`,
+ o:[R`$\dfrac1{15}$`,R`$\dfrac15$`,R`$\dfrac4{15}$`,R`$\dfrac8{25}$`,R`$\dfrac13$`,R`$\dfrac25$`],a:2,
+ e:R`<p>移过去的是红的:$\dfrac35\times\dfrac26=\dfrac6{30}$。移过去的是蓝的:$\dfrac25\times\dfrac16=\dfrac2{30}$。合计 $\dfrac8{30}=\dfrac4{15}$。</p><p>陷阱:$\frac8{25}$ 的分母还用 5,但袋子里已经有 6 个;$\frac15$ 和 $\frac1{15}$ 只算了一种情况;$\frac13$ 默认移过去的是红的。</p>`},
+{t:'M4.12',g:'代数',n:'余弦图像的对称',q:R`<p>Which one of the following has the same value as $\cos130°\;$?</p>`,
+ o:[R`$\cos50°$`,R`$\cos230°$`,R`$\cos310°$`,R`$\sin40°$`,R`$\sin130°$`,R`$\sin310°$`],a:1,
+ e:R`<p>余弦图像关于 $180°$ 对称:$130°=180°-50°$,$230°=180°+50°$,所以值相同。</p><p>先看正负:$\cos130°$ 是负的,$\cos50°$、$\cos310°$、$\sin40°$、$\sin130°$ 都是正的,直接排除。$\sin310°=-\sin50°$,而 $\cos130°=-\cos50°$,两个不相等。</p><p>陷阱:$\cos50°$ 大小一样,符号相反。</p>`},
+{t:'M5.7',g:'几何',n:'正方体里的三角形',q:R`<p>The diagram shows a cube with edges of length 4 cm.</p><div class="fig">${F.cubeT}</div><p>$P$, $Q$ and $R$ are three vertices of the cube. Each side of triangle $PQR$ is a diagonal of a face of the cube.</p><p>What is the area of triangle $PQR$, in cm²?</p>`,
+ o:[R`$4\sqrt3$`,'8',R`$8\sqrt2$`,R`$8\sqrt3$`,'16',R`$16\sqrt3$`],a:3,
+ e:R`<p>每条边都是面对角线 $4\sqrt2$,所以是等边三角形。高 $=4\sqrt2\times\sin60°=2\sqrt6$,面积 $\dfrac12\times4\sqrt2\times2\sqrt6=4\sqrt{12}=8\sqrt3$。</p><p>陷阱:16 当成了直角三角形;$4\sqrt3$ 用边长 4 算;$16\sqrt3$ 忘了 $\frac12$;8 是半个面的面积。</p>`},
+{t:'M3.8',g:'比与比例',n:'单价和总价都变',q:R`<p>The price per kilogram of a fruit increases by 25%.</p><p>The total amount of money that a shop spends on the fruit increases by 10%.</p><p>What is the percentage change in the mass of fruit that the shop buys?</p>`,
+ o:['15% decrease','12% decrease','88% decrease','12% increase','35% increase','37.5% increase'],a:1,
+ e:R`<p>质量 = 总价 ÷ 单价,变成 $\dfrac{1.1}{1.25}=\dfrac{110}{125}=0.88$ 倍,减少 12%。</p><p>更快:设原来单价 4、买 25 kg,共花 100。现在单价 5、花 110,买 22 kg,$\frac{22}{25}=88\%$。</p><p>陷阱:15% 是直接相减;37.5% 是乘起来;88% 是剩下的,不是减少的。</p>`},
+{t:'M4.16',g:'代数',n:'已知一根求另一根',q:R`<p>One solution of the equation $2x^2-7x+c=0$ is $x=4$, where $c$ is a constant.</p><p>What is the other solution?</p>`,
+ o:[R`$-\dfrac{15}2$`,R`$-4$`,R`$-1$`,R`$-\dfrac12$`,R`$\dfrac12$`,'3'],a:3,
+ e:R`<p>代 $x=4$:$32-28+c=0$,$c=-4$。$2x^2-7x-4=(x-4)(2x+1)$,另一个根是 $-\dfrac12$。</p><p>陷阱:$-4$ 是 $c$ 的值;$\frac12$ 是从 $2x+1=0$ 解错符号;$-1$ 和 3 忘了 $x^2$ 前面的系数 2。</p>`},
+{t:'M5.13',g:'几何',n:'正六边形与方位角',q:R`<p>$ABCDEF$ is a regular hexagon. Its vertices are labelled in order, going clockwise.</p><p>The bearing of $B$ from $A$ is 070°.</p><p>What is the bearing of $A$ from $C$?</p>`,
+ o:['100°','130°','220°','250°','280°','310°'],a:4,
+ e:R`<p>外角 $60°$,顺时针走,所以 $C$ 在 $B$ 的方位是 $070°+60°=130°$。三角形 $ABC$ 是等腰的,顶角 120°,底角 30°,所以 $C$ 在 $A$ 的方位是 $70°+30°=100°$。反过来加 180°:$280°$。</p><p>陷阱:100° 是从 $A$ 看 $C$;310° 是从 $C$ 看 $B$;250° 是从 $B$ 看 $A$;220° 是把顶点画成了逆时针。</p>`},
+{t:'M6.3',g:'统计',n:'平均数等于中位数',q:R`<p>A list contains the five numbers</p><div class="eq">$3,\quad7,\quad8,\quad11,\quad x$</div><p>where $x$ is an integer.</p><p>The mean of the five numbers is equal to the median of the five numbers.</p><p>What are all the possible values of $x\;$?</p>`,
+ o:['6 only','6 and 11','7 and 8','11 only','6, 8 and 11'],a:1,
+ e:R`<p>另外四个数的和是 29。中位数取决于 $x$ 的位置:</p><p>$x\le7$ 时中位数是 7:$29+x=35$,$x=6$,符合。$x\ge8$ 时中位数是 8:$29+x=40$,$x=11$,符合。整数 $x$ 不可能在 7 和 8 之间。</p><p>陷阱:只考虑一种情况会漏掉一个;7 和 8 是中位数的值,不是 $x$。</p>`},
+{t:'M4.17',g:'代数',n:'双边不等式的整数解',q:R`<p>$x$ is an integer such that</p><div class="eq">$-5<3-2x\le7$</div><p>What is the sum of all the possible values of $x\;$?</p>`,
+ o:['3','5','6','7','9'],a:0,
+ e:R`<p>每部分减 3:$-8<-2x\le4$。除以 $-2$,两个不等号都变向:$-2\le x<4$。整数是 $-2,-1,0,1,2,3$,和是 3。</p><p>陷阱:6 是个数,不是和;7 多算了 4;5 漏了 $-2$;9 是等号放错了边。</p>`},
+{t:'M5.3',g:'几何',n:'菱形的对角线',q:R`<p>A rhombus has sides of length 10 cm.</p><p>One diagonal of the rhombus is 4 cm longer than the other diagonal.</p><p>What is the area of the rhombus, in cm²?</p>`,
+ o:['24','48','96','100','192'],a:2,
+ e:R`<p>菱形的对角线互相垂直平分。设一半长 $a$ 和 $a+2$:$a^2+(a+2)^2=100$,$a^2+2a-48=0$,$a=6$。对角线是 12 和 16,面积 $\dfrac12\times12\times16=96$。</p><p>更快:斜边 10,两条直角边差 2,就是 6、8、10。</p><p>陷阱:对角线差 4,它们的一半只差 2;192 忘了 $\frac12$;24 只是四个小三角形中的一个;100 当成了正方形。</p>`},
+{t:'M3.4',g:'比与比例',n:'先分一部分再按比分',q:R`<p>Ann, Bob and Cara share a sum of money.</p><p>Ann gets $\dfrac25$ of the money.</p><p>Bob and Cara share the rest in the ratio 1 : 3</p><p>Cara gets £30 more than Ann.</p><p>How much money does Bob get?</p>`,
+ o:['£90','£150','£240','£270','£600'],a:0,
+ e:R`<p>剩下 $\dfrac35$。Bob:$\dfrac35\times\dfrac14=\dfrac3{20}$。Cara:$\dfrac9{20}$。Ann:$\dfrac8{20}$。Cara 比 Ann 多 $\dfrac1{20}$,是 £30,所以总数 £600,Bob 得 £90。</p><p>陷阱:£150 是把 $\frac14$ 乘在总数上,但 1 : 3 分的是剩下的钱;£240、£270、£600 是 Ann、Cara 和总数。</p>`},
+{t:'M4.14',g:'代数',n:'速度时间图上的追赶',q:R`<p>Car $A$ travels along a straight road at a constant speed of 20 m s⁻¹.</p><p>As car $A$ passes car $B$, car $B$ starts to move from rest in the same direction. The graph shows the speeds of the two cars after that time.</p><div class="fig">${F.chase}</div><p>How many seconds after it starts to move does car $B$ catch up with car $A$?</p>`,
+ o:['5',R`$6\frac23$`,'10',R`$13\frac13$`,'15'],a:4,
+ e:R`<p>路程是图像下面的面积。前 10 秒 $B$ 走 $\dfrac12\times10\times30=150$ m,$A$ 走 200 m,还差 50 m。之后 $B$ 每秒多走 10 m,再用 5 秒。一共 15 秒。</p><p>陷阱:$6\frac23$ 是两车速度相同的时间,不是追上的时间;5 忘了加前 10 秒;$13\frac13$ 是假设 $B$ 一直加速。</p>`},
+{t:'M7.7',g:'概率',n:'独立事件恰好一个',q:R`<p>Amy and Ben each try to hit a target once. Their results are independent.</p><p>The probability that Amy hits the target is $\dfrac35$</p><p>The probability that they both hit the target is $\dfrac15$</p><p>What is the probability that exactly one of them hits the target?</p>`,
+ o:[R`$\dfrac2{15}$`,R`$\dfrac4{15}$`,R`$\dfrac13$`,R`$\dfrac25$`,R`$\dfrac8{15}$`,R`$\dfrac{11}{15}$`,R`$\dfrac45$`],a:4,
+ e:R`<p>独立,所以 $\dfrac35\times P(\text{Ben})=\dfrac15$,$P(\text{Ben})=\dfrac13$。正好一个:$\dfrac35\times\dfrac23+\dfrac25\times\dfrac13=\dfrac6{15}+\dfrac2{15}=\dfrac8{15}$。</p><p>陷阱:$\frac25$ 只算了 Amy 中、Ben 不中;$\frac{11}{15}$ 是至少一个;$\frac45$ 是“不是两个都中”,包括了都不中;$\frac13$ 是 Ben 的概率。</p>`},
+{t:'M5.15',g:'几何',n:'同体积的圆锥与半球',q:R`<p>A solid cone and a solid hemisphere both have radius $r$. They have the same volume.</p><p>What is the ratio of the area of the curved surface of the cone to the area of the curved surface of the hemisphere?</p><p>(A sphere has volume $\frac43\pi r^3$ and surface area $4\pi r^2$. A cone with perpendicular height $h$ and slant height $l$ has volume $\frac13\pi r^2h$ and curved surface area $\pi rl$.)</p>`,
+ o:[R`$\sqrt{17}:2$`,R`$\sqrt5:2$`,R`$1:1$`,R`$\sqrt3:2$`,R`$\sqrt5:3$`,R`$\sqrt5:4$`],a:1,
+ e:R`<p>$\dfrac13\pi r^2h=\dfrac23\pi r^3$,$h=2r$。斜高 $l=\sqrt{r^2+4r^2}=\sqrt5\,r$。曲面面积之比 $\pi r\times\sqrt5\,r:2\pi r^2=\sqrt5:2$。</p><p>陷阱:$\sqrt{17}$ 用了整个球的体积;$\sqrt5:4$ 用了整个球的面积;$\sqrt5:3$ 把半球的平面也算进去了;体积相同不代表面积相同。</p>`},
+{t:'M2.11',g:'数',n:'展开含根号的平方',q:R`<p>$a$ and $b$ are integers such that</p><div class="eq">$(a+\sqrt3)^2=b+8\sqrt3$</div><p>What is the value of $b\;$?</p>`,
+ o:['13','16','19','25','67'],a:2,
+ e:R`<p>$(a+\sqrt3)^2=a^2+2a\sqrt3+3$。比较 $\sqrt3$ 的系数:$2a=8$,$a=4$。$b=16+3=19$。</p><p>陷阱:16 漏了 $(\sqrt3)^2=3$;25 当成 $3^2=9$;67 忘了 $2a$ 里的 2,用 $a=8$ 算。</p>`},
+{t:'M5.18',g:'几何',n:'顶角 120° 的等腰三角形',q:R`<p>In triangle $ABC$, $AB=AC$, $BC=12$ cm and angle $BAC=120°$.</p><p>What is the area of triangle $ABC$, in cm²?</p>`,
+ o:[R`$6\sqrt3$`,R`$12\sqrt3$`,'36',R`$24\sqrt3$`,R`$36\sqrt3$`],a:1,
+ e:R`<p>从 $A$ 画高,平分 $BC$:底是 6,底角 30°。高 $=6\tan30°=\dfrac6{\sqrt3}=2\sqrt3$。面积 $\dfrac12\times12\times2\sqrt3=12\sqrt3$。</p><p>陷阱:$36\sqrt3$ 用了 $\tan60°$;$6\sqrt3$ 只算了一半;$24\sqrt3$ 忘了 $\frac12$;36 当成了直角三角形。</p>`},
+{t:'M3.5',g:'比与比例',n:'相向而行的相遇时间',q:R`<p>Two towns, $P$ and $Q$, are 150 km apart on a straight road.</p><p>A lorry leaves $P$ at 10:00 and travels towards $Q$ at a constant speed of 60 km h⁻¹.</p><p>A car leaves $Q$ at 10:30 and travels towards $P$ at a constant speed of 90 km h⁻¹.</p><p>At what time do they meet?</p>`,
+ o:['10:48','11:00','11:18','11:30','12:06'],a:2,
+ e:R`<p>10:30 时卡车已经走了 30 km,还剩 120 km。两车每小时一共靠近 $60+90=150$ km,需要 $\dfrac{120}{150}$ 小时 $=48$ 分钟。$10:30+48$ 分钟 $=11:18$。</p><p>陷阱:10:48 从 10:00 开始加;11:00 没管晚出发的半小时;11:30 用 150 km 算,又加了半小时;12:06 用了平均速度 75,相向而行应该用速度之和。</p>`},
+{t:'M5.17',g:'几何',n:'平行四边形里的面积',q:R`<p>$ABCD$ is a parallelogram. $M$ is the midpoint of $BC$.</p><p>The lines $AM$ and $BD$ meet at $X$.</p><div class="fig">${F.pgram}${ndts}</div><p>The area of triangle $BMX$ is 6 cm².</p><p>What is the area of quadrilateral $MCDX$, in cm²?</p>`,
+ o:['12','18','24','30','36','72'],a:3,
+ e:R`<p>三角形 $BMX$ 和 $DAX$ 相似,$BM:DA=1:2$,所以 $BX:XD=1:2$。</p><p>三角形 $DMX$ 和 $BMX$ 同高,面积是 $2\times6=12$,所以三角形 $BMD=18$。$M$ 是中点,三角形 $CMD$ 也是 18。四边形 $MCDX=18+12=30$。</p><p>陷阱:24 是三角形 $AXD$;36 是整个三角形 $BCD$,忘了减去 6;72 是平行四边形。</p>`},
+);
 // What each diagram shows, in words, for the text export (keys are QS indexes)
 const FIG = {
  8: 'Sector OAB with centre O and angle AOB = 60°. The chord AB is drawn; the segment between the chord AB and the arc AB is shaded.',
@@ -859,6 +951,12 @@ const FIG = {
  182: 'A right-angled triangle with shorter sides 8 cm and 15 cm and a circle inside it touching all three sides.',
  190: 'Three equal circles, each touching the other two, with a tight band around the outside of all three.',
  195: 'Triangle ABC with D on BC and E on AD. AD and EC are drawn.',
+ 199: 'Triangle ABC with the right angle at A. AD is perpendicular to BC, with D on BC.',
+ 203: 'A circle with diameter AC. B is on the circle above AC and D is on the circle below AC. AB, BC, CD, DA and BD are drawn. BD crosses AC at X.',
+ 207: 'A sector of a circle with radius 6 cm.',
+ 210: 'A cube with three of its vertices, P, Q and R, joined to make a triangle. Each side of the triangle is a diagonal of a face.',
+ 218: 'Speed-time graph. Car A: horizontal line at 20 m/s. Car B: straight line from (0, 0) to (10 s, 30 m/s), then horizontal at 30 m/s.',
+ 224: 'Parallelogram ABCD with M the midpoint of BC. AM and the diagonal BD cross at X.',
 };
 // Questions are never moved or removed in QS: saved attempts point to them by index
 const PAPERS = [
@@ -868,6 +966,7 @@ const PAPERS = [
   [83, 85, 158, 81, 86, 156, 82, 91, 153, 88, 98, 84, 93, 94, 89, 170, 95, 157, 97, 155, 99, 101, 154, 102, 104, 105, 107],
   [110, 111, 162, 118, 120, 113, 160, 109, 119, 125, 112, 116, 115, 163, 124, 126, 128, 159, 123, 132, 164, 133, 127, 131, 161, 129, 130],
   [171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197],
+  [198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224],
 ];
 </script>
 <script>
